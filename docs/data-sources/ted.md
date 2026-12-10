@@ -1,4 +1,4 @@
-# TED (sprawdzono 2026-12-10, integracja nie istnieje)
+# TED (sprawdzono 2026-12-10, prototyp na stronie, bez bazy danych)
 
 Ogloszenia o zamowieniach w UE. Uzycie komercyjne dozwolone.
 Search API bez logowania. Do sprawdzenia: atrybucja i dane osobowe.
