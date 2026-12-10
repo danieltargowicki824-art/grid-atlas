@@ -1,0 +1,7 @@
+body { margin: 0; font-family: system-ui, sans-serif; background: #0d1420; color: #e8eef7; }
+main { max-width: 960px; margin: 0 auto; padding: 48px 20px; }
+h1 { font-size: 40px; margin: 0 0 8px; }
+.status { color: #f2c14e; }
+ul { list-style: none; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+li { border: 1px solid #263449; border-radius: 10px; padding: 16px; background: #131d2d; }
+li span { display: block; margin-top: 6px; color: #9fb0c8; font-size: 14px; }
