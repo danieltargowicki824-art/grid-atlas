@@ -4,6 +4,7 @@ import { deadlineLabel, onlyOpen } from "../../lib/deadline";
 import { matches } from "../../lib/search";
 import { newestDate } from "../../lib/fresh";
 import { loadHistory, saveHistory } from "../../lib/db";
+import { latestVersions } from "../../lib/versions";
 import { getNotices } from "../../lib/ted";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,7 @@ export async function GET(request: Request) {
     return new Response("Nie udało się pobrać danych z TED.", { status: 502 });
   }
 
-  const pool = params.get("open") === "3" ? (saveHistory(notices, new Date().toISOString()), loadHistory()) : notices;
+  const pool = latestVersions(params.get("open") === "3" ? (saveHistory(notices, new Date().toISOString()), loadHistory()) : notices);
   const matched = pool.filter((n) => matches(`${n.title} ${n.buyer} ${n.id}`, types(n.codes), q, type));
   const view = params.get("open");
   const found = view === "1" ? onlyOpen(matched, today) : view === "2" ? matched.filter((n) => n.date === newestDate(notices)) : matched;

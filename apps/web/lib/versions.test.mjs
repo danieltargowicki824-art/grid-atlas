@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { latestVersions } from "./versions.ts";
+
+const n = (id, date, procedure) => ({ id, date, procedure, url: "u" + id });
+
+test("zostawia najnowszy wpis postępowania i pamięta starsze", () => {
+  const result = latestVersions([n("9-2026", "2026-12-01", "A"), n("12-2026", "2026-12-08", "A"), n("5-2026", "2026-12-02", ""), n("6-2026", "2026-12-02", "")]);
+  assert.deepEqual(result.map((x) => x.id), ["12-2026", "5-2026", "6-2026"]);
+  assert.deepEqual(result[0].earlier, [{ id: "9-2026", url: "u9-2026" }]);
+});

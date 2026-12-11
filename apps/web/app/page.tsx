@@ -2,6 +2,7 @@ import { isEnergy, shortTitle, types } from "../lib/classify";
 import { matches } from "../lib/search";
 import { newestDate } from "../lib/fresh";
 import { loadHistory, saveHistory } from "../lib/db";
+import { latestVersions } from "../lib/versions";
 import { deadlineLabel, onlyOpen } from "../lib/deadline";
 import { CPV, getNotices, type Notice } from "../lib/ted";
 
@@ -41,6 +42,7 @@ function NoticeList({ items, newest }: { items: Notice[]; newest: string }) {
           <span>{n.buyer}</span>
           <span>{deadlineLabel(n.deadlines, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" }))}</span>
           <span>Opublikowano: {n.date} · nr {n.id}</span>
+          {n.earlier?.length > 0 && <span>Wcześniejsze wpisy: {n.earlier.map((e) => <a key={e.id} href={e.url} target="_blank" rel="noreferrer">{e.id} </a>)}</span>}
         </li>
       ))}
     </ol>
@@ -71,7 +73,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
   }
   const fetchedAt = new Date().toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" });
 
-  const pool = open === "3" && history ? loadHistory() : notices;
+  const pool = latestVersions(open === "3" && history ? loadHistory() : notices);
   const matched = pool.filter((n) => matches(`${n.title} ${n.buyer} ${n.id}`, types(n.codes), q, type));
   const newest = newestDate(notices);
   const found = open === "1" ? onlyOpen(matched, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" })) : open === "2" ? matched.filter((n) => n.date === newest) : matched;
@@ -107,7 +109,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
             <a href={link(q, type, open === "3" ? "" : "3")} aria-current={open === "3"}>Archiwum (cała baza)</a>
           </nav>
           <p className="meta">
-            Pasuje: {found.length} z {pool.length} {open === "3" ? "ogłoszeń z Twojej bazy; starsze dane mogą być nieaktualne" : "najnowszych ogłoszeń"} (nie całe archiwum TED).
+            Pasuje: {found.length} z {pool.length} {open === "3" ? "przetargów z Twojej bazy; starsze dane mogą być nieaktualne" : "przetargów z najnowszych ogłoszeń (powtórzenia połączone)"} (nie całe archiwum TED).
             Dopasowanie do energetyki jest automatyczne i może się mylić.
           </p>
           <p className="meta"><a href={`/export?${new URLSearchParams({ q, type, open })}`}>Pobierz do Excela (CSV)</a></p>
