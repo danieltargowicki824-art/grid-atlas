@@ -1,5 +1,6 @@
 import { isEnergy, shortTitle, types } from "../lib/classify";
 import { matches } from "../lib/search";
+import { newestDate } from "../lib/fresh";
 import { deadlineLabel, onlyOpen } from "../lib/deadline";
 import { CPV, getNotices, type Notice } from "../lib/ted";
 
@@ -26,11 +27,12 @@ const first = (value?: string | string[]) => (Array.isArray(value) ? value[0] : 
 
 const link = (q: string, type: string, open: string) => `/?${new URLSearchParams({ q, type, open })}`;
 
-function NoticeList({ items }: { items: Notice[] }) {
+function NoticeList({ items, newest }: { items: Notice[]; newest: string }) {
   return (
     <ol>
       {items.map((n) => (
         <li key={n.id}>
+          {n.date === newest && <em className="new">NOWE</em>}
           {types(n.codes).map((type) => (
             <em key={type}>{type}</em>
           ))}
@@ -48,7 +50,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
   const params = await searchParams;
   const q = first(params.q).trim();
   const type = first(params.type);
-  const open = first(params.open) === "1" ? "1" : "";
+  const open = ["1", "2"].includes(first(params.open)) ? first(params.open) : "";
 
   let notices: Notice[] = [];
   let failed = false;
@@ -61,7 +63,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
   const fetchedAt = new Date().toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" });
 
   const matched = notices.filter((n) => matches(`${n.title} ${n.buyer} ${n.id}`, types(n.codes), q, type));
-  const found = open ? onlyOpen(matched, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" })) : matched;
+  const newest = newestDate(notices);
+  const found = open === "1" ? onlyOpen(matched, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" })) : open === "2" ? matched.filter((n) => n.date === newest) : matched;
   const energy = found.filter((n) => isEnergy(n.title));
   const other = found.filter((n) => !isEnergy(n.title));
 
@@ -87,7 +90,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
             {FILTERS.map((name) => (
               <a key={name} href={link(q, name, open)} aria-current={type === name}>{name}</a>
             ))}
-            <a href={link(q, type, open ? "" : "1")} aria-current={open === "1"}>Tylko otwarte (od najpilniejszych)</a>
+            <a href={link(q, type, open === "1" ? "" : "1")} aria-current={open === "1"}>Tylko otwarte (od najpilniejszych)</a>
+            <a href={link(q, type, open === "2" ? "" : "2")} aria-current={open === "2"}>Tylko nowe ({newest})</a>
           </nav>
           <p className="meta">
             Pasuje: {found.length} z {notices.length} najnowszych ogłoszeń (nie całe archiwum TED).
@@ -98,11 +102,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
         </>
       )}
       {!failed && found.length === 0 && <p>Brak pasujących ogłoszeń.</p>}
-      <NoticeList items={energy} />
+      <NoticeList items={energy} newest={newest} />
       {other.length > 0 && (
         <details open={energy.length === 0}>
           <summary>Do sprawdzenia ({other.length}): pasuje kod CPV, ale tytuł nie wskazuje na energetykę</summary>
-          <NoticeList items={other} />
+          <NoticeList items={other} newest={newest} />
         </details>
       )}
 

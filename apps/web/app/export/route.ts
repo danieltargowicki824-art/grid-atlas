@@ -2,6 +2,7 @@ import { isEnergy, shortTitle, types } from "../../lib/classify";
 import { toCsv } from "../../lib/csv";
 import { deadlineLabel, onlyOpen } from "../../lib/deadline";
 import { matches } from "../../lib/search";
+import { newestDate } from "../../lib/fresh";
 import { getNotices } from "../../lib/ted";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +22,8 @@ export async function GET(request: Request) {
   }
 
   const matched = notices.filter((n) => matches(`${n.title} ${n.buyer} ${n.id}`, types(n.codes), q, type));
-  const found = params.get("open") === "1" ? onlyOpen(matched, today) : matched;
+  const view = params.get("open");
+  const found = view === "1" ? onlyOpen(matched, today) : view === "2" ? matched.filter((n) => n.date === newestDate(notices)) : matched;
 
   const header = ["Numer TED", "Opublikowano", "Termin ofert", "Zamawiający", "Tytuł", "Rodzaj (wg CPV)", "Energetyka (automatycznie)", "Link", "Źródło", "Pobrano"];
   const rows = found.map((n) => [
