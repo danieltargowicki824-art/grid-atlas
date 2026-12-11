@@ -1,3 +1,4 @@
+import { isEnergy, shortTitle, types } from "../lib/classify";
 import { CPV, getNotices, type Notice } from "../lib/ted";
 
 const modules = [
@@ -15,6 +16,23 @@ const modules = [
 
 export const dynamic = "force-dynamic";
 
+function NoticeList({ items }: { items: Notice[] }) {
+  return (
+    <ol>
+      {items.map((n) => (
+        <li key={n.id}>
+          {types(n.codes).map((type) => (
+            <em key={type}>{type}</em>
+          ))}
+          <a href={n.url} target="_blank" rel="noreferrer">{shortTitle(n.title)}</a>
+          <span>{n.buyer}</span>
+          <span>Opublikowano: {n.date} · nr {n.id}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export default async function Home() {
   let notices: Notice[] = [];
   let failed = false;
@@ -26,6 +44,9 @@ export default async function Home() {
   }
   const fetchedAt = new Date().toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" });
 
+  const energy = notices.filter((n) => isEnergy(n.title));
+  const other = notices.filter((n) => !isEnergy(n.title));
+
   return (
     <main>
       <h1>GRID ATLAS</h1>
@@ -35,16 +56,15 @@ export default async function Home() {
       <h2>Najnowsze przetargi z TED</h2>
       <p className="meta">Źródło: TED (Tenders Electronic Daily). Pobrano: {fetchedAt}. Kody CPV: {CPV.join(", ")}.</p>
       {failed && <p className="status">Nie udało się pobrać danych z TED. Odśwież stronę za chwilę.</p>}
-      {!failed && notices.length === 0 && <p>Brak ogłoszeń dla tych kodów.</p>}
-      <ol>
-        {notices.map((n) => (
-          <li key={n.id}>
-            <a href={n.url} target="_blank" rel="noreferrer">{n.title}</a>
-            <span>{n.buyer}</span>
-            <span>Opublikowano: {n.date} · nr {n.id}</span>
-          </li>
-        ))}
-      </ol>
+      {!failed && <p className="meta">Dopasowanie do energetyki jest automatyczne i może się mylić.</p>}
+      {!failed && energy.length === 0 && <p>Brak dopasowanych ogłoszeń.</p>}
+      <NoticeList items={energy} />
+      {other.length > 0 && (
+        <details>
+          <summary>Do sprawdzenia ({other.length}): pasuje kod CPV, ale tytuł nie wskazuje na energetykę</summary>
+          <NoticeList items={other} />
+        </details>
+      )}
 
       <h2>Moduły</h2>
       <ul>
