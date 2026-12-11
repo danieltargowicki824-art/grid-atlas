@@ -20,3 +20,9 @@ test("filtruje po rodzaju", () => {
   assert.ok(matches(text, ["Fotowoltaika"], "", "Fotowoltaika"));
   assert.equal(matches(text, ["Fotowoltaika"], "", "Linie energetyczne"), false);
 });
+test("odmiany: Gliwice i Gliwicach znajdują to samo", () => {
+  assert.ok(matches(text, [], "Gliwice", ""));
+  assert.ok(matches("Budowa w Gliwicach", [], "Gliwicach", ""));
+  assert.ok(matches("Instalacje w Gliwice", [], "Gliwicach", ""));
+  assert.equal(matches(text, [], "Gdansk", ""), false);
+});
