@@ -93,6 +93,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
             Pasuje: {found.length} z {notices.length} najnowszych ogłoszeń (nie całe archiwum TED).
             Dopasowanie do energetyki jest automatyczne i może się mylić.
           </p>
+          <p className="meta"><a href={`/export?${new URLSearchParams({ q, type, open })}`}>Pobierz do Excela (CSV)</a></p>
           {(q || type || open) && <p className="meta"><a href="/">Wyczyść filtry</a></p>}
         </>
       )}

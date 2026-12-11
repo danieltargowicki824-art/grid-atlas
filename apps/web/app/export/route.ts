@@ -1,0 +1,46 @@
+import { isEnergy, shortTitle, types } from "../../lib/classify";
+import { toCsv } from "../../lib/csv";
+import { deadlineLabel, onlyOpen } from "../../lib/deadline";
+import { matches } from "../../lib/search";
+import { getNotices } from "../../lib/ted";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(request: Request) {
+  const params = new URL(request.url).searchParams;
+  const q = (params.get("q") ?? "").trim();
+  const type = params.get("type") ?? "";
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
+
+  let notices;
+  try {
+    notices = await getNotices();
+  } catch (error) {
+    console.error(error);
+    return new Response("Nie udało się pobrać danych z TED.", { status: 502 });
+  }
+
+  const matched = notices.filter((n) => matches(`${n.title} ${n.buyer} ${n.id}`, types(n.codes), q, type));
+  const found = params.get("open") === "1" ? onlyOpen(matched, today) : matched;
+
+  const header = ["Numer TED", "Opublikowano", "Termin ofert", "Zamawiający", "Tytuł", "Rodzaj (wg CPV)", "Energetyka (automatycznie)", "Link", "Źródło", "Pobrano"];
+  const rows = found.map((n) => [
+    n.id,
+    n.date,
+    deadlineLabel(n.deadlines, today).replace(/^Termin ofert:? /, ""),
+    n.buyer,
+    shortTitle(n.title),
+    types(n.codes).join(", "),
+    isEnergy(n.title) ? "tak" : "do sprawdzenia",
+    n.url,
+    "TED (Tenders Electronic Daily)",
+    today,
+  ]);
+
+  return new Response(toCsv([header, ...rows]), {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="grid-atlas-przetargi-${today}.csv"`,
+    },
+  });
+}
