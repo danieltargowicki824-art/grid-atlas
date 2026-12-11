@@ -18,3 +18,7 @@ test("pokazuje miniony i brakujący termin", () => {
   assert.equal(deadlineLabel(["2026-12-01"], "2026-12-11"), "Termin ofert minął: 2026-12-01");
   assert.equal(deadlineLabel([], "2026-12-11"), "Termin ofert: brak w danych");
 });
+test("ogłoszenie o wyniku nie ma terminu ofert", () => {
+  assert.equal(deadlineLabel([], "2026-12-11", "can-standard"), "Ogłoszenie o wyniku: postępowanie zakończone");
+  assert.equal(deadlineLabel([], "2026-12-11", "cn-standard"), "Termin ofert: brak w danych");
+});

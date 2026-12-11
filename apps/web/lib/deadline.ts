@@ -1,6 +1,7 @@
 // Opis terminu składania ofert; daty w formacie RRRR-MM-DD
-export function deadlineLabel(dates: string[], today: string): string {
+export function deadlineLabel(dates: string[], today: string, kind = ""): string {
   const days = [...new Set(dates.map((d) => d.slice(0, 10)))].sort();
+  if (days.length === 0 && kind.startsWith("can")) return "Ogłoszenie o wyniku: postępowanie zakończone";
   if (days.length === 0) return "Termin ofert: brak w danych";
   const open = days.filter((d) => d >= today);
   if (open.length === 0) return `Termin ofert minął: ${days[days.length - 1]}`;

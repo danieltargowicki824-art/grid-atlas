@@ -40,7 +40,7 @@ function NoticeList({ items, newest }: { items: Notice[]; newest: string }) {
           ))}
           <a href={n.url} target="_blank" rel="noreferrer">{shortTitle(n.title)}</a>
           <span>{n.buyer}</span>
-          <span>{deadlineLabel(n.deadlines, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" }))}</span>
+          <span>{deadlineLabel(n.deadlines, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" }), n.kind)}</span>
           <span>Opublikowano: {n.date} · nr {n.id}</span>
           {n.earlier?.length > 0 && <span>Wcześniejsze wpisy: {n.earlier.map((e) => <a key={e.id} href={e.url} target="_blank" rel="noreferrer">{e.id} </a>)}</span>}
         </li>

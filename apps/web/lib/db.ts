@@ -17,14 +17,17 @@ export function saveHistory(notices: Notice[], now: string, file = FILE): { tota
     if (!db.prepare("PRAGMA table_info(notices)").all().some((c: any) => c.name === "proc")) {
       db.exec("ALTER TABLE notices ADD COLUMN proc TEXT");
     }
+    if (!db.prepare("PRAGMA table_info(notices)").all().some((c: any) => c.name === "kind")) {
+      db.exec("ALTER TABLE notices ADD COLUMN kind TEXT");
+    }
     // Nowe ogłoszenie dopisujemy, znane aktualizujemy (first_seen zostaje bez zmian)
-    const save = db.prepare(`INSERT INTO notices (id, date, title, buyer, url, codes, deadlines, first_seen, last_seen, proc)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    const save = db.prepare(`INSERT INTO notices (id, date, title, buyer, url, codes, deadlines, first_seen, last_seen, proc, kind)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET date = excluded.date, title = excluded.title, buyer = excluded.buyer,
         url = excluded.url, codes = excluded.codes, deadlines = excluded.deadlines, last_seen = excluded.last_seen,
-        proc = excluded.proc`);
+        proc = excluded.proc, kind = excluded.kind`);
     for (const n of notices) {
-      save.run(n.id, n.date, n.title, n.buyer, n.url, JSON.stringify(n.codes), JSON.stringify(n.deadlines), now, now, n.procedure ?? "");
+      save.run(n.id, n.date, n.title, n.buyer, n.url, JSON.stringify(n.codes), JSON.stringify(n.deadlines), now, now, n.procedure ?? "", n.kind ?? "");
     }
     const row = db.prepare("SELECT COUNT(*) AS total, MIN(first_seen) AS since FROM notices").get() as any;
     return { total: Number(row.total), since: String(row.since ?? "").slice(0, 10) };
@@ -38,7 +41,7 @@ export function loadHistory(file = FILE): (Notice & { seen: string })[] {
   const db = new DatabaseSync(file);
   try {
     return db.prepare("SELECT * FROM notices ORDER BY date DESC, id DESC").all().map((r: any) => ({
-      id: r.id, date: r.date, title: r.title, buyer: r.buyer, url: r.url, procedure: r.proc ?? "",
+      id: r.id, date: r.date, title: r.title, buyer: r.buyer, url: r.url, procedure: r.proc ?? "", kind: r.kind ?? "",
       codes: JSON.parse(r.codes), deadlines: JSON.parse(r.deadlines), seen: r.last_seen.slice(0, 10),
     }));
   } finally {
