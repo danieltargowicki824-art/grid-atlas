@@ -1,6 +1,7 @@
 import { isEnergy, shortTitle, types } from "../lib/classify";
 import { matches } from "../lib/search";
 import { newestDate } from "../lib/fresh";
+import { saveHistory } from "../lib/db";
 import { deadlineLabel, onlyOpen } from "../lib/deadline";
 import { CPV, getNotices, type Notice } from "../lib/ted";
 
@@ -60,6 +61,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
     console.error(error);
     failed = true;
   }
+  let history: { total: number; since: string } | null = null;
+  if (!failed) {
+    try {
+      history = saveHistory(notices, new Date().toISOString());
+    } catch (error) {
+      console.error(error);
+    }
+  }
   const fetchedAt = new Date().toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" });
 
   const matched = notices.filter((n) => matches(`${n.title} ${n.buyer} ${n.id}`, types(n.codes), q, type));
@@ -76,6 +85,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
 
       <h2>Najnowsze przetargi z TED</h2>
       <p className="meta">Źródło: TED (Tenders Electronic Daily). Pobrano: {fetchedAt}. Kody CPV: {CPV.join(", ")}.</p>
+      {history && <p className="meta">W Twojej bazie: {history.total} ogłoszeń (zapisywane od {history.since}).</p>}
+      {!failed && !history && <p className="status">Nie udało się zapisać historii. Lista poniżej działa normalnie.</p>}
       {failed && <p className="status">Nie udało się pobrać danych z TED. Odśwież stronę za chwilę.</p>}
       {!failed && (
         <>
