@@ -3,7 +3,7 @@ import { matches } from "../lib/search";
 import { newestDate } from "../lib/fresh";
 import { loadHistory, saveHistory, unreadIds } from "../lib/db";
 import { latestVersions } from "../lib/versions";
-import { deadlineLabel, onlyOpen } from "../lib/deadline";
+import { deadlineLabel, isActive, onlyOpen } from "../lib/deadline";
 import { CPV, getNotices, type Notice } from "../lib/ted";
 
 const modules = [
@@ -53,7 +53,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
   const params = await searchParams;
   const q = first(params.q).trim();
   const type = first(params.type);
-  const open = ["1", "2", "3", "4"].includes(first(params.open)) ? first(params.open) : "";
+  const open = ["1", "2", "3", "4", "5"].includes(first(params.open)) ? first(params.open) : "";
 
   let notices: Notice[] = [];
   let failed = false;
@@ -77,7 +77,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
   const pool = latestVersions((open === "3" || open === "4") && history ? loadHistory() : notices);
   const matched = pool.filter((n) => matches(`${n.title} ${n.buyer} ${n.id}`, types(n.codes), q, type));
   const newest = newestDate(notices);
-  const found = open === "1" ? onlyOpen(matched, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" })) : open === "2" ? matched.filter((n) => n.date === newest) : open === "4" ? matched.filter((n) => unread.has(n.id)) : matched;
+  const found = open === "1" ? onlyOpen(matched, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" })) : open === "2" ? matched.filter((n) => n.date === newest) : open === "4" ? matched.filter((n) => unread.has(n.id)) : open === "5" ? matched.filter((n) => isActive(n, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" }))) : matched;
   const energy = found.filter((n) => isEnergy(n.title));
   const other = found.filter((n) => !isEnergy(n.title));
 
@@ -109,6 +109,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
             <a href={link(q, type, open === "2" ? "" : "2")} aria-current={open === "2"}>Tylko nowe ({newest})</a>
             <a href={link(q, type, open === "3" ? "" : "3")} aria-current={open === "3"}>Archiwum (cała baza)</a>
             <a href={link(q, type, open === "4" ? "" : "4")} aria-current={open === "4"}>Nieprzeczytane ({unread.size})</a>
+            <a href={link(q, type, open === "5" ? "" : "5")} aria-current={open === "5"}>Ukryj zakończone</a>
           </nav>
           <p className="meta">
             Pasuje: {found.length} z {pool.length} {open === "3" || open === "4" ? "przetargów z Twojej bazy; starsze dane mogą być nieaktualne" : "przetargów z najnowszych ogłoszeń (powtórzenia połączone)"} (nie całe archiwum TED).

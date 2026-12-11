@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { deadlineLabel } from "./deadline.ts";
+import { deadlineLabel, isActive } from "./deadline.ts";
 
 test("liczy dni do terminu", () => {
   assert.equal(deadlineLabel(["2026-12-21+01:00"], "2026-12-11"), "Termin ofert: 2026-12-21 (zostało dni: 10)");
@@ -21,4 +21,11 @@ test("pokazuje miniony i brakujący termin", () => {
 test("ogłoszenie o wyniku nie ma terminu ofert", () => {
   assert.equal(deadlineLabel([], "2026-12-11", "can-standard"), "Ogłoszenie o wyniku: postępowanie zakończone");
   assert.equal(deadlineLabel([], "2026-12-11", "cn-standard"), "Termin ofert: brak w danych");
+});
+
+test("w toku: bez wyników i bez minionych terminów", () => {
+  assert.equal(isActive({ deadlines: ["2026-12-20"] }, "2026-12-11"), true);
+  assert.equal(isActive({ deadlines: [] }, "2026-12-11"), true);
+  assert.equal(isActive({ deadlines: ["2026-12-01"] }, "2026-12-11"), false);
+  assert.equal(isActive({ deadlines: [], kind: "can-standard" }, "2026-12-11"), false);
 });

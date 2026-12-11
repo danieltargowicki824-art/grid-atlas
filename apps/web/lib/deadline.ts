@@ -11,6 +11,12 @@ export function deadlineLabel(dates: string[], today: string, kind = ""): string
   return `Termin ofert: ${open[0]} (${when}${lots})`;
 }
 
+// Postępowanie w toku: to nie ogłoszenie o wyniku i termin ofert jeszcze nie minął (lub go nie podano)
+export function isActive(item: { deadlines: string[]; kind?: string }, today: string): boolean {
+  if ((item.kind ?? "").startsWith("can")) return false;
+  const days = item.deadlines.map((d) => d.slice(0, 10));
+  return days.length === 0 || days.some((d) => d >= today);
+}
 // Zostawia ogłoszenia z otwartym terminem, najpilniejsze na górze
 export function onlyOpen<T extends { deadlines: string[] }>(items: T[], today: string): T[] {
   const next = (item: T) => item.deadlines.map((d) => d.slice(0, 10)).filter((d) => d >= today).sort()[0];
