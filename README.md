@@ -1,15 +1,32 @@
 # GRID ATLAS
 
 Platforma B2B do analizy energetyki, infrastruktury i inwestycji.
-Pierwszy rynek: Polska, architektura gotowa na kolejne kraje.
+Pierwszy rynek: Polska, architektura docelowo na kolejne kraje.
 
-Status: tylko dokumentacja. Nie ma jeszcze aplikacji, bazy ani integracji.
+## Co działa (prototyp lokalny, 2026-12-11)
 
-Moduly (planowane): Signal, Timeline, Map, Finder, Score, Opportunity,
-Report, Guardian, Predict, AI.
+- 200 najnowszych ogłoszeń z TED dla wybranych kodów CPV
+- wyszukiwarka i filtry rodzaju inwestycji
+- terminy ofert i lista otwartych przetargów
+- eksport do CSV
 
-Zasady:
-- Kazda informacja ma zrodlo, date pobrania, licencje i klase dowodu
-  (fakt, informacja ze zrodla, szacunek, prognoza, hipoteza).
-- Nie tworzymy zmyslonych danych.
-- Sekrety i pliki .env nie trafiaja do repozytorium.
+## Znane ograniczenia
+
+- brak bazy danych i historii, dane pobierane przy każdym otwarciu strony
+- rodzaj i dopasowanie do energetyki są automatyczne i mogą się mylić
+- część ogłoszeń nie ma terminu w pobieranych polach, filtr "Tylko otwarte" je ukrywa
+- brak kont użytkowników; nie udostępniać publicznie
+
+## Uruchomienie
+
+    cd C:\GRID-ATLAS\apps\web
+    npm.cmd install
+    npm.cmd run dev
+
+Strona: http://localhost:3000. Testy: npm.cmd test
+
+## Zasady
+
+- Każda informacja ma źródło i datę pobrania.
+- Nie tworzymy zmyślonych danych.
+- Sekrety i pliki .env nie trafiają do repozytorium.
