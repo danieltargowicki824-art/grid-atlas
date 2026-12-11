@@ -129,6 +129,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
         </details>
       )}
 
+      <h2>Dane z sieci</h2>
+      <p className="meta"><a href="/pse">KSE: zapotrzebowanie na moc (wersja testowa, PSE)</a></p>
+
       <h2>Moduły</h2>
       <ul>
         {modules.map(([name, text]) => (
