@@ -1,0 +1,22 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { matches } from "./search.ts";
+
+const text = "Montaż instalacji OZE w Gliwicach, Łódź i Kraków";
+
+test("ignoruje wielkość liter i polskie znaki", () => {
+  assert.ok(matches(text, [], "montaz LODZ krakow", ""));
+});
+
+test("wymaga wszystkich słów", () => {
+  assert.equal(matches(text, [], "gliwice gdansk", ""), false);
+});
+
+test("szuka też po nazwie rodzaju", () => {
+  assert.ok(matches(text, ["Fotowoltaika"], "fotowoltaika", ""));
+});
+
+test("filtruje po rodzaju", () => {
+  assert.ok(matches(text, ["Fotowoltaika"], "", "Fotowoltaika"));
+  assert.equal(matches(text, ["Fotowoltaika"], "", "Linie energetyczne"), false);
+});
