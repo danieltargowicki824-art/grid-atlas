@@ -1,7 +1,7 @@
 import { isEnergy, shortTitle, types } from "../lib/classify";
 import { matches } from "../lib/search";
 import { newestDate } from "../lib/fresh";
-import { saveHistory } from "../lib/db";
+import { loadHistory, saveHistory } from "../lib/db";
 import { deadlineLabel, onlyOpen } from "../lib/deadline";
 import { CPV, getNotices, type Notice } from "../lib/ted";
 
@@ -51,7 +51,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
   const params = await searchParams;
   const q = first(params.q).trim();
   const type = first(params.type);
-  const open = ["1", "2"].includes(first(params.open)) ? first(params.open) : "";
+  const open = ["1", "2", "3"].includes(first(params.open)) ? first(params.open) : "";
 
   let notices: Notice[] = [];
   let failed = false;
@@ -71,7 +71,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
   }
   const fetchedAt = new Date().toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" });
 
-  const matched = notices.filter((n) => matches(`${n.title} ${n.buyer} ${n.id}`, types(n.codes), q, type));
+  const pool = open === "3" && history ? loadHistory() : notices;
+  const matched = pool.filter((n) => matches(`${n.title} ${n.buyer} ${n.id}`, types(n.codes), q, type));
   const newest = newestDate(notices);
   const found = open === "1" ? onlyOpen(matched, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" })) : open === "2" ? matched.filter((n) => n.date === newest) : matched;
   const energy = found.filter((n) => isEnergy(n.title));
@@ -103,9 +104,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
             ))}
             <a href={link(q, type, open === "1" ? "" : "1")} aria-current={open === "1"}>Tylko otwarte (od najpilniejszych)</a>
             <a href={link(q, type, open === "2" ? "" : "2")} aria-current={open === "2"}>Tylko nowe ({newest})</a>
+            <a href={link(q, type, open === "3" ? "" : "3")} aria-current={open === "3"}>Archiwum (cała baza)</a>
           </nav>
           <p className="meta">
-            Pasuje: {found.length} z {notices.length} najnowszych ogłoszeń (nie całe archiwum TED).
+            Pasuje: {found.length} z {pool.length} {open === "3" ? "ogłoszeń z Twojej bazy; starsze dane mogą być nieaktualne" : "najnowszych ogłoszeń"} (nie całe archiwum TED).
             Dopasowanie do energetyki jest automatyczne i może się mylić.
           </p>
           <p className="meta"><a href={`/export?${new URLSearchParams({ q, type, open })}`}>Pobierz do Excela (CSV)</a></p>

@@ -26,3 +26,15 @@ export function saveHistory(notices: Notice[], now: string, file = FILE): { tota
     db.close();
   }
 }
+// Wszystko, co kiedykolwiek zapisaliśmy; "seen" = kiedy ostatnio widzieliśmy ogłoszenie w TED
+export function loadHistory(file = FILE): (Notice & { seen: string })[] {
+  const db = new DatabaseSync(file);
+  try {
+    return db.prepare("SELECT * FROM notices ORDER BY date DESC, id DESC").all().map((r: any) => ({
+      id: r.id, date: r.date, title: r.title, buyer: r.buyer, url: r.url,
+      codes: JSON.parse(r.codes), deadlines: JSON.parse(r.deadlines), seen: r.last_seen.slice(0, 10),
+    }));
+  } finally {
+    db.close();
+  }
+}
