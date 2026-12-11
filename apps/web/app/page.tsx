@@ -1,6 +1,6 @@
 import { isEnergy, shortTitle, types } from "../lib/classify";
 import { matches } from "../lib/search";
-import { deadlineLabel } from "../lib/deadline";
+import { deadlineLabel, onlyOpen } from "../lib/deadline";
 import { CPV, getNotices, type Notice } from "../lib/ted";
 
 const modules = [
@@ -20,11 +20,11 @@ export const dynamic = "force-dynamic";
 
 const FILTERS = ["Linie energetyczne", "Stacje elektroenergetyczne", "Fotowoltaika", "Elektrownie i ciepłownie"];
 
-type Params = { q?: string | string[]; type?: string | string[] };
+type Params = { q?: string | string[]; type?: string | string[]; open?: string | string[] };
 
 const first = (value?: string | string[]) => (Array.isArray(value) ? value[0] : value) ?? "";
 
-const link = (q: string, type: string) => `/?${new URLSearchParams({ q, type })}`;
+const link = (q: string, type: string, open: string) => `/?${new URLSearchParams({ q, type, open })}`;
 
 function NoticeList({ items }: { items: Notice[] }) {
   return (
@@ -48,6 +48,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
   const params = await searchParams;
   const q = first(params.q).trim();
   const type = first(params.type);
+  const open = first(params.open) === "1" ? "1" : "";
 
   let notices: Notice[] = [];
   let failed = false;
@@ -59,7 +60,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
   }
   const fetchedAt = new Date().toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" });
 
-  const found = notices.filter((n) => matches(`${n.title} ${n.buyer} ${n.id}`, types(n.codes), q, type));
+  const matched = notices.filter((n) => matches(`${n.title} ${n.buyer} ${n.id}`, types(n.codes), q, type));
+  const found = open ? onlyOpen(matched, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" })) : matched;
   const energy = found.filter((n) => isEnergy(n.title));
   const other = found.filter((n) => !isEnergy(n.title));
 
@@ -77,19 +79,21 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
           <form action="/">
             <input type="search" name="q" defaultValue={q} key={q} placeholder="Szukaj: miasto, firma, słowo" aria-label="Szukaj" />
             <input type="hidden" name="type" value={type} />
+            <input type="hidden" name="open" value={open} />
             <button>Szukaj</button>
           </form>
           <nav>
-            <a href={link(q, "")} aria-current={type === ""}>Wszystkie</a>
+            <a href={link(q, "", open)} aria-current={type === ""}>Wszystkie</a>
             {FILTERS.map((name) => (
-              <a key={name} href={link(q, name)} aria-current={type === name}>{name}</a>
+              <a key={name} href={link(q, name, open)} aria-current={type === name}>{name}</a>
             ))}
+            <a href={link(q, type, open ? "" : "1")} aria-current={open === "1"}>Tylko otwarte (od najpilniejszych)</a>
           </nav>
           <p className="meta">
             Pasuje: {found.length} z {notices.length} najnowszych ogłoszeń (nie całe archiwum TED).
             Dopasowanie do energetyki jest automatyczne i może się mylić.
           </p>
-          {(q || type) && <p className="meta"><a href="/">Wyczyść filtry</a></p>}
+          {(q || type || open) && <p className="meta"><a href="/">Wyczyść filtry</a></p>}
         </>
       )}
       {!failed && found.length === 0 && <p>Brak pasujących ogłoszeń.</p>}

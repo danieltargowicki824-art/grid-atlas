@@ -9,3 +9,9 @@ export function deadlineLabel(dates: string[], today: string): string {
   const lots = days.length > 1 ? ", różne terminy dla części" : "";
   return `Termin ofert: ${open[0]} (${when}${lots})`;
 }
+
+// Zostawia ogłoszenia z otwartym terminem, najpilniejsze na górze
+export function onlyOpen<T extends { deadlines: string[] }>(items: T[], today: string): T[] {
+  const next = (item: T) => item.deadlines.map((d) => d.slice(0, 10)).filter((d) => d >= today).sort()[0];
+  return items.filter((item) => next(item)).sort((a, b) => next(a).localeCompare(next(b)));
+}
