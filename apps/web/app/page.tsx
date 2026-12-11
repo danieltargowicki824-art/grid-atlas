@@ -1,5 +1,6 @@
 import { isEnergy, shortTitle, types } from "../lib/classify";
 import { matches } from "../lib/search";
+import { deadlineLabel } from "../lib/deadline";
 import { CPV, getNotices, type Notice } from "../lib/ted";
 
 const modules = [
@@ -35,6 +36,7 @@ function NoticeList({ items }: { items: Notice[] }) {
           ))}
           <a href={n.url} target="_blank" rel="noreferrer">{shortTitle(n.title)}</a>
           <span>{n.buyer}</span>
+          <span>{deadlineLabel(n.deadlines, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" }))}</span>
           <span>Opublikowano: {n.date} · nr {n.id}</span>
         </li>
       ))}

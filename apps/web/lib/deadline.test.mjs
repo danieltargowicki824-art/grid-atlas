@@ -1,0 +1,20 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { deadlineLabel } from "./deadline.ts";
+
+test("liczy dni do terminu", () => {
+  assert.equal(deadlineLabel(["2026-12-21+01:00"], "2026-12-11"), "Termin ofert: 2026-12-21 (zostało dni: 10)");
+  assert.equal(deadlineLabel(["2026-12-11+01:00"], "2026-12-11"), "Termin ofert: 2026-12-11 (dziś)");
+});
+
+test("wybiera najbliższy otwarty termin", () => {
+  assert.equal(
+    deadlineLabel(["2026-12-30", "2026-12-01", "2026-12-14"], "2026-12-11"),
+    "Termin ofert: 2026-12-14 (zostało dni: 3, różne terminy dla części)",
+  );
+});
+
+test("pokazuje miniony i brakujący termin", () => {
+  assert.equal(deadlineLabel(["2026-12-01"], "2026-12-11"), "Termin ofert minął: 2026-12-01");
+  assert.equal(deadlineLabel([], "2026-12-11"), "Termin ofert: brak w danych");
+});
