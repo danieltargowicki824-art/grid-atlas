@@ -10,7 +10,7 @@ export async function getNotices(): Promise<Notice[]> {
     body: JSON.stringify({
       query: `buyer-country=POL AND classification-cpv IN (${CPV.join(" ")}) SORT BY publication-date DESC`,
       fields: ["publication-number", "notice-title", "publication-date", "buyer-name", "classification-cpv", "deadline-receipt-tender-date-lot"],
-      limit: 40,
+      limit: 200,
     }),
     cache: "no-store",
     signal: AbortSignal.timeout(15000),
