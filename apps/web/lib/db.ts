@@ -45,3 +45,26 @@ export function loadHistory(file = FILE): (Notice & { seen: string })[] {
     db.close();
   }
 }
+// Alerty: "nieprzeczytane" = zapisane w bazie po ostatnim kliknięciu "Oznacz jako przeczytane".
+// Dopóki nikt nie kliknął, za przeczytane uznajemy wszystko, co było w bazie od początku.
+export function unreadIds(file = FILE): Set<string> {
+  const db = new DatabaseSync(file);
+  try {
+    db.exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)");
+    const stored = db.prepare("SELECT value FROM meta WHERE key = 'read_until'").get() as any;
+    const since = stored?.value ?? (db.prepare("SELECT MIN(first_seen) AS m FROM notices").get() as any)?.m ?? "";
+    return new Set(db.prepare("SELECT id FROM notices WHERE first_seen > ?").all(since).map((r: any) => String(r.id)));
+  } finally {
+    db.close();
+  }
+}
+
+export function markAllRead(now: string, file = FILE): void {
+  const db = new DatabaseSync(file);
+  try {
+    db.exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)");
+    db.prepare("INSERT INTO meta VALUES ('read_until', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(now);
+  } finally {
+    db.close();
+  }
+}
