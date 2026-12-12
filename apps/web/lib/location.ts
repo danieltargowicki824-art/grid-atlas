@@ -71,6 +71,13 @@ const KNOWN_PLACES: Array<{
   { match: /^gnojnik(u|a|iem)?$/i, municipality: "Gnojnik", voivodeship: "małopolskie" },
   { match: /^kozieg[łl]ow(y|ach|om)?$/i, municipality: "Koziegłowy", voivodeship: "śląskie" },
   { match: /^parady[żz](a|owi|em|u)?$/i, municipality: "Paradyż", voivodeship: "łódzkie" },
+  { match: /^miko[łl][oó]w(ie|a|u|em)?$/i, municipality: "Mikołów", voivodeship: "śląskie" },
+  { match: /^libi[aą][żz](a|owi|em|u)?$/i, municipality: "Libiąż", voivodeship: "małopolskie" },
+  { match: /^golesz[oó]w(ie|a|u|em)?$/i, municipality: "Goleszów", voivodeship: "śląskie" },
+  { match: /^gorz[oó]w(ie|a|u|em)?\s+wielkopolsk(i|im|iego|iemu)?$/i, municipality: "Gorzów Wielkopolski", voivodeship: "lubuskie" },
+  { match: /^boron[oó]w(ie|a|u|em)?$/i, municipality: "Boronów", voivodeship: "śląskie" },
+  { match: /^brzezin(y|ach|om)?$/i, municipality: "Brzeziny", voivodeship: "łódzkie" },
+  { match: /^br[oó]jc(e|ach|om)?$/i, municipality: "Brójce", voivodeship: "łódzkie" },
 ];
 
 const VOIVODESHIP_STEMS: Array<{ stem: string; canonical: string }> = [
