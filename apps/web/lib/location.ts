@@ -86,6 +86,11 @@ const NON_PLACE_WORDS = new Set([
   "zespołu",
   "akademii",
   "mieście",
+  "elektrociepłowni",
+  "elektrociepłownia",
+  "reprezentowana",
+  "reprezentowany",
+  "reprezentowani",
 ]);
 
 function foldPolish(value: string): string {
