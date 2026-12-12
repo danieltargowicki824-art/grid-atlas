@@ -25,3 +25,16 @@ test("zwraca nieokreśloną lokalizację gdy brak tropu", () => {
   assert.equal(g.estimated, true);
   assert.equal(g.verified, false);
 });
+test("przypisuje gminę i województwo dla znanych tropów oraz jawnego woj.", () => {
+  const gliwice = guessLocation("Budowa stacji SN w Gliwicach", "TAURON Dystrybucja");
+  assert.equal(gliwice.municipality, "Gliwice");
+  assert.equal(gliwice.voivodeship, "śląskie");
+
+  const malechowo = guessLocation("Dostawa transformatora", "Gmina Malechowo");
+  assert.equal(malechowo.municipality, "Malechowo");
+  assert.equal(malechowo.voivodeship, "zachodniopomorskie");
+
+  const explicit = guessLocation("Modernizacja linii w Sławnie, woj. zachodniopomorskie", "");
+  assert.equal(explicit.municipality, "Sławnie");
+  assert.equal(explicit.voivodeship, "zachodniopomorskie");
+});
