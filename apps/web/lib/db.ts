@@ -1,4 +1,4 @@
-﻿// Historia przetargów w pliku SQLite (wbudowane w Node, nic nie trzeba instalować)
+// Historia przetargów w pliku SQLite (wbudowane w Node, nic nie trzeba instalować)
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -29,9 +29,11 @@ export function saveHistory(notices: Notice[], now: string, file = FILE): { tota
       ON CONFLICT(id) DO UPDATE SET date = excluded.date, title = excluded.title, buyer = excluded.buyer,
         url = excluded.url, codes = excluded.codes, deadlines = excluded.deadlines, last_seen = excluded.last_seen,
         proc = excluded.proc, kind = excluded.kind, dl_type = excluded.dl_type`);
+    db.exec("BEGIN");
     for (const n of notices) {
       save.run(n.id, n.date, n.title, n.buyer, n.url, JSON.stringify(n.codes), JSON.stringify(n.deadlines), now, now, n.procedure ?? "", n.kind ?? "", n.deadlineType ?? "");
     }
+    db.exec("COMMIT");
     const row = db.prepare("SELECT COUNT(*) AS total, MIN(first_seen) AS since FROM notices").get() as any;
     return { total: Number(row.total), since: String(row.since ?? "").slice(0, 10) };
   } finally {
