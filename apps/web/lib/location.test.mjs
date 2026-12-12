@@ -38,3 +38,8 @@ test("przypisuje gminę i województwo dla znanych tropów oraz jawnego woj.", (
   assert.equal(explicit.municipality, "Sławnie");
   assert.equal(explicit.voivodeship, "zachodniopomorskie");
 });
+
+test("normalizuje odmiany nazw województw do postaci kanonicznej", () => {
+  const loc = guessLocation("Rozbudowa sieci w woj. zachodniopomorskiego", "");
+  assert.equal(loc.voivodeship, "zachodniopomorskie");
+});
