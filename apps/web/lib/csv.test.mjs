@@ -1,11 +1,24 @@
-import test from "node:test";
+﻿import test from "node:test";
 import assert from "node:assert/strict";
 import { toCsv } from "./csv.ts";
+import { guessLocation } from "./location.ts";
 
 test("dzieli średnikami i podwaja cudzysłowy", () => {
-  assert.equal(toCsv([["a;b", 'MOP "Grabin"']]), '\uFEFF"a;b";"MOP ""Grabin"""');
+  const out = toCsv([["Tytuł", "Opis"], ['Stacja "A"', "Linia 1"]]);
+  assert.equal(out, '\uFEFF"Tytuł";"Opis"\r\n"Stacja ""A""";"Linia 1"');
 });
 
 test("blokuje formuły w Excelu", () => {
-  assert.equal(toCsv([["=1+1"]]), "\uFEFF\"'=1+1\"");
+  const out = toCsv([["=SUM(A1:A2)", "+CMD()", "-1", "@X"]]);
+  assert.equal(out, `\uFEFF"'=SUM(A1:A2)";"'+CMD()";"'-1";"'@X"`);
+});
+
+test("dołącza kolumny szacowanego tropu lokalizacji i źródła", () => {
+  const loc = guessLocation("Rozbudowa sieci w Gliwicach", "Spółka energetyczna");
+  const csv = toCsv([
+    ["Trop lokalizacji (szacowany, do weryfikacji)", "Źródło tropu lokalizacji"],
+    [loc.label, loc.source],
+  ]);
+  assert.match(csv, /"Trop lokalizacji \(szacowany, do weryfikacji\)";"Źródło tropu lokalizacji"/);
+  assert.match(csv, /"Gliwicach";"tytuł"/);
 });
