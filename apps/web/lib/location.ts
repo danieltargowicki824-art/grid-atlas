@@ -146,6 +146,15 @@ const KNOWN_PLACES: Array<{
   { match: /^pysznic(a|y|ę|ą|e|ach)?$/i, municipality: "Pysznica", voivodeship: "podkarpackie" },
   { match: /^myszk[oó]w(ie|a|u|em)?$/i, municipality: "Myszków", voivodeship: "śląskie" },
   { match: /^bia[łl]acz[oó]w(ie|a|u|em)?$/i, municipality: "Białaczów", voivodeship: "łódzkie" },
+  { match: /^gdyni(a|i|ę|ą|e|ach)?$/i, municipality: "Gdynia", voivodeship: "pomorskie" },
+  { match: /^czelad[źz](i|y|ą|e|ach)?$/i, municipality: "Czeladź", voivodeship: "śląskie" },
+  { match: /^che[łl]m(ie|a|owi|em|u)?$/i, municipality: "Chełm", voivodeship: "lubelskie" },
+  { match: /^pi[łl](a|y|ę|ą|e|ach)?$/i, municipality: "Piła", voivodeship: "wielkopolskie" },
+  { match: /^s[łl]upsk(u|a|owi|em|ie)?$/i, municipality: "Słupsk", voivodeship: "pomorskie" },
+  { match: /^cz[ęe]stochow(a|y|ę|ą|ie|ach)?$/i, municipality: "Częstochowa", voivodeship: "śląskie" },
+  { match: /^(miejska\s+)?ko[śs]cian(ie|a|owi|em|u)?$/i, municipality: "Kościan", voivodeship: "wielkopolskie" },
+  { match: /^ko[łl]obrzeg(u|a|owi|em)?$/i, municipality: "Kołobrzeg", voivodeship: "zachodniopomorskie" },
+  { match: /^[żz]or(y|ach|om)?$/i, municipality: "Żory", voivodeship: "śląskie" },
 ];
 
 const VOIVODESHIP_STEMS: Array<{ stem: string; canonical: string }> = [
