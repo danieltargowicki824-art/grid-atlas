@@ -1,4 +1,5 @@
 import { lastDays, loadRows, summarize, syncDays } from "../../lib/pse";
+import Chart, { type Point, type Tick } from "./chart";
 
 export const dynamic = "force-dynamic";
 
@@ -10,9 +11,20 @@ export default async function Pse() {
   let errors = 0;
   let failed = false;
   let summary: ReturnType<typeof summarize> = [];
+  let points: Point[] = [];
+  const ticks: Tick[] = [];
   try {
     errors = await syncDays(days, new Date().toISOString());
-    summary = summarize(loadRows(days));
+    const rows = loadRows(days);
+    summary = summarize(rows);
+    let lastDay = "";
+    points = rows.map((r, i) => {
+      if (r.day !== lastDay) {
+        lastDay = r.day;
+        ticks.push({ i, label: `${r.day.slice(8, 10)}.${r.day.slice(5, 7)}` });
+      }
+      return { label: `${r.day} ${r.period}`, demand: r.demand, wind: r.wind, pv: r.pv };
+    });
   } catch (error) {
     console.error(error);
     failed = true;
@@ -27,7 +39,9 @@ export default async function Pse() {
       {failed && <p className="status">Nie udało się zapisać lub odczytać danych.</p>}
       {errors > 0 && <p className="status">Nie udało się pobrać {errors} z {days.length} dni z PSE. Pokazuję to, co już jest w bazie.</p>}
       {!failed && summary.length === 0 && <p>Brak danych.</p>}
+      {points.length > 1 && <Chart points={points} ticks={ticks} />}
       {summary.length > 0 && (
+        <div className="scroll">
         <table>
           <thead>
             <tr><th>Dzień</th><th>Średnie</th><th>Szczyt (okres)</th><th>Minimum</th><th>Maks. wiatr</th><th>Maks. PV</th><th>Pomiarów</th></tr>
@@ -41,6 +55,7 @@ export default async function Pse() {
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </main>
   );

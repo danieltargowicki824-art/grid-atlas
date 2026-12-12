@@ -23,3 +23,15 @@ nav a[aria-current="true"] { background: #7cc4ff; color: #0d1420; }table { borde
 th, td { text-align: right; padding: 8px 10px; border-bottom: 1px solid #263449; }
 th:first-child, td:first-child { text-align: left; }
 th { color: #9fb0c8; font-weight: 600; }
+.viz { margin: 20px 0; }
+.viz-legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; color: #c7d3e3; margin-bottom: 8px; }
+.viz-legend i, .viz-tip i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.viz-plot { position: relative; }
+.viz svg { width: 100%; height: auto; display: block; touch-action: none; }
+.viz-grid { stroke: #263449; stroke-width: 1; }
+.viz-cross { stroke: #9fb0c8; stroke-width: 1; stroke-dasharray: 3 3; }
+.viz-axis { fill: #9fb0c8; font-size: 11px; }
+.viz-tip { position: absolute; top: 8px; transform: translateX(12px); background: #16202f; border: 1px solid #263449; border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 1.5; pointer-events: none; display: flex; flex-direction: column; white-space: nowrap; }
+.viz-tip[data-flip="true"] { transform: translateX(calc(-100% - 12px)); }
+.viz figcaption { font-size: 13px; color: #9fb0c8; margin-top: 6px; }
+.scroll { overflow-x: auto; }
