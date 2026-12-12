@@ -95,6 +95,9 @@ const KNOWN_PLACES: Array<{
   { match: /^zawierci(e|u|a|em)?$/i, municipality: "Zawiercie", voivodeship: "śląskie" },
   { match: /^[łl][ęe][żz]yc(a|e|ach|om)?$/i, municipality: "Łężyca", voivodeship: "lubuskie" },
   { match: /^tomasz[oó]w(ie|a|u|em)?\s+mazowieck(i|im|iego|iemu)?$/i, municipality: "Tomaszów Mazowiecki", voivodeship: "łódzkie" },
+  { match: /^m[ęe]cink(a|i|ę|ą|e|ce)?$/i, municipality: "Męcinka", voivodeship: "dolnośląskie" },
+  { match: /^lubran(iec|ca|cowi|cem|cu)?$/i, municipality: "Lubraniec", voivodeship: "kujawsko-pomorskie" },
+  { match: /^gorz[oó]w(ie|a|u|em)?\s+wlkp\.?$/i, municipality: "Gorzów Wielkopolski", voivodeship: "lubuskie" },
 ];
 
 const VOIVODESHIP_STEMS: Array<{ stem: string; canonical: string }> = [
