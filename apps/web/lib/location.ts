@@ -98,6 +98,8 @@ const KNOWN_PLACES: Array<{
   { match: /^m[ęe]cink(a|i|ę|ą|e|ce)?$/i, municipality: "Męcinka", voivodeship: "dolnośląskie" },
   { match: /^lubran(iec|ca|cowi|cem|cu)?$/i, municipality: "Lubraniec", voivodeship: "kujawsko-pomorskie" },
   { match: /^gorz[oó]w(ie|a|u|em)?\s+wlkp\.?$/i, municipality: "Gorzów Wielkopolski", voivodeship: "lubuskie" },
+  { match: /^cieszyn(ie|a|owi|em)?$/i, municipality: "Cieszyn", voivodeship: "śląskie" },
+  { match: /^czerwionk(a|i|ę|ą|ce|ach)?[\s\-]+leszczyn(y|ach|om)?$/i, municipality: "Czerwionka-Leszczyny", voivodeship: "śląskie" },
 ];
 
 const VOIVODESHIP_STEMS: Array<{ stem: string; canonical: string }> = [
