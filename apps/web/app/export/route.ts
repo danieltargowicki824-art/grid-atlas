@@ -1,8 +1,8 @@
-﻿import { classifyInvestment, isEnergy, shortTitle, types } from "../../lib/classify";
+import { classifyInvestment, isEnergy, shortTitle, types } from "../../lib/classify";
 import { guessLocation } from "../../lib/location";
 import { toCsv } from "../../lib/csv";
 import { deadlineLabel, isActive, onlyOpen } from "../../lib/deadline";
-import { matches } from "../../lib/search";
+import { matches, matchesRegion } from "../../lib/search";
 import { newestDate } from "../../lib/fresh";
 import { loadHistory, saveHistory, unreadIds } from "../../lib/db";
 import { latestVersions } from "../../lib/versions";
@@ -14,6 +14,8 @@ export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const q = (params.get("q") ?? "").trim();
   const type = params.get("type") ?? "";
+  const woj = (params.get("woj") ?? "").trim();
+  const gmina = (params.get("gmina") ?? "").trim();
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
 
   let notices;
@@ -37,7 +39,11 @@ export async function GET(request: Request) {
   }
   const unread = historySaved && view === "4" ? unreadIds() : new Set<string>();
   const pool = latestVersions(useHistory && historySaved ? loadHistory() : notices);
-  const matched = pool.filter((n) => matches(`${n.title} ${n.buyer} ${n.id}`, types(n.codes), q, type));
+  const matched = pool.filter(
+    (n) =>
+      matches(`${n.title} ${n.buyer} ${n.id}`, types(n.codes), q, type) &&
+      matchesRegion(guessLocation(n.title, n.buyer), { voivodeship: woj, municipality: gmina })
+  );
   const found =
     view === "1"
       ? onlyOpen(matched, today)
@@ -61,6 +67,8 @@ export async function GET(request: Request) {
     "Do sprawdzenia",
     "Trop lokalizacji (szacowany, do weryfikacji)",
     "Źródło tropu lokalizacji",
+    "Województwo (szacowane)",
+    "Gmina (szacowana)",
     "Energetyka (automatycznie)",
     "Link",
     "Źródło",
@@ -81,6 +89,8 @@ export async function GET(request: Request) {
       cls.needsReview ? "tak" : "nie",
       loc.label,
       loc.source,
+      loc.voivodeship,
+      loc.municipality,
       isEnergy(n.title) ? "tak" : "do sprawdzenia",
       n.url,
       "TED (Tenders Electronic Daily)",

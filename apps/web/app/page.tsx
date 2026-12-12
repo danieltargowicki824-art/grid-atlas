@@ -1,4 +1,4 @@
-﻿import { classifyInvestment, isEnergy, shortTitle, types } from "../lib/classify";
+import { classifyInvestment, isEnergy, shortTitle, types } from "../lib/classify";
 import { guessLocation } from "../lib/location";
 import { matches, matchesRegion } from "../lib/search";
 import { newestDate } from "../lib/fresh";
@@ -103,6 +103,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
 
   const pool = latestVersions((open === "3" || open === "4") && history ? loadHistory() : notices);
+  const availableVoivodeships = Array.from(
+    new Set(
+      pool
+        .map((n) => guessLocation(n.title, n.buyer).voivodeship)
+        .filter((v) => v && v !== "nieokreślone")
+    )
+  ).sort((a, b) => a.localeCompare(b, "pl"));
+
   const matched = pool.filter(
     (n) =>
       matches(`${n.title} ${n.buyer} ${n.id}`, types(n.codes), q, type) &&
@@ -134,6 +142,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
             <input type="hidden" name="open" value={open} />
             <button>Szukaj</button>
           </form>
+          {availableVoivodeships.length > 0 && (
+            <nav aria-label="Województwa">
+              <a href={link(q, type, open, "", gmina)} aria-current={woj === ""}>Wszystkie woj.</a>
+              {availableVoivodeships.map((v) => (
+                <a key={v} href={link(q, type, open, woj === v ? "" : v, gmina)} aria-current={woj === v}>
+                  {v}
+                </a>
+              ))}
+            </nav>
+          )}
           <nav>
             <a href={link(q, "", open, woj, gmina)} aria-current={type === ""}>Wszystkie</a>
             {FILTERS.map((name) => (
