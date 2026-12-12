@@ -133,6 +133,19 @@ const KNOWN_PLACES: Array<{
   { match: /^[łl]odygowic(e|ach|om)?$/i, municipality: "Łodygowice", voivodeship: "śląskie" },
   { match: /^tych(y|ach|om)?$/i, municipality: "Tychy", voivodeship: "śląskie" },
   { match: /^radom(iu|ia|iowi|iem)?$/i, municipality: "Radom", voivodeship: "mazowieckie" },
+  { match: /^ostro[łl][ęe]k(a|i|ę|ą|ce|ach)?$/i, municipality: "Ostrołęka", voivodeship: "mazowieckie" },
+  { match: /^star(y|ego|emu|ym|ej|ą|e|ych|ym|ymi)?\s+s[aą]cz(a|owi|em|u)?$/i, municipality: "Stary Sącz", voivodeship: "małopolskie" },
+  { match: /^tarnowski(e|ch|m|ego|emu)?\s+g[oó]r(y|ach|om)?$/i, municipality: "Tarnowskie Góry", voivodeship: "śląskie" },
+  { match: /^golin(a|y|ę|ą|e|ach)?$/i, municipality: "Golina", voivodeship: "wielkopolskie" },
+  { match: /^(miejska\s+)?sulmierzyc(e|ach|om)?$/i, municipality: "Sulmierzyce", voivodeship: "łódzkie" },
+  { match: /^be[łl]chat[oó]w(ie|a|u|em)?$/i, municipality: "Bełchatów", voivodeship: "łódzkie" },
+  { match: /^w[ęe]giersk(a|iej|ą|ich|im)?\s+g[oó]rk(a|i|ę|ą|e|ach)?$/i, municipality: "Węgierska Górka", voivodeship: "śląskie" },
+  { match: /^kornowac(a|owi|em|u)?$/i, municipality: "Kornowac", voivodeship: "śląskie" },
+  { match: /^zielon(a|ej|ą|ych|ym)?\s+g[oó]r(a|y|ę|ą|e|ach)?$/i, municipality: "Zielona Góra", voivodeship: "lubuskie" },
+  { match: /^god[oó]w(ie|a|u|em)?$/i, municipality: "Godów", voivodeship: "śląskie" },
+  { match: /^pysznic(a|y|ę|ą|e|ach)?$/i, municipality: "Pysznica", voivodeship: "podkarpackie" },
+  { match: /^myszk[oó]w(ie|a|u|em)?$/i, municipality: "Myszków", voivodeship: "śląskie" },
+  { match: /^bia[łl]acz[oó]w(ie|a|u|em)?$/i, municipality: "Białaczów", voivodeship: "łódzkie" },
 ];
 
 const VOIVODESHIP_STEMS: Array<{ stem: string; canonical: string }> = [
