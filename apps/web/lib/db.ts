@@ -1,4 +1,4 @@
-// Historia przetargów w pliku SQLite (wbudowane w Node, nic nie trzeba instalować)
+﻿// Historia przetargów w pliku SQLite (wbudowane w Node, nic nie trzeba instalować)
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -45,7 +45,7 @@ export function loadHistory(file = FILE): (Notice & { seen: string })[] {
   try {
     return db.prepare("SELECT * FROM notices ORDER BY date DESC, id DESC").all().map((r: any) => ({
       id: r.id, date: r.date, title: r.title, buyer: r.buyer, url: r.url, procedure: r.proc ?? "", kind: r.kind ?? "", deadlineType: r.dl_type ?? "",
-      codes: JSON.parse(r.codes), deadlines: JSON.parse(r.deadlines), seen: r.last_seen.slice(0, 10),
+      codes: JSON.parse(r.codes), deadlines: JSON.parse(r.deadlines), seen: String(r.last_seen ?? "").slice(0, 10),
     }));
   } finally {
     db.close();
