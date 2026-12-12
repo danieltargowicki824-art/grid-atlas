@@ -102,6 +102,19 @@ const KNOWN_PLACES: Array<{
   { match: /^czerwionk(a|i|ę|ą|ce|ach)?[\s\-]+leszczyn(y|ach|om)?$/i, municipality: "Czerwionka-Leszczyny", voivodeship: "śląskie" },
   { match: /^so[sś]nicowic(e|ach|om)?$/i, municipality: "Sośnicowice", voivodeship: "śląskie" },
   { match: /^(miasto\s+)?rzesz[oó]w(ie|a|u|em)?$/i, municipality: "Rzeszów", voivodeship: "podkarpackie" },
+  { match: /^wilamowic(e|ach|om)?$/i, municipality: "Wilamowice", voivodeship: "śląskie" },
+  { match: /^dobromierz(u|a|owi|em)?$/i, municipality: "Dobromierz", voivodeship: "dolnośląskie" },
+  { match: /^rabk(a|i|ę|ą|ce|ach)?[\s\-]+zdr[oó]j(u|a|owi|em)?$/i, municipality: "Rabka-Zdrój", voivodeship: "małopolskie" },
+  { match: /^aleksandr[oó]w(ie|a|u|em)?\s+[łl][oó]dzk(i|im|iego|iemu)?$/i, municipality: "Aleksandrów Łódzki", voivodeship: "łódzkie" },
+  { match: /^wierzbin(ek|ka|kowi|kiem|ku)?$/i, municipality: "Wierzbinek", voivodeship: "wielkopolskie" },
+  { match: /^frampol(a|owi|em|u)?$/i, municipality: "Frampol", voivodeship: "lubelskie" },
+  { match: /^przygodzic(e|ach|om)?$/i, municipality: "Przygodzice", voivodeship: "wielkopolskie" },
+  { match: /^krzy[żz]anowic(e|ach|om)?$/i, municipality: "Krzyżanowice", voivodeship: "śląskie" },
+  { match: /^szemud(u|a|owi|em)?$/i, municipality: "Szemud", voivodeship: "pomorskie" },
+  { match: /^jawornik(u|a|owi|em)?\s+polsk(i|im|iego|iemu)?$/i, municipality: "Jawornik Polski", voivodeship: "podkarpackie" },
+  { match: /^kaw[ęe]czyn(ie|a|owi|em)?$/i, municipality: "Kawęczyn", voivodeship: "wielkopolskie" },
+  { match: /^mokrsk(o|a|u|iem)?$/i, municipality: "Mokrsko", voivodeship: "łódzkie" },
+  { match: /^drwini(a|i|ę|ą|e|ach)?$/i, municipality: "Drwinia", voivodeship: "małopolskie" },
 ];
 
 const VOIVODESHIP_STEMS: Array<{ stem: string; canonical: string }> = [
