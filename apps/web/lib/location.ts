@@ -45,6 +45,22 @@ const KNOWN_PLACES: Array<{
   { match: /^ryk(i|ach)$/i, municipality: "Ryki", voivodeship: "lubelskie" },
   { match: /^kleczew(ie)?$/i, municipality: "Kleczew", voivodeship: "wielkopolskie" },
   { match: /^zakroczym(iu)?$/i, municipality: "Zakroczym", voivodeship: "mazowieckie" },
+  { match: /^rybnik(u|a|iem)?$/i, municipality: "Rybnik", voivodeship: "śląskie" },
+  { match: /^bytom(i|iu|a|em)?$/i, municipality: "Bytom", voivodeship: "śląskie" },
+  { match: /^rud[aąęy]\s+[śs]l[ąa]sk[aąęiejych]*$/i, municipality: "Ruda Śląska", voivodeship: "śląskie" },
+  { match: /^racib[oó]rz(u|a|em)?$/i, municipality: "Racibórz", voivodeship: "śląskie" },
+  { match: /^jastrz[ęe]bi(u|e|a|em)(\s*[-–]\s*zdr[oó]j(u|a|em)?)?$/i, municipality: "Jastrzębie-Zdrój", voivodeship: "śląskie" },
+  { match: /^ostr[oó]w\s+wielkopolsk[aąeiegoemuch]*$/i, municipality: "Ostrów Wielkopolski", voivodeship: "wielkopolskie" },
+  { match: /^jarocin(ie|a|u|em)?$/i, municipality: "Jarocin", voivodeship: "wielkopolskie" },
+  { match: /^(miasto\s+)?sieradz(a|owi|em|u)?$/i, municipality: "Sieradz", voivodeship: "łódzkie" },
+  { match: /^wysoki(em|m|ego)?\s+mazowiecki(em|m|ego)?$/i, municipality: "Wysokie Mazowieckie", voivodeship: "podlaskie" },
+  { match: /^b[ęe]dzin(o|a|ie|u|em)?$/i, municipality: "Będzino", voivodeship: "zachodniopomorskie" },
+  { match: /^narewk[aąęiy]$/i, municipality: "Narewka", voivodeship: "podlaskie" },
+  { match: /^kramsk(u|a|iem)?$/i, municipality: "Kramsk", voivodeship: "wielkopolskie" },
+  { match: /^imielin(ie|a|u|em)?$/i, municipality: "Imielin", voivodeship: "śląskie" },
+  { match: /^werchrat[aąęiy]$/i, municipality: "Werchrata", voivodeship: "podkarpackie" },
+  { match: /^w[łl]odowic[eaąęuch]*$/i, municipality: "Włodowice", voivodeship: "śląskie" },
+  { match: /^przykon[aąęiy]$/i, municipality: "Przykona", voivodeship: "wielkopolskie" },
 ];
 
 const VOIVODESHIP_STEMS: Array<{ stem: string; canonical: string }> = [
