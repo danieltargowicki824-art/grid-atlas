@@ -88,6 +88,10 @@ const KNOWN_PLACES: Array<{
   { match: /^[żz]ark(i|ach|om)?$/i, municipality: "Żarki", voivodeship: "śląskie" },
   { match: /^wielk(a|iej|ą|iej|ą)?\s+w(si|ieś|sią|siu)?$/i, municipality: "Wielka Wieś", voivodeship: "małopolskie" },
   { match: /^starachowic(e|ach|om)?$/i, municipality: "Starachowice", voivodeship: "świętokrzyskie" },
+  { match: /^gr[oó]jec$/i, municipality: "Grójec", voivodeship: "mazowieckie" },
+  { match: /^strzegom(iu|a|owi|em)?$/i, municipality: "Strzegom", voivodeship: "dolnośląskie" },
+  { match: /^jezior(ach|a|om|y)?\s+wielk(ich|ie|im|imi)?$/i, municipality: "Jeziora Wielkie", voivodeship: "kujawsko-pomorskie" },
+  { match: /^[żz]ar[oó]w(ie|a|u|em)?$/i, municipality: "Żarów", voivodeship: "dolnośląskie" },
 ];
 
 const VOIVODESHIP_STEMS: Array<{ stem: string; canonical: string }> = [
