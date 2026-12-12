@@ -61,6 +61,16 @@ const KNOWN_PLACES: Array<{
   { match: /^werchrat[aąęiy]$/i, municipality: "Werchrata", voivodeship: "podkarpackie" },
   { match: /^w[łl]odowic[eaąęuch]*$/i, municipality: "Włodowice", voivodeship: "śląskie" },
   { match: /^przykon[aąęiy]$/i, municipality: "Przykona", voivodeship: "wielkopolskie" },
+  { match: /^ostro[łl][ęe]k[aąęie]$/i, municipality: "Ostrołęka", voivodeship: "mazowieckie" },
+  { match: /^s[łl]upsk(u|a|iem)?$/i, municipality: "Słupsk", voivodeship: "pomorskie" },
+  { match: /^now(e|ych|ym|ymi)?\s+skalmierzyc(e|ach|om)?$/i, municipality: "Nowe Skalmierzyce", voivodeship: "wielkopolskie" },
+  { match: /^mied[źz]n[aąęiejych]*$/i, municipality: "Miedźna", voivodeship: "śląskie" },
+  { match: /^[żz]ychlin(ie|a|u|em)?$/i, municipality: "Żychlin", voivodeship: "łódzkie" },
+  { match: /^andrespol(u|a|em|owi)?$/i, municipality: "Andrespol", voivodeship: "łódzkie" },
+  { match: /^ropczyc(e|ach|om)?$/i, municipality: "Ropczyce", voivodeship: "podkarpackie" },
+  { match: /^gnojnik(u|a|iem)?$/i, municipality: "Gnojnik", voivodeship: "małopolskie" },
+  { match: /^kozieg[łl]ow(y|ach|om)?$/i, municipality: "Koziegłowy", voivodeship: "śląskie" },
+  { match: /^parady[żz](a|owi|em|u)?$/i, municipality: "Paradyż", voivodeship: "łódzkie" },
 ];
 
 const VOIVODESHIP_STEMS: Array<{ stem: string; canonical: string }> = [
