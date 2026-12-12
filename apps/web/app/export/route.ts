@@ -4,7 +4,7 @@ import { toCsv } from "../../lib/csv";
 import { deadlineLabel, isActive, onlyOpen } from "../../lib/deadline";
 import { matches } from "../../lib/search";
 import { newestDate } from "../../lib/fresh";
-import { loadHistory, saveHistory } from "../../lib/db";
+import { loadHistory, saveHistory, unreadIds } from "../../lib/db";
 import { latestVersions } from "../../lib/versions";
 import { getNotices } from "../../lib/ted";
 
@@ -24,10 +24,30 @@ export async function GET(request: Request) {
     return new Response("Nie udało się pobrać danych z TED.", { status: 502 });
   }
 
-  const pool = latestVersions(params.get("open") === "3" ? (saveHistory(notices, new Date().toISOString()), loadHistory()) : notices);
+  const view = params.get("open") ?? "";
+  const useHistory = view === "3" || view === "4";
+  let historySaved = false;
+  if (useHistory) {
+    try {
+      saveHistory(notices, new Date().toISOString());
+      historySaved = true;
+    } catch (error) {
+      console.error(error);
+    }
+  }
+  const unread = historySaved && view === "4" ? unreadIds() : new Set<string>();
+  const pool = latestVersions(useHistory && historySaved ? loadHistory() : notices);
   const matched = pool.filter((n) => matches(`${n.title} ${n.buyer} ${n.id}`, types(n.codes), q, type));
-  const view = params.get("open");
-  const found = view === "1" ? onlyOpen(matched, today) : view === "2" ? matched.filter((n) => n.date === newestDate(notices)) : view === "5" ? matched.filter((n) => isActive(n, today)) : matched;
+  const found =
+    view === "1"
+      ? onlyOpen(matched, today)
+      : view === "2"
+        ? matched.filter((n) => n.date === newestDate(notices))
+        : view === "4"
+          ? matched.filter((n) => unread.has(n.id))
+          : view === "5"
+            ? matched.filter((n) => isActive(n, today))
+            : matched;
 
   const header = [
     "Numer TED",
@@ -64,7 +84,7 @@ export async function GET(request: Request) {
       isEnergy(n.title) ? "tak" : "do sprawdzenia",
       n.url,
       "TED (Tenders Electronic Daily)",
-      (n as any).seen ?? today,
+      (n as { seen?: string }).seen ?? today,
     ];
   });
 
