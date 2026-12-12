@@ -1,7 +1,12 @@
-﻿// Gotowa wiadomość z nowymi przetargami (na razie tylko do podglądu, nic nie jest wysyłane)
+// Gotowa wiadomość z nowymi przetargami (na razie tylko do podglądu, nic nie jest wysyłane)
 import type { Classification } from "./classify";
 import type { LocationGuess } from "./location";
 import type { Notice } from "./ted";
+
+export type RegionFilter = {
+  voivodeship?: string;
+  municipality?: string;
+};
 
 // Funkcje pomocnicze podajemy z zewnątrz (tak samo działa to w testach i w aplikacji)
 export type Helpers = {
@@ -10,10 +15,24 @@ export type Helpers = {
   isActive: (n: any, today: string) => boolean;
   classifyInvestment?: (title: string, codes?: string[]) => Classification;
   guessLocation?: (title: string, buyer?: string) => LocationGuess;
+  matchesRegion?: (loc: LocationGuess, region: RegionFilter) => boolean;
 };
 
-export function buildDigest(items: Notice[], unread: Set<string>, today: string, h: Helpers): { subject: string; body: string; count: number } {
-  const fresh = h.latestVersions(items).filter((n) => unread.has(n.id) || (n.earlier ?? []).some((e) => unread.has(e.id)));
+export function buildDigest(
+  items: Notice[],
+  unread: Set<string>,
+  today: string,
+  h: Helpers,
+  region?: RegionFilter
+): { subject: string; body: string; count: number } {
+  const hasRegionFilter = Boolean(region?.voivodeship?.trim() || region?.municipality?.trim());
+  if (hasRegionFilter && !(h.guessLocation && h.matchesRegion)) {
+    throw new Error("Filtr regionu wymaga guessLocation i matchesRegion w helpers");
+  }
+  const fresh = h
+    .latestVersions(items)
+    .filter((n) => unread.has(n.id) || (n.earlier ?? []).some((e) => unread.has(e.id)))
+    .filter((n) => !hasRegionFilter || h.matchesRegion!(h.guessLocation!(n.title, n.buyer), region!));
   const lines = fresh.map((n) => {
     const open = h.isActive(n, today) ? "" : " [zakończone]";
     const cls = h.classifyInvestment?.(n.title, n.codes);
