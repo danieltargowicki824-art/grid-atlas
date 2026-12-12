@@ -66,3 +66,12 @@ test("nieznana miejscowość bez województwa: gmina nieokreślona zamiast zgady
   assert.equal(g.municipality, "nieokreślona");
   assert.equal(g.voivodeship, "nieokreślone");
 });
+
+test("ucina wiszący myślnik i odrzuca słowa-śmieci w tropie lokalizacji", () => {
+  const hyphen = guessLocation("Dostawa instalacji w Jastrzębiu-", "Miasto Jastrzębie-Zdrój");
+  assert.equal(hyphen.label, "Jastrzębiu");
+
+  const garbage = guessLocation("Zabudowa systemu na odcinku Kraków Główny oraz w Domu Pogrzebowym", "PKP");
+  assert.equal(garbage.source, "brak");
+  assert.equal(garbage.label, "nieokreślona");
+});

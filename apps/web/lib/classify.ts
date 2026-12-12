@@ -13,8 +13,8 @@ const ENERGY = /energ|elektr|fotowolt|słonecz|\bPV\b|\bOZE\b|\bGPZ\b|\bkV\b|bio
 const RAIL = /\bkolej|\btorow|rozjazd|trakcj|ertms|etcs|pkp\b|pociąg|dworzec/i;
 const ROAD = /\bdrog|autostrad|ekspresow|obwodnic|jezdni|mostow|wiadukt|chodnik|nawierzchni|zarząd dróg/i;
 const INDUSTRY = /przemysł|fabryk|zakład produkcyjn|hutnictw|rafineri|magazyn|logisty|instalacj[aęy] przemysłow/i;
-const STRONG_RAIL = /lini[aęy] kolejow|sieci trakcyjn|magistral[aęy] kolejow|węzeł kolejow|ertms|etcs|pkp\b/i;
-const STRONG_ROAD = /drog[aęy] (wojewódzk|krajow|powiatow|gminn)|budow[aęy] obwodnic|tras[aęy] szybkiego ruchu|zarząd dróg/i;
+const STRONG_RAIL = /lini[aęeiy] kolejow|sieci trakcyjn|magistral[aęy] kolejow|węzeł kolejow|ertms|etcs|pkp\b/i;
+const STRONG_ROAD = /drog[aięy] (wojewódzk|krajow|powiatow|gminn)|budow[aęy] obwodnic|tras[aęy] szybkiego ruchu|zarząd dróg/i;
 const STRONG_INDUSTRY = /zakład[uae]? produkcyjn|hal[aęy] przemysłow|park[uae]? przemysłow/i;
 
 const TYPES: [string, string][] = [

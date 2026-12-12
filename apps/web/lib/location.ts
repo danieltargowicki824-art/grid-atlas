@@ -121,7 +121,9 @@ function normalizeMunicipality(raw: string): string {
 function looksLikeOrganization(label: string): boolean {
   const cleaned = label.trim().replace(/-+$/g, "");
   if (!cleaned) return true;
-  if (NON_PLACE_WORDS.has(cleaned.toLowerCase())) return true;
+  const lower = cleaned.toLowerCase();
+  if (NON_PLACE_WORDS.has(lower)) return true;
+  if (lower.split(/\s+/).some((w) => NON_PLACE_WORDS.has(w))) return true;
   if (/przedsi[eę]biorstw|sp[oó][łl]k|zak[łl]ad|urz[aą]d|oddzia[łl]|powiat|gmin|centrum|dyrekcj|zarz[aą]d/i.test(cleaned)) return true;
   return /(im|ym|ej|ego|ich|ych)$/i.test(cleaned.split(/\s+/)[0]);
 }

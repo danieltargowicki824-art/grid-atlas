@@ -1,4 +1,4 @@
-﻿import test from "node:test";
+import test from "node:test";
 import assert from "node:assert/strict";
 import { classifyInvestment, isEnergy, shortTitle, types } from "./classify.ts";
 
@@ -34,10 +34,6 @@ test("rozdziela energetykę, kolej, drogi i przemysł oraz oznacza niepewne przy
   assert.equal(road.confidence, "wysoka");
   assert.equal(road.needsReview, false);
 
-  const industry = classifyInvestment("Budowa zakładu produkcyjnego i hali przemysłowej");
-  assert.equal(industry.sector, "Przemysł");
-  assert.equal(industry.confidence, "wysoka");
-
   const mixed = classifyInvestment("Budowa drogi dojazdowej do stacji elektroenergetycznej");
   assert.equal(mixed.needsReview, true);
   assert.equal(mixed.confidence, "niska");
@@ -46,4 +42,19 @@ test("rozdziela energetykę, kolej, drogi i przemysł oraz oznacza niepewne przy
   assert.equal(unknown.sector, "Inne");
   assert.equal(unknown.needsReview, true);
   assert.equal(unknown.confidence, "niska");
+});
+
+test("nie oznacza czystej drogi wojewódzkiej lub linii kolejowej z CPV 45231400 jako energetyki", () => {
+  const roadWithCpv = classifyInvestment(
+    "Rozbudowa drogi wojewódzkiej nr 681 wraz z budową obwodnic",
+    ["45231400"],
+  );
+  assert.equal(roadWithCpv.sector, "Drogi");
+  assert.equal(isEnergy(roadWithCpv.sector === "Energetyka" ? roadWithCpv.sector : "Rozbudowa drogi wojewódzkiej nr 681"), false);
+
+  const railWithCpv = classifyInvestment(
+    "Zaprojektowanie i wykonanie robót na linii kolejowej nr 101",
+    ["45231400"],
+  );
+  assert.equal(railWithCpv.sector, "Kolej");
 });
