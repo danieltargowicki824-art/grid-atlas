@@ -9,3 +9,9 @@ test("zostawia najnowszy wpis postępowania i pamięta starsze", () => {
   assert.deepEqual(result.map((x) => x.id), ["12-2026", "5-2026", "6-2026"]);
   assert.deepEqual(result[0].earlier, [{ id: "9-2026", url: "u9-2026" }]);
 });
+test("łączy wpisy postępowania mimo spacji wokół identyfikatora", () => {
+  const result = latestVersions([n("1-2026", "2026-12-01", "  PROC-X  "), n("2-2026", "2026-12-05", "PROC-X")]);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].id, "2-2026");
+  assert.deepEqual(result[0].earlier, [{ id: "1-2026", url: "u1-2026" }]);
+});
