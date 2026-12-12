@@ -57,6 +57,14 @@ function normalizeVoivodeship(raw: string): string {
   return found ? found.canonical : raw.trim().toLowerCase();
 }
 
+function normalizeMunicipality(raw: string): string {
+  const trimmed = raw.trim();
+  if (trimmed.includes(" ")) return trimmed;
+  if (/ie$/i.test(trimmed)) return trimmed.replace(/ie$/i, "o");
+  if (/ach$/i.test(trimmed)) return trimmed.replace(/ach$/i, "e");
+  return trimmed;
+}
+
 function extractVoivodeship(text: string): string | undefined {
   const m = text.match(/\b(?:woj\.|wojew[oó]dztw[oaie])\s+([a-ząćęłńóśźż-]+(?:\s+[a-ząćęłńóśźż-]+)?)/i);
   if (!m?.[1]) return undefined;
@@ -70,7 +78,7 @@ function enrichAdmin(label: string, fullText: string): { municipality: string; v
   }
   const explicitVoiv = extractVoivodeship(fullText);
   return {
-    municipality: label,
+    municipality: normalizeMunicipality(label),
     voivodeship: explicitVoiv ?? "nieokreślone",
   };
 }
