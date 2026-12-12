@@ -66,6 +66,28 @@ const VOIVODESHIP_STEMS: Array<{ stem: string; canonical: string }> = [
   { stem: "zachodniopomorsk", canonical: "zachodniopomorskie" },
 ];
 
+const NON_PLACE_WORDS = new Set([
+  "główny",
+  "głównego",
+  "głównym",
+  "trybunalski",
+  "wielkopolski",
+  "wielkopolskiego",
+  "energii",
+  "polski",
+  "polskiej",
+  "śląskiej",
+  "wschód",
+  "zachód",
+  "północ",
+  "południe",
+  "domu",
+  "oczyszczalni",
+  "zespołu",
+  "akademii",
+  "mieście",
+]);
+
 function foldPolish(value: string): string {
   return value
     .toLowerCase()
@@ -88,17 +110,20 @@ function normalizeVoivodeship(raw: string): string {
 }
 
 function normalizeMunicipality(raw: string): string {
-  const trimmed = raw.trim();
+  const trimmed = raw.trim().replace(/-+$/g, "");
   if (trimmed.includes(" ")) return trimmed;
   if (/ie$/i.test(trimmed)) return trimmed.replace(/ie$/i, "o");
   if (/ach$/i.test(trimmed)) return trimmed.replace(/ach$/i, "e");
   return trimmed;
 }
 
-// To wygląda na nazwę firmy lub przymiotnik, a nie na miejscowość (np. "Elbląskim Przedsiębiorstwie")
+// To wygląda na nazwę firmy, przymiotnik lub nie-miejscowość (np. "Elbląskim Przedsiębiorstwie", "Główny")
 function looksLikeOrganization(label: string): boolean {
-  if (/przedsi[eę]biorstw|sp[oó][łl]k|zak[łl]ad|urz[aą]d|oddzia[łl]|powiat|gmin|centrum|dyrekcj|zarz[aą]d/i.test(label)) return true;
-  return /(im|ym|ej|ego|ich|ych)$/i.test(label.split(/\s+/)[0]);
+  const cleaned = label.trim().replace(/-+$/g, "");
+  if (!cleaned) return true;
+  if (NON_PLACE_WORDS.has(cleaned.toLowerCase())) return true;
+  if (/przedsi[eę]biorstw|sp[oó][łl]k|zak[łl]ad|urz[aą]d|oddzia[łl]|powiat|gmin|centrum|dyrekcj|zarz[aą]d/i.test(cleaned)) return true;
+  return /(im|ym|ej|ego|ich|ych)$/i.test(cleaned.split(/\s+/)[0]);
 }
 
 function extractVoivodeship(text: string): string | undefined {
@@ -121,16 +146,18 @@ function enrichAdmin(label: string, fullText: string, source: "tytuł" | "zamawi
 
 export function guessLocation(title: string, buyer = ""): LocationGuess {
   const combined = `${title} ${buyer}`;
-  const fromTitle = [...title.matchAll(/\b(?:w|we|na|okolice|rejon)\s+([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+(?:\s+[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+)?)/g)].find((c) => KNOWN_PLACES.some((e) => e.match.test(c[1].trim())) || !looksLikeOrganization(c[1].trim()));
-  if (fromTitle?.[1]) {
-    const label = fromTitle[1].trim();
+  const fromTitle = [...title.matchAll(/\b(?:w|we|na|okolice|rejon)\s+([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+(?:\s+[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+)?)/g)]
+    .map((c) => c[1].trim().replace(/-+$/g, ""))
+    .find((candidate) => KNOWN_PLACES.some((e) => e.match.test(candidate)) || !looksLikeOrganization(candidate));
+  if (fromTitle) {
+    const label = fromTitle;
     const admin = enrichAdmin(label, combined, "tytuł");
     return { label, ...admin, source: "tytuł", estimated: true, verified: false };
   }
 
   const fromBuyer = buyer.match(/\b(?:Urząd\s+(?:Miasta|Gminy|Marszałkowski)\s+(?:w\s+|we\s+)?|Gmina\s+|Miasto\s+)([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+(?:\s+[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+)?)/i);
   if (fromBuyer?.[1]) {
-    const label = fromBuyer[1].trim();
+    const label = fromBuyer[1].trim().replace(/-+$/g, "");
     const admin = enrichAdmin(label, combined, "zamawiający");
     return { label, ...admin, source: "zamawiający", estimated: true, verified: false };
   }

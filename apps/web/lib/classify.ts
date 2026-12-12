@@ -1,4 +1,4 @@
-﻿// Dopasowanie automatyczne (hipoteza), nie zweryfikowany fakt.
+// Dopasowanie automatyczne (hipoteza), nie zweryfikowany fakt.
 export type InvestmentSector = "Energetyka" | "Kolej" | "Drogi" | "Przemysł" | "Inne";
 export type MatchConfidence = "wysoka" | "średnia" | "niska";
 
@@ -11,10 +11,10 @@ export type Classification = {
 
 const ENERGY = /energ|elektr|fotowolt|słonecz|\bPV\b|\bOZE\b|\bGPZ\b|\bkV\b|biometan|biogaz|kogenerac|ciepłown|transformator|stacja elektroenergetyczn/i;
 const RAIL = /\bkolej|\btorow|rozjazd|trakcj|ertms|etcs|pkp\b|pociąg|dworzec/i;
-const ROAD = /\bdrog|autostrad|ekspresow|obwodnic|jezdni|mostow|wiadukt|chodnik|nawierzchni/i;
+const ROAD = /\bdrog|autostrad|ekspresow|obwodnic|jezdni|mostow|wiadukt|chodnik|nawierzchni|zarząd dróg/i;
 const INDUSTRY = /przemysł|fabryk|zakład produkcyjn|hutnictw|rafineri|magazyn|logisty|instalacj[aęy] przemysłow/i;
-const STRONG_RAIL = /lini[aęy] kolejow|sieci trakcyjn|magistral[aęy] kolejow|węzeł kolejow/i;
-const STRONG_ROAD = /drog[aęy] (wojewódzk|krajow|powiatow|gminn)|budow[aęy] obwodnic|tras[aęy] szybkiego ruchu/i;
+const STRONG_RAIL = /lini[aęy] kolejow|sieci trakcyjn|magistral[aęy] kolejow|węzeł kolejow|ertms|etcs|pkp\b/i;
+const STRONG_ROAD = /drog[aęy] (wojewódzk|krajow|powiatow|gminn)|budow[aęy] obwodnic|tras[aęy] szybkiego ruchu|zarząd dróg/i;
 const STRONG_INDUSTRY = /zakład[uae]? produkcyjn|hal[aęy] przemysłow|park[uae]? przemysłow/i;
 
 const TYPES: [string, string][] = [
@@ -32,7 +32,11 @@ export function shortTitle(full: string): string {
 }
 
 export function isEnergy(full: string): boolean {
-  return ENERGY.test(full);
+  const hasEnergyWord = ENERGY.test(full);
+  if (!hasEnergyWord && (STRONG_RAIL.test(full) || STRONG_ROAD.test(full))) {
+    return false;
+  }
+  return hasEnergyWord;
 }
 
 export function types(codes: string[]): string[] {
@@ -42,24 +46,27 @@ export function types(codes: string[]): string[] {
 
 export function classifyInvestment(full: string, codes: string[] = []): Classification {
   const cpvTypes = types(codes);
+  const hasEnergyWord = ENERGY.test(full);
+  const strongRail = STRONG_RAIL.test(full);
+  const strongRoad = STRONG_ROAD.test(full);
   const hits: { sector: InvestmentSector; reason: string }[] = [];
 
-  if (cpvTypes.length > 0) {
+  if (cpvTypes.length > 0 && (hasEnergyWord || (!strongRail && !strongRoad))) {
     hits.push({ sector: "Energetyka", reason: `CPV: ${cpvTypes.join(", ")}` });
   }
-  if (ENERGY.test(full)) {
+  if (hasEnergyWord) {
     hits.push({ sector: "Energetyka", reason: "słowa kluczowe: energetyka" });
   }
   if (RAIL.test(full)) {
     hits.push({ sector: "Kolej", reason: "słowa kluczowe: kolej" });
   }
-  if (STRONG_RAIL.test(full)) {
+  if (strongRail) {
     hits.push({ sector: "Kolej", reason: "dopasowanie szczegółowe: kolej" });
   }
   if (ROAD.test(full)) {
     hits.push({ sector: "Drogi", reason: "słowa kluczowe: drogi" });
   }
-  if (STRONG_ROAD.test(full)) {
+  if (strongRoad) {
     hits.push({ sector: "Drogi", reason: "dopasowanie szczegółowe: drogi" });
   }
   if (INDUSTRY.test(full)) {
