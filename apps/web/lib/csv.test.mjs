@@ -26,3 +26,12 @@ test("blokuje formuły poprzedzone spacjami i bezpiecznie obsługuje puste warto
   const out = toCsv([["  =1+1", "   +cmd", null, undefined]]);
   assert.equal(out, `\uFEFF"'  =1+1";"'   +cmd";"";""`);
 });
+
+test("obsługuje kolumny województwa i gminy z guessLocation w CSV", () => {
+  const loc = guessLocation("Modernizacja linii w Sławnie, woj. zachodniopomorskie", "");
+  const csv = toCsv([
+    ["Województwo", "Gmina"],
+    [loc.voivodeship, loc.municipality],
+  ]);
+  assert.match(csv, /"zachodniopomorskie";"Sławno"/);
+});

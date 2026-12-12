@@ -1,6 +1,6 @@
 ﻿import { classifyInvestment, isEnergy, shortTitle, types } from "../lib/classify";
 import { guessLocation } from "../lib/location";
-import { matches } from "../lib/search";
+import { matches, matchesRegion } from "../lib/search";
 import { newestDate } from "../lib/fresh";
 import { loadHistory, saveHistory, unreadIds } from "../lib/db";
 import { latestVersions } from "../lib/versions";
@@ -24,11 +24,18 @@ export const dynamic = "force-dynamic";
 
 const FILTERS = ["Linie energetyczne", "Stacje elektroenergetyczne", "Fotowoltaika", "Elektrownie i ciepłownie"];
 
-type Params = { q?: string | string[]; type?: string | string[]; open?: string | string[] };
+type Params = {
+  q?: string | string[];
+  type?: string | string[];
+  open?: string | string[];
+  woj?: string | string[];
+  gmina?: string | string[];
+};
 
 const first = (value?: string | string[]) => (Array.isArray(value) ? value[0] : value) ?? "";
 
-const link = (q: string, type: string, open: string) => `/?${new URLSearchParams({ q, type, open })}`;
+const link = (q: string, type: string, open: string, woj = "", gmina = "") =>
+  `/?${new URLSearchParams({ q, type, open, woj, gmina })}`;
 
 function NoticeList({ items, newest, today, showClassification = false }: { items: Notice[]; newest: string; today: string; showClassification?: boolean }) {
   return (
@@ -47,7 +54,11 @@ function NoticeList({ items, newest, today, showClassification = false }: { item
             <a href={n.url} target="_blank" rel="noreferrer">{shortTitle(n.title)}</a>
             <span>{n.buyer}</span>
             {loc.source !== "brak" && (
-              <span>Trop lokalizacji (szacowany, do weryfikacji): {loc.label} [źródło: {loc.source}]</span>
+              <span>
+                Trop lokalizacji (szacowany, do weryfikacji): {loc.label} [źródło: {loc.source}]
+                {loc.voivodeship !== "nieokreślone" ? ` · woj. ${loc.voivodeship}` : ""}
+                {loc.municipality !== "nieokreślona" ? ` · gmina ${loc.municipality}` : ""}
+              </span>
             )}
             <span>{deadlineLabel(n.deadlines, today, n.kind, n.deadlineType)}</span>
             <span>Opublikowano: {n.date} · nr {n.id}</span>
@@ -68,6 +79,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
   const q = first(params.q).trim();
   const type = first(params.type);
   const open = ["1", "2", "3", "4", "5"].includes(first(params.open)) ? first(params.open) : "";
+  const woj = first(params.woj).trim();
+  const gmina = first(params.gmina).trim();
 
   let notices: Notice[] = [];
   let failed = false;
@@ -90,7 +103,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
 
   const pool = latestVersions((open === "3" || open === "4") && history ? loadHistory() : notices);
-  const matched = pool.filter((n) => matches(`${n.title} ${n.buyer} ${n.id}`, types(n.codes), q, type));
+  const matched = pool.filter(
+    (n) =>
+      matches(`${n.title} ${n.buyer} ${n.id}`, types(n.codes), q, type) &&
+      matchesRegion(guessLocation(n.title, n.buyer), { voivodeship: woj, municipality: gmina })
+  );
   const newest = newestDate(notices);
   const found = open === "1" ? onlyOpen(matched, today) : open === "2" ? matched.filter((n) => n.date === newest) : open === "4" ? matched.filter((n) => unread.has(n.id)) : open === "5" ? matched.filter((n) => isActive(n, today)) : matched;
   const energy = found.filter((n) => isEnergy(n.title) || classifyInvestment(n.title, n.codes).sector === "Energetyka");
@@ -111,31 +128,33 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
         <>
           <form action="/">
             <input type="search" name="q" defaultValue={q} key={q} placeholder="Szukaj: miasto, firma, słowo" aria-label="Szukaj" />
+            <input type="search" name="woj" defaultValue={woj} key={`woj-${woj}`} placeholder="Województwo (np. zachodniopomorskie)" aria-label="Województwo" />
+            <input type="search" name="gmina" defaultValue={gmina} key={`gmina-${gmina}`} placeholder="Gmina (np. Sławno)" aria-label="Gmina" />
             <input type="hidden" name="type" value={type} />
             <input type="hidden" name="open" value={open} />
             <button>Szukaj</button>
           </form>
           <nav>
-            <a href={link(q, "", open)} aria-current={type === ""}>Wszystkie</a>
+            <a href={link(q, "", open, woj, gmina)} aria-current={type === ""}>Wszystkie</a>
             {FILTERS.map((name) => (
-              <a key={name} href={link(q, name, open)} aria-current={type === name}>{name}</a>
+              <a key={name} href={link(q, name, open, woj, gmina)} aria-current={type === name}>{name}</a>
             ))}
-            <a href={link(q, type, open === "1" ? "" : "1")} aria-current={open === "1"}>Tylko otwarte (od najpilniejszych)</a>
-            <a href={link(q, type, open === "2" ? "" : "2")} aria-current={open === "2"}>Tylko nowe ({newest})</a>
-            <a href={link(q, type, open === "3" ? "" : "3")} aria-current={open === "3"}>Archiwum (cała baza)</a>
-            <a href={link(q, type, open === "4" ? "" : "4")} aria-current={open === "4"}>Nieprzeczytane ({unread.size})</a>
-            <a href={link(q, type, open === "5" ? "" : "5")} aria-current={open === "5"}>Ukryj zakończone</a>
+            <a href={link(q, type, open === "1" ? "" : "1", woj, gmina)} aria-current={open === "1"}>Tylko otwarte (od najpilniejszych)</a>
+            <a href={link(q, type, open === "2" ? "" : "2", woj, gmina)} aria-current={open === "2"}>Tylko nowe ({newest})</a>
+            <a href={link(q, type, open === "3" ? "" : "3", woj, gmina)} aria-current={open === "3"}>Archiwum (cała baza)</a>
+            <a href={link(q, type, open === "4" ? "" : "4", woj, gmina)} aria-current={open === "4"}>Nieprzeczytane ({unread.size})</a>
+            <a href={link(q, type, open === "5" ? "" : "5", woj, gmina)} aria-current={open === "5"}>Ukryj zakończone</a>
           </nav>
           <p className="meta">
             Pasuje: {found.length} z {pool.length} {open === "3" || open === "4" ? "przetargów z Twojej bazy; starsze dane mogą być nieaktualne" : "przetargów z najnowszych ogłoszeń (powtórzenia połączone)"} (nie całe archiwum TED).
             Dopasowanie do energetyki jest automatyczne i może się mylić; tropy lokalizacji są wyłącznie szacunkowe i wymagają weryfikacji.
           </p>
           <p className="meta">
-            <a href={`/export?${new URLSearchParams({ q, type, open })}`}>Pobierz do Excela (CSV)</a> ·{" "}
+            <a href={`/export?${new URLSearchParams({ q, type, open, woj, gmina })}`}>Pobierz do Excela (CSV)</a> ·{" "}
             <a href="/powiadomienia">Podgląd powiadomień</a>
           </p>
           {unread.size > 0 && <form action="/read" method="post"><button>Oznacz wszystko jako przeczytane</button></form>}
-          {(q || type || open) && <p className="meta"><a href="/">Wyczyść filtry</a></p>}
+          {(q || type || open || woj || gmina) && <p className="meta"><a href="/">Wyczyść filtry</a></p>}
         </>
       )}
       {!failed && found.length === 0 && <p>Brak pasujących ogłoszeń.</p>}
