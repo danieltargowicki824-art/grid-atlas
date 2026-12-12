@@ -32,6 +32,19 @@ const KNOWN_PLACES: Array<{
   { match: /^olsztyn(ie)?$/i, municipality: "Olsztyn", voivodeship: "warmińsko-mazurskie" },
   { match: /^rzesz[oó]w(ie)?$/i, municipality: "Rzeszów", voivodeship: "podkarpackie" },
   { match: /^opol(e|u)$/i, municipality: "Opole", voivodeship: "opolskie" },
+  { match: /^zabrz(e|u)$/i, municipality: "Zabrze", voivodeship: "śląskie" },
+  { match: /^radlin(ie)?$/i, municipality: "Radlin", voivodeship: "śląskie" },
+  { match: /^[łl]om[żz](a|y)$/i, municipality: "Łomża", voivodeship: "podlaskie" },
+  { match: /^pabianic(e|ach)$/i, municipality: "Pabianice", voivodeship: "łódzkie" },
+  { match: /^radomsk(o|u)$/i, municipality: "Radomsko", voivodeship: "łódzkie" },
+  { match: /^sosnow(iec|cu)$/i, municipality: "Sosnowiec", voivodeship: "śląskie" },
+  { match: /^siemianowic(e|ach)(\s+[śs]l[ąa]sk(ie|ich))?$/i, municipality: "Siemianowice Śląskie", voivodeship: "śląskie" },
+  { match: /^[śs]wiebodzic(e|ach)$/i, municipality: "Świebodzice", voivodeship: "dolnośląskie" },
+  { match: /^[śs]widnic(a|y)$/i, municipality: "Świdnica", voivodeship: "dolnośląskie" },
+  { match: /^koniecpol(u)?$/i, municipality: "Koniecpol", voivodeship: "śląskie" },
+  { match: /^ryk(i|ach)$/i, municipality: "Ryki", voivodeship: "lubelskie" },
+  { match: /^kleczew(ie)?$/i, municipality: "Kleczew", voivodeship: "wielkopolskie" },
+  { match: /^zakroczym(iu)?$/i, municipality: "Zakroczym", voivodeship: "mazowieckie" },
 ];
 
 const VOIVODESHIP_STEMS: Array<{ stem: string; canonical: string }> = [

@@ -18,6 +18,19 @@ export const CITY_COORDS: Record<string, [number, number]> = {
   Opole: [50.6751, 17.9213],
   Toruń: [53.0138, 18.5984],
   Elbląg: [54.1522, 19.4088],
+  Zabrze: [50.3249, 18.7857],
+  Radlin: [50.0447, 18.471],
+  Łomża: [53.1781, 22.059],
+  Pabianice: [51.6644, 19.3547],
+  Radomsko: [51.067, 19.445],
+  Sosnowiec: [50.2863, 19.1041],
+  "Siemianowice Śląskie": [50.3269, 19.0292],
+  Świebodzice: [50.859, 16.32],
+  Świdnica: [50.8433, 16.4883],
+  Koniecpol: [50.775, 19.683],
+  Ryki: [51.624, 21.933],
+  Kleczew: [52.36, 18.197],
+  Zakroczym: [52.429, 20.603],
 };
 
 export function coordsFor(municipality: string): [number, number] | undefined {
