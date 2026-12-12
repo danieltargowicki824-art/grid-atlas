@@ -78,6 +78,12 @@ const KNOWN_PLACES: Array<{
   { match: /^boron[oó]w(ie|a|u|em)?$/i, municipality: "Boronów", voivodeship: "śląskie" },
   { match: /^brzezin(y|ach|om)?$/i, municipality: "Brzeziny", voivodeship: "łódzkie" },
   { match: /^br[oó]jc(e|ach|om)?$/i, municipality: "Brójce", voivodeship: "łódzkie" },
+  { match: /^andrzejew(o|ie|a|u|em)?$/i, municipality: "Andrzejewo", voivodeship: "mazowieckie" },
+  { match: /^kra[śs]nik(u|a|iem)?$/i, municipality: "Kraśnik", voivodeship: "lubelskie" },
+  { match: /^mys[łl]owic(e|ach|om)?$/i, municipality: "Mysłowice", voivodeship: "śląskie" },
+  { match: /^gr[oó]jc(a|owi|u|em|e)?$/i, municipality: "Grójec", voivodeship: "mazowieckie" },
+  { match: /^modliborzyc(e|ach|om)?$/i, municipality: "Modliborzyce", voivodeship: "lubelskie" },
+  { match: /^tarn[oó]w(ie|a|u|em)?$/i, municipality: "Tarnów", voivodeship: "małopolskie" },
 ];
 
 const VOIVODESHIP_STEMS: Array<{ stem: string; canonical: string }> = [
