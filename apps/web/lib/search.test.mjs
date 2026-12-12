@@ -32,3 +32,13 @@ test("stem normalizuje polskie znaki także przy bezpośrednim wywołaniu", asyn
   assert.equal(stem("Łódzkie"), "lodzk");
   assert.equal(stem("Łódź"), "lodz");
 });
+
+test("filtruje po województwie i gminie niezależnie od wielkości liter i znaków", async () => {
+  const { matchesRegion } = await import("./search.ts");
+  const loc = { voivodeship: "zachodniopomorskie", municipality: "Sławno" };
+
+  assert.equal(matchesRegion(loc, { voivodeship: "Zachodniopomorskie" }), true);
+  assert.equal(matchesRegion(loc, { municipality: "slawno" }), true);
+  assert.equal(matchesRegion(loc, { voivodeship: "śląskie" }), false);
+  assert.equal(matchesRegion(loc, { voivodeship: "wszystkie", municipality: "wszystkie" }), true);
+});
