@@ -103,23 +103,40 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
 
   const pool = latestVersions((open === "3" || open === "4") && history ? loadHistory() : notices);
+  const enriched = pool.map((n) => ({
+    notice: n,
+    loc: guessLocation(n.title, n.buyer),
+    cls: classifyInvestment(n.title, n.codes),
+    cpvTypes: types(n.codes),
+  }));
+
   const availableVoivodeships = Array.from(
     new Set(
-      pool
-        .map((n) => guessLocation(n.title, n.buyer).voivodeship)
+      enriched
+        .map((item) => item.loc.voivodeship)
         .filter((v) => v && v !== "nieokreślone")
     )
   ).sort((a, b) => a.localeCompare(b, "pl"));
 
-  const matched = pool.filter(
-    (n) =>
-      matches(`${n.title} ${n.buyer} ${n.id}`, types(n.codes), q, type) &&
-      matchesRegion(guessLocation(n.title, n.buyer), { voivodeship: woj, municipality: gmina })
-  );
+  const matched = enriched
+    .filter(
+      (item) =>
+        matches(`${item.notice.title} ${item.notice.buyer} ${item.notice.id}`, item.cpvTypes, q, type) &&
+        matchesRegion(item.loc, { voivodeship: woj, municipality: gmina })
+    )
+    .map((item) => item.notice);
+
   const newest = newestDate(notices);
   const found = open === "1" ? onlyOpen(matched, today) : open === "2" ? matched.filter((n) => n.date === newest) : open === "4" ? matched.filter((n) => unread.has(n.id)) : open === "5" ? matched.filter((n) => isActive(n, today)) : matched;
-  const energy = found.filter((n) => isEnergy(n.title) || classifyInvestment(n.title, n.codes).sector === "Energetyka");
-  const other = found.filter((n) => !isEnergy(n.title) && classifyInvestment(n.title, n.codes).sector !== "Energetyka");
+  const energy: Notice[] = [];
+  const other: Notice[] = [];
+  for (const n of found) {
+    if (isEnergy(n.title) || classifyInvestment(n.title, n.codes).sector === "Energetyka") {
+      energy.push(n);
+    } else {
+      other.push(n);
+    }
+  }
 
   return (
     <main>
