@@ -1,9 +1,10 @@
-import test from "node:test";
+﻿import test from "node:test";
 import assert from "node:assert/strict";
 import { buildDigest } from "./digest.ts";
+import { guessLocation } from "./location.ts";
 import { latestVersions } from "./versions.ts";
 import { deadlineLabel, isActive } from "./deadline.ts";
-const h = { latestVersions, deadlineLabel, isActive };
+const h = { latestVersions, deadlineLabel, isActive, guessLocation };
 
 const n = (id, extra = {}) => ({ id, date: "2026-12-10", title: "Sieć " + id, buyer: "Gmina", url: "https://x/" + id, codes: [], deadlines: ["2026-12-30"], ...extra });
 
@@ -25,4 +26,18 @@ test("nowe ogłoszenia trafiają do wiadomości z linkiem i terminem", () => {
 test("zakończone dostaje oznaczenie", () => {
   const d = buildDigest([n("3", { deadlines: ["2026-12-01"] })], new Set(["3"]), "2026-12-12", h);
   assert.match(d.body, /\[zakończone\]/);
+});
+
+test("dołącza szacowany trop lokalizacji gdy występuje i pomija gdy brak", () => {
+  const d = buildDigest(
+    [
+      n("4", { title: "Budowa stacji w Gliwicach", buyer: "Spółka energetyczna" }),
+      n("5", { title: "Dostawa kabli", buyer: "Spółka energetyczna" }),
+    ],
+    new Set(["4", "5"]),
+    "2026-12-12",
+    h,
+  );
+  assert.match(d.body, /Trop lokalizacji \(szacowany, do weryfikacji\): Gliwicach \[źródło: tytuł\]/);
+  assert.equal((d.body.match(/Trop lokalizacji \(szacowany, do weryfikacji\):/g) ?? []).length, 1);
 });
