@@ -22,3 +22,7 @@ test("dołącza kolumny szacowanego tropu lokalizacji i źródła", () => {
   assert.match(csv, /"Trop lokalizacji \(szacowany, do weryfikacji\)";"Źródło tropu lokalizacji"/);
   assert.match(csv, /"Gliwicach";"tytuł"/);
 });
+test("blokuje formuły poprzedzone spacjami i bezpiecznie obsługuje puste wartości", () => {
+  const out = toCsv([["  =1+1", "   +cmd", null, undefined]]);
+  assert.equal(out, `\uFEFF"'  =1+1";"'   +cmd";"";""`);
+});
