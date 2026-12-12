@@ -58,3 +58,20 @@ test("nie oznacza czystej drogi wojewódzkiej lub linii kolejowej z CPV 45231400
   );
   assert.equal(railWithCpv.sector, "Kolej");
 });
+test("nie wrzuca węzła rozjazdów, centrów przesiadkowych i monitoringu miejskiego jako energetyki", () => {
+  const bagatela = classifyInvestment(
+    "Przebudowa węzła rozjazdów „Bagatela” oraz układu drogowo – torowego w Krakowie. Zarząd Dróg Miasta Krakowa",
+    ["45231400"],
+  );
+  assert.notEqual(bagatela.sector, "Energetyka");
+
+  const transitCenter = classifyInvestment(
+    "Mobilna Metropolia - Budowa Centrów Przesiadkowych na terenie gminy Bytom",
+    ["45231400"],
+  );
+  assert.equal(transitCenter.sector, "Drogi");
+  assert.equal(transitCenter.confidence, "wysoka");
+
+  const monitoring = "Modernizacja systemu monitoringu miejskiego w gminie";
+  assert.equal(isEnergy(monitoring), false);
+});
