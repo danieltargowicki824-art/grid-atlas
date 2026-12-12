@@ -30,8 +30,7 @@ const first = (value?: string | string[]) => (Array.isArray(value) ? value[0] : 
 
 const link = (q: string, type: string, open: string) => `/?${new URLSearchParams({ q, type, open })}`;
 
-function NoticeList({ items, newest, showClassification = false }: { items: Notice[]; newest: string; showClassification?: boolean }) {
-  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
+function NoticeList({ items, newest, today, showClassification = false }: { items: Notice[]; newest: string; today: string; showClassification?: boolean }) {
   return (
     <ol>
       {items.map((n) => {
@@ -140,11 +139,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
         </>
       )}
       {!failed && found.length === 0 && <p>Brak pasujących ogłoszeń.</p>}
-      <NoticeList items={energy} newest={newest} />
+      <NoticeList items={energy} newest={newest} today={today} />
       {other.length > 0 && (
         <details open={energy.length === 0}>
           <summary>Do sprawdzenia ({other.length}): klasyfikacja automatyczna wskazuje na inny sektor lub wymaga weryfikacji</summary>
-          <NoticeList items={other} newest={newest} showClassification />
+          <NoticeList items={other} newest={newest} today={today} showClassification />
         </details>
       )}
 
