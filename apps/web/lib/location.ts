@@ -84,6 +84,10 @@ const KNOWN_PLACES: Array<{
   { match: /^gr[oó]jc(a|owi|u|em|e)?$/i, municipality: "Grójec", voivodeship: "mazowieckie" },
   { match: /^modliborzyc(e|ach|om)?$/i, municipality: "Modliborzyce", voivodeship: "lubelskie" },
   { match: /^tarn[oó]w(ie|a|u|em)?$/i, municipality: "Tarnów", voivodeship: "małopolskie" },
+  { match: /^gr[oó]jc(a|owi|u|em|e)?$/i, municipality: "Grójec", voivodeship: "mazowieckie" },
+  { match: /^[żz]ark(i|ach|om)?$/i, municipality: "Żarki", voivodeship: "śląskie" },
+  { match: /^wielk(a|iej|ą|iej|ą)?\s+w(si|ieś|sią|siu)?$/i, municipality: "Wielka Wieś", voivodeship: "małopolskie" },
+  { match: /^starachowic(e|ach|om)?$/i, municipality: "Starachowice", voivodeship: "świętokrzyskie" },
 ];
 
 const VOIVODESHIP_STEMS: Array<{ stem: string; canonical: string }> = [
