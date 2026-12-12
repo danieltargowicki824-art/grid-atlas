@@ -92,6 +92,9 @@ const KNOWN_PLACES: Array<{
   { match: /^strzegom(iu|a|owi|em)?$/i, municipality: "Strzegom", voivodeship: "dolnośląskie" },
   { match: /^jezior(ach|a|om|y)?\s+wielk(ich|ie|im|imi)?$/i, municipality: "Jeziora Wielkie", voivodeship: "kujawsko-pomorskie" },
   { match: /^[żz]ar[oó]w(ie|a|u|em)?$/i, municipality: "Żarów", voivodeship: "dolnośląskie" },
+  { match: /^zawierci(e|u|a|em)?$/i, municipality: "Zawiercie", voivodeship: "śląskie" },
+  { match: /^[łl][ęe][żz]yc(a|e|ach|om)?$/i, municipality: "Łężyca", voivodeship: "lubuskie" },
+  { match: /^tomasz[oó]w(ie|a|u|em)?\s+mazowieck(i|im|iego|iemu)?$/i, municipality: "Tomaszów Mazowiecki", voivodeship: "łódzkie" },
 ];
 
 const VOIVODESHIP_STEMS: Array<{ stem: string; canonical: string }> = [
