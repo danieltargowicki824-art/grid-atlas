@@ -1,4 +1,5 @@
 ﻿import { classifyInvestment, isEnergy, shortTitle, types } from "../lib/classify";
+import { guessLocation } from "../lib/location";
 import { matches } from "../lib/search";
 import { newestDate } from "../lib/fresh";
 import { loadHistory, saveHistory, unreadIds } from "../lib/db";
@@ -35,6 +36,7 @@ function NoticeList({ items, newest, showClassification = false }: { items: Noti
     <ol>
       {items.map((n) => {
         const cls = classifyInvestment(n.title, n.codes);
+        const loc = guessLocation(n.title, n.buyer);
         return (
           <li key={n.id}>
             {n.date === newest && <em className="new">NOWE</em>}
@@ -45,6 +47,9 @@ function NoticeList({ items, newest, showClassification = false }: { items: Noti
             {showClassification && cls.needsReview && <em className="new">DO SPRAWDZENIA</em>}
             <a href={n.url} target="_blank" rel="noreferrer">{shortTitle(n.title)}</a>
             <span>{n.buyer}</span>
+            {loc.source !== "brak" && (
+              <span>Trop lokalizacji (szacowany, do weryfikacji): {loc.label} [źródło: {loc.source}]</span>
+            )}
             <span>{deadlineLabel(n.deadlines, today, n.kind, n.deadlineType)}</span>
             <span>Opublikowano: {n.date} · nr {n.id}</span>
             {n.earlier?.length > 0 && (
@@ -124,9 +129,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
           </nav>
           <p className="meta">
             Pasuje: {found.length} z {pool.length} {open === "3" || open === "4" ? "przetargów z Twojej bazy; starsze dane mogą być nieaktualne" : "przetargów z najnowszych ogłoszeń (powtórzenia połączone)"} (nie całe archiwum TED).
-            Dopasowanie do energetyki jest automatyczne i może się mylić.
+            Dopasowanie do energetyki jest automatyczne i może się mylić; tropy lokalizacji są wyłącznie szacunkowe i wymagają weryfikacji.
           </p>
-          <p className="meta"><a href={`/export?${new URLSearchParams({ q, type, open })}`}>Pobierz do Excela (CSV)</a></p>
+          <p className="meta">
+            <a href={`/export?${new URLSearchParams({ q, type, open })}`}>Pobierz do Excela (CSV)</a> ·{" "}
+            <a href="/powiadomienia">Podgląd powiadomień</a>
+          </p>
           {unread.size > 0 && <form action="/read" method="post"><button>Oznacz wszystko jako przeczytane</button></form>}
           {(q || type || open) && <p className="meta"><a href="/">Wyczyść filtry</a></p>}
         </>
