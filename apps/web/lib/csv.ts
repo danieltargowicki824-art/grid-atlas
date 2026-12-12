@@ -1,4 +1,4 @@
-// CSV dla polskiego Excela: średniki i znacznik UTF-8.
+﻿// CSV dla polskiego Excela: średniki i znacznik UTF-8.
 // Apostrof blokuje potraktowanie tekstu z zewnątrz jako formuły.
 export function toCsv(rows: string[][]): string {
   const cell = (value: string) => {

@@ -1,4 +1,5 @@
 ﻿import { classifyInvestment, isEnergy, shortTitle, types } from "../../lib/classify";
+import { guessLocation } from "../../lib/location";
 import { toCsv } from "../../lib/csv";
 import { deadlineLabel, isActive, onlyOpen } from "../../lib/deadline";
 import { matches } from "../../lib/search";
@@ -38,6 +39,8 @@ export async function GET(request: Request) {
     "Sektor (automatycznie)",
     "Pewność dopasowania",
     "Do sprawdzenia",
+    "Trop lokalizacji (szacowany, do weryfikacji)",
+    "Źródło tropu lokalizacji",
     "Energetyka (automatycznie)",
     "Link",
     "Źródło",
@@ -45,6 +48,7 @@ export async function GET(request: Request) {
   ];
   const rows = found.map((n) => {
     const cls = classifyInvestment(n.title, n.codes);
+    const loc = guessLocation(n.title, n.buyer);
     return [
       n.id,
       n.date,
@@ -55,6 +59,8 @@ export async function GET(request: Request) {
       cls.sector,
       cls.confidence,
       cls.needsReview ? "tak" : "nie",
+      loc.label,
+      loc.source,
       isEnergy(n.title) ? "tak" : "do sprawdzenia",
       n.url,
       "TED (Tenders Electronic Daily)",
