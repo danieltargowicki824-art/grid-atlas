@@ -1,5 +1,21 @@
-// Dopasowanie automatyczne (hipoteza), nie zweryfikowany fakt.
-const ENERGY = /energ|elektr|fotowolt|słonecz|\bPV\b|\bOZE\b|\bGPZ\b|\bkV\b|biometan|biogaz|kogenerac|ciepłown|transformator/i;
+﻿// Dopasowanie automatyczne (hipoteza), nie zweryfikowany fakt.
+export type InvestmentSector = "Energetyka" | "Kolej" | "Drogi" | "Przemysł" | "Inne";
+export type MatchConfidence = "wysoka" | "średnia" | "niska";
+
+export type Classification = {
+  sector: InvestmentSector;
+  confidence: MatchConfidence;
+  needsReview: boolean;
+  reasons: string[];
+};
+
+const ENERGY = /energ|elektr|fotowolt|słonecz|\bPV\b|\bOZE\b|\bGPZ\b|\bkV\b|biometan|biogaz|kogenerac|ciepłown|transformator|stacja elektroenergetyczn/i;
+const RAIL = /\bkolej|\btorow|rozjazd|trakcj|ertms|etcs|pkp\b|pociąg|dworzec/i;
+const ROAD = /\bdrog|autostrad|ekspresow|obwodnic|jezdni|mostow|wiadukt|chodnik|nawierzchni/i;
+const INDUSTRY = /przemysł|fabryk|zakład produkcyjn|hutnictw|rafineri|magazyn|logisty|instalacj[aęy] przemysłow/i;
+const STRONG_RAIL = /lini[aęy] kolejow|sieci trakcyjn|magistral[aęy] kolejow|węzeł kolejow/i;
+const STRONG_ROAD = /drog[aęy] (wojewódzk|krajow|powiatow|gminn)|budow[aęy] obwodnic|tras[aęy] szybkiego ruchu/i;
+const STRONG_INDUSTRY = /zakład[uae]? produkcyjn|hal[aęy] przemysłow|park[uae]? przemysłow/i;
 
 const TYPES: [string, string][] = [
   ["452314", "Linie energetyczne"],
@@ -22,4 +38,50 @@ export function isEnergy(full: string): boolean {
 export function types(codes: string[]): string[] {
   const found = TYPES.filter(([prefix]) => codes.some((c) => c.startsWith(prefix)));
   return [...new Set(found.map(([, name]) => name))];
+}
+
+export function classifyInvestment(full: string, codes: string[] = []): Classification {
+  const cpvTypes = types(codes);
+  const hits: { sector: InvestmentSector; reason: string }[] = [];
+
+  if (cpvTypes.length > 0) {
+    hits.push({ sector: "Energetyka", reason: `CPV: ${cpvTypes.join(", ")}` });
+  }
+  if (ENERGY.test(full)) {
+    hits.push({ sector: "Energetyka", reason: "słowa kluczowe: energetyka" });
+  }
+  if (RAIL.test(full)) {
+    hits.push({ sector: "Kolej", reason: "słowa kluczowe: kolej" });
+  }
+  if (STRONG_RAIL.test(full)) {
+    hits.push({ sector: "Kolej", reason: "dopasowanie szczegółowe: kolej" });
+  }
+  if (ROAD.test(full)) {
+    hits.push({ sector: "Drogi", reason: "słowa kluczowe: drogi" });
+  }
+  if (STRONG_ROAD.test(full)) {
+    hits.push({ sector: "Drogi", reason: "dopasowanie szczegółowe: drogi" });
+  }
+  if (INDUSTRY.test(full)) {
+    hits.push({ sector: "Przemysł", reason: "słowa kluczowe: przemysł" });
+  }
+  if (STRONG_INDUSTRY.test(full)) {
+    hits.push({ sector: "Przemysł", reason: "dopasowanie szczegółowe: przemysł" });
+  }
+
+  const uniqueSectors = [...new Set(hits.map((h) => h.sector))];
+  const reasons = hits.map((h) => h.reason);
+
+  if (uniqueSectors.length === 0) {
+    return { sector: "Inne", confidence: "niska", needsReview: true, reasons: ["brak dopasowania reguł"] };
+  }
+
+  if (uniqueSectors.length > 1) {
+    const primary = uniqueSectors[0];
+    return { sector: primary, confidence: "niska", needsReview: true, reasons };
+  }
+
+  const sector = uniqueSectors[0];
+  const confidence: MatchConfidence = reasons.length >= 2 || cpvTypes.length > 0 ? "wysoka" : "średnia";
+  return { sector, confidence, needsReview: confidence === "średnia", reasons };
 }

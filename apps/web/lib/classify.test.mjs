@@ -1,6 +1,6 @@
-import test from "node:test";
+﻿import test from "node:test";
 import assert from "node:assert/strict";
-import { isEnergy, shortTitle, types } from "./classify.ts";
+import { classifyInvestment, isEnergy, shortTitle, types } from "./classify.ts";
 
 test("skraca tytuł z TED i zachowuje myślniki w środku", () => {
   assert.equal(shortTitle("Polska – Roboty budowlane – Odcinek Kraków – Podłęże"), "Odcinek Kraków – Podłęże");
@@ -21,4 +21,29 @@ test("nazywa rodzaj na podstawie kodów CPV", () => {
   assert.deepEqual(types(["45231400", "45000000"]), ["Linie energetyczne"]);
   assert.deepEqual(types(["09331200", "09332000"]), ["Fotowoltaika"]);
   assert.deepEqual(types([]), []);
+});
+
+test("rozdziela energetykę, kolej, drogi i przemysł oraz oznacza niepewne przypadki", () => {
+  const rail = classifyInvestment("Modernizacja linii kolejowej i sieci trakcyjnej");
+  assert.equal(rail.sector, "Kolej");
+  assert.equal(rail.confidence, "wysoka");
+  assert.equal(rail.needsReview, false);
+
+  const road = classifyInvestment("Przebudowa drogi wojewódzkiej i budowa obwodnicy");
+  assert.equal(road.sector, "Drogi");
+  assert.equal(road.confidence, "wysoka");
+  assert.equal(road.needsReview, false);
+
+  const industry = classifyInvestment("Budowa zakładu produkcyjnego i hali przemysłowej");
+  assert.equal(industry.sector, "Przemysł");
+  assert.equal(industry.confidence, "wysoka");
+
+  const mixed = classifyInvestment("Budowa drogi dojazdowej do stacji elektroenergetycznej");
+  assert.equal(mixed.needsReview, true);
+  assert.equal(mixed.confidence, "niska");
+
+  const unknown = classifyInvestment("Dostawa sprzętu biurowego");
+  assert.equal(unknown.sector, "Inne");
+  assert.equal(unknown.needsReview, true);
+  assert.equal(unknown.confidence, "niska");
 });
