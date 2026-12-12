@@ -1,4 +1,4 @@
-﻿// Wstępny trop lokalizacji (hipoteza), nie zweryfikowany fakt ani współrzędne GPS.
+// Wstępny trop lokalizacji (hipoteza), nie zweryfikowany fakt ani współrzędne GPS.
 export type LocationGuess = {
   label: string;
   voivodeship: string;
@@ -15,6 +15,23 @@ const KNOWN_PLACES: Array<{
 }> = [
   { match: /^gliwic/i, municipality: "Gliwice", voivodeship: "śląskie" },
   { match: /^malechow/i, municipality: "Malechowo", voivodeship: "zachodniopomorskie" },
+  { match: /^bia[łl]y(m)?stok(u)?$/i, municipality: "Białystok", voivodeship: "podlaskie" },
+  { match: /^toru[nń](iu)?$/i, municipality: "Toruń", voivodeship: "kujawsko-pomorskie" },
+  { match: /^elbl[aą]g(u)?$/i, municipality: "Elbląg", voivodeship: "warmińsko-mazurskie" },
+  { match: /^warszaw(a|ie|y)$/i, municipality: "Warszawa", voivodeship: "mazowieckie" },
+  { match: /^krak[oó]w(ie)?$/i, municipality: "Kraków", voivodeship: "małopolskie" },
+  { match: /^[łl][oó]d(zi|ź)$/i, municipality: "Łódź", voivodeship: "łódzkie" },
+  { match: /^wroc[łl]aw(iu)?$/i, municipality: "Wrocław", voivodeship: "dolnośląskie" },
+  { match: /^pozna[nń](iu)?$/i, municipality: "Poznań", voivodeship: "wielkopolskie" },
+  { match: /^gda[nń]sk(u)?$/i, municipality: "Gdańsk", voivodeship: "pomorskie" },
+  { match: /^szczecin(ie)?$/i, municipality: "Szczecin", voivodeship: "zachodniopomorskie" },
+  { match: /^bydgoszcz(y)?$/i, municipality: "Bydgoszcz", voivodeship: "kujawsko-pomorskie" },
+  { match: /^lublin(ie)?$/i, municipality: "Lublin", voivodeship: "lubelskie" },
+  { match: /^katowic(e|ach)$/i, municipality: "Katowice", voivodeship: "śląskie" },
+  { match: /^kielc(e|ach)$/i, municipality: "Kielce", voivodeship: "świętokrzyskie" },
+  { match: /^olsztyn(ie)?$/i, municipality: "Olsztyn", voivodeship: "warmińsko-mazurskie" },
+  { match: /^rzesz[oó]w(ie)?$/i, municipality: "Rzeszów", voivodeship: "podkarpackie" },
+  { match: /^opol(e|u)$/i, municipality: "Opole", voivodeship: "opolskie" },
 ];
 
 const VOIVODESHIP_STEMS: Array<{ stem: string; canonical: string }> = [
@@ -65,37 +82,43 @@ function normalizeMunicipality(raw: string): string {
   return trimmed;
 }
 
+// To wygląda na nazwę firmy lub przymiotnik, a nie na miejscowość (np. "Elbląskim Przedsiębiorstwie")
+function looksLikeOrganization(label: string): boolean {
+  if (/przedsi[eę]biorstw|sp[oó][łl]k|zak[łl]ad|urz[aą]d|oddzia[łl]|powiat|gmin|centrum|dyrekcj|zarz[aą]d/i.test(label)) return true;
+  return /(im|ym|ej|ego|ich|ych)$/i.test(label.split(/\s+/)[0]);
+}
+
 function extractVoivodeship(text: string): string | undefined {
   const m = text.match(/\b(?:woj\.|wojew[oó]dztw[oaie])\s+([a-ząćęłńóśźż-]+(?:\s+[a-ząćęłńóśźż-]+)?)/i);
   if (!m?.[1]) return undefined;
   return normalizeVoivodeship(m[1]);
 }
 
-function enrichAdmin(label: string, fullText: string): { municipality: string; voivodeship: string } {
+function enrichAdmin(label: string, fullText: string, source: "tytuł" | "zamawiający"): { municipality: string; voivodeship: string } {
   const known = KNOWN_PLACES.find((entry) => entry.match.test(label));
   if (known) {
     return { municipality: known.municipality, voivodeship: known.voivodeship };
   }
   const explicitVoiv = extractVoivodeship(fullText);
   return {
-    municipality: normalizeMunicipality(label),
+    municipality: (source === "zamawiający" || explicitVoiv !== undefined) ? normalizeMunicipality(label) : "nieokreślona",
     voivodeship: explicitVoiv ?? "nieokreślone",
   };
 }
 
 export function guessLocation(title: string, buyer = ""): LocationGuess {
   const combined = `${title} ${buyer}`;
-  const fromTitle = title.match(/\b(?:w|we|na|okolice|rejon)\s+([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+(?:\s+[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+)?)/);
+  const fromTitle = [...title.matchAll(/\b(?:w|we|na|okolice|rejon)\s+([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+(?:\s+[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+)?)/g)].find((c) => KNOWN_PLACES.some((e) => e.match.test(c[1].trim())) || !looksLikeOrganization(c[1].trim()));
   if (fromTitle?.[1]) {
     const label = fromTitle[1].trim();
-    const admin = enrichAdmin(label, combined);
+    const admin = enrichAdmin(label, combined, "tytuł");
     return { label, ...admin, source: "tytuł", estimated: true, verified: false };
   }
 
   const fromBuyer = buyer.match(/\b(?:Urząd\s+(?:Miasta|Gminy|Marszałkowski)\s+(?:w\s+|we\s+)?|Gmina\s+|Miasto\s+)([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+(?:\s+[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+)?)/i);
   if (fromBuyer?.[1]) {
     const label = fromBuyer[1].trim();
-    const admin = enrichAdmin(label, combined);
+    const admin = enrichAdmin(label, combined, "zamawiający");
     return { label, ...admin, source: "zamawiający", estimated: true, verified: false };
   }
 

@@ -1,4 +1,4 @@
-﻿import test from "node:test";
+import test from "node:test";
 import assert from "node:assert/strict";
 import { guessLocation } from "./location.ts";
 
@@ -43,4 +43,26 @@ test("przypisuje gminę i województwo dla znanych tropów oraz jawnego woj.", (
 test("normalizuje odmiany nazw województw do postaci kanonicznej", () => {
   const loc = guessLocation("Rozbudowa sieci w woj. zachodniopomorskiego", "");
   assert.equal(loc.voivodeship, "zachodniopomorskie");
+});
+
+test("nazwa firmy po 'w' nie jest lokalizacją", () => {
+  const g = guessLocation("Modernizacja źródła ciepła w Elbląskim Przedsiębiorstwie Energetyki Cieplnej Sp. z o. o.", "Elbląskie Przedsiębiorstwo Energetyki Cieplnej Sp. z o.o.");
+  assert.equal(g.source, "brak");
+  assert.equal(g.municipality, "nieokreślona");
+});
+
+test("znane miasta w odmianie dostają poprawną gminę i województwo", () => {
+  const b = guessLocation("Budowa budynku w Białymstoku", "Politechnika Białostocka");
+  assert.equal(b.municipality, "Białystok");
+  assert.equal(b.voivodeship, "podlaskie");
+  const t = guessLocation("Modernizacja linii w Toruniu", "PKP");
+  assert.equal(t.municipality, "Toruń");
+  assert.equal(t.voivodeship, "kujawsko-pomorskie");
+});
+
+test("nieznana miejscowość bez województwa: gmina nieokreślona zamiast zgadywania", () => {
+  const g = guessLocation("Prace na dworcu w Werchracie", "PKP");
+  assert.equal(g.label, "Werchracie");
+  assert.equal(g.municipality, "nieokreślona");
+  assert.equal(g.voivodeship, "nieokreślone");
 });
