@@ -9,7 +9,7 @@ import { deadlineLabel, isActive } from "../../lib/deadline";
 export const dynamic = "force-dynamic";
 
 export default async function Powiadomienia() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
   let error = "";
   try {
     const notices = await getNotices();
