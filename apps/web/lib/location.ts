@@ -155,6 +155,11 @@ const KNOWN_PLACES: Array<{
   { match: /^(miejska\s+)?ko[śs]cian(ie|a|owi|em|u)?$/i, municipality: "Kościan", voivodeship: "wielkopolskie" },
   { match: /^ko[łl]obrzeg(u|a|owi|em)?$/i, municipality: "Kołobrzeg", voivodeship: "zachodniopomorskie" },
   { match: /^[żz]or(y|ach|om)?$/i, municipality: "Żory", voivodeship: "śląskie" },
+  { match: /^[łl]az(y|om|ach)?$/i, municipality: "Łazy", voivodeship: "śląskie" },
+  { match: /^sierak[oó]w(ie|a|u|em)?$/i, municipality: "Sieraków", voivodeship: "wielkopolskie" },
+  { match: /^nowosoln(a|y|ę|ą|ie|ach)?$/i, municipality: "Nowosolna", voivodeship: "łódzkie" },
+  { match: /^star(e|ego|emu|ym|ej|ą)\s+miast(o|a|u|em|ie)?$/i, municipality: "Stare Miasto", voivodeship: "wielkopolskie" },
+  { match: /^[śs]lesin(ie|a|owi|em)?$/i, municipality: "Ślesin", voivodeship: "wielkopolskie" },
 ];
 
 const VOIVODESHIP_STEMS: Array<{ stem: string; canonical: string }> = [
