@@ -32,7 +32,7 @@ export async function GET(request: Request) {
   const rows = found.map((n) => [
     n.id,
     n.date,
-    deadlineLabel(n.deadlines, today, n.kind).replace(/^Termin ofert:? /, ""),
+    deadlineLabel(n.deadlines, today, n.kind, n.deadlineType).replace(/^Termin (ofert|wniosków):? /, ""),
     n.buyer,
     shortTitle(n.title),
     types(n.codes).join(", "),

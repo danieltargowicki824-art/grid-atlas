@@ -29,3 +29,10 @@ test("w toku: bez wyników i bez minionych terminów", () => {
   assert.equal(isActive({ deadlines: ["2026-12-01"] }, "2026-12-11"), false);
   assert.equal(isActive({ deadlines: [], kind: "can-standard" }, "2026-12-11"), false);
 });
+
+test("termin wniosków i zakończenie umowy", () => {
+  assert.equal(deadlineLabel(["2026-12-09T11:00:00+01:00"], "2026-12-12", "cn-standard", "wnioski"), "Termin wniosków minął: 2026-12-09");
+  assert.equal(deadlineLabel(["2026-12-20"], "2026-12-12", "cn-standard", "wnioski"), "Termin wniosków: 2026-12-20 (zostało dni: 8)");
+  assert.equal(deadlineLabel([], "2026-12-12", "compl"), "Ogłoszenie o zakończeniu realizacji umowy");
+  assert.equal(isActive({ deadlines: [], kind: "compl" }, "2026-12-12"), false);
+});
