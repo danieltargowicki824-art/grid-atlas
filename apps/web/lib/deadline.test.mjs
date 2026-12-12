@@ -36,3 +36,8 @@ test("termin wniosków i zakończenie umowy", () => {
   assert.equal(deadlineLabel([], "2026-12-12", "compl"), "Ogłoszenie o zakończeniu realizacji umowy");
   assert.equal(isActive({ deadlines: [], kind: "compl" }, "2026-12-12"), false);
 });
+
+test("ignoruje puste daty w deadlines", () => {
+  assert.equal(deadlineLabel(["", "   "], "2026-12-12"), "Termin ofert: brak w danych");
+  assert.equal(isActive({ deadlines: ["", ""] }, "2026-12-12"), true);
+});
