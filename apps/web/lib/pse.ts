@@ -1,4 +1,4 @@
-// PSE: dane 15-minutowe z raportu dobowego KSE (his-wlk-cal). WERSJA TESTOWA: warunki wykorzystania
+﻿// PSE: dane 15-minutowe z raportu dobowego KSE (his-wlk-cal). WERSJA TESTOWA: warunki wykorzystania
 // danych z raporty.pse.pl / API czekają na potwierdzenie PSE (zob. docs/data-sources/pse.md).
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
