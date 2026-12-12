@@ -1,4 +1,4 @@
-import { isEnergy, shortTitle, types } from "../../lib/classify";
+﻿import { classifyInvestment, isEnergy, shortTitle, types } from "../../lib/classify";
 import { toCsv } from "../../lib/csv";
 import { deadlineLabel, isActive, onlyOpen } from "../../lib/deadline";
 import { matches } from "../../lib/search";
@@ -28,19 +28,39 @@ export async function GET(request: Request) {
   const view = params.get("open");
   const found = view === "1" ? onlyOpen(matched, today) : view === "2" ? matched.filter((n) => n.date === newestDate(notices)) : view === "5" ? matched.filter((n) => isActive(n, today)) : matched;
 
-  const header = ["Numer TED", "Opublikowano", "Termin ofert", "Zamawiający", "Tytuł", "Rodzaj (wg CPV)", "Energetyka (automatycznie)", "Link", "Źródło", "Pobrano"];
-  const rows = found.map((n) => [
-    n.id,
-    n.date,
-    deadlineLabel(n.deadlines, today, n.kind, n.deadlineType).replace(/^Termin (ofert|wniosków):? /, ""),
-    n.buyer,
-    shortTitle(n.title),
-    types(n.codes).join(", "),
-    isEnergy(n.title) ? "tak" : "do sprawdzenia",
-    n.url,
-    "TED (Tenders Electronic Daily)",
-    (n as any).seen ?? today,
-  ]);
+  const header = [
+    "Numer TED",
+    "Opublikowano",
+    "Termin ofert",
+    "Zamawiający",
+    "Tytuł",
+    "Rodzaj (wg CPV)",
+    "Sektor (automatycznie)",
+    "Pewność dopasowania",
+    "Do sprawdzenia",
+    "Energetyka (automatycznie)",
+    "Link",
+    "Źródło",
+    "Pobrano",
+  ];
+  const rows = found.map((n) => {
+    const cls = classifyInvestment(n.title, n.codes);
+    return [
+      n.id,
+      n.date,
+      deadlineLabel(n.deadlines, today, n.kind, n.deadlineType).replace(/^Termin (ofert|wniosków):? /, ""),
+      n.buyer,
+      shortTitle(n.title),
+      types(n.codes).join(", "),
+      cls.sector,
+      cls.confidence,
+      cls.needsReview ? "tak" : "nie",
+      isEnergy(n.title) ? "tak" : "do sprawdzenia",
+      n.url,
+      "TED (Tenders Electronic Daily)",
+      (n as any).seen ?? today,
+    ];
+  });
 
   return new Response(toCsv([header, ...rows]), {
     headers: {

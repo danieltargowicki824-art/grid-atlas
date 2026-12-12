@@ -1,4 +1,4 @@
-import { isEnergy, shortTitle, types } from "../lib/classify";
+﻿import { classifyInvestment, isEnergy, shortTitle, types } from "../lib/classify";
 import { matches } from "../lib/search";
 import { newestDate } from "../lib/fresh";
 import { loadHistory, saveHistory, unreadIds } from "../lib/db";
@@ -29,22 +29,32 @@ const first = (value?: string | string[]) => (Array.isArray(value) ? value[0] : 
 
 const link = (q: string, type: string, open: string) => `/?${new URLSearchParams({ q, type, open })}`;
 
-function NoticeList({ items, newest }: { items: Notice[]; newest: string }) {
+function NoticeList({ items, newest, showClassification = false }: { items: Notice[]; newest: string; showClassification?: boolean }) {
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
   return (
     <ol>
-      {items.map((n) => (
-        <li key={n.id}>
-          {n.date === newest && <em className="new">NOWE</em>}
-          {types(n.codes).map((type) => (
-            <em key={type}>{type}</em>
-          ))}
-          <a href={n.url} target="_blank" rel="noreferrer">{shortTitle(n.title)}</a>
-          <span>{n.buyer}</span>
-          <span>{deadlineLabel(n.deadlines, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" }), n.kind, n.deadlineType)}</span>
-          <span>Opublikowano: {n.date} · nr {n.id}</span>
-          {n.earlier?.length > 0 && <span>Wcześniejsze wpisy: {n.earlier.map((e) => <a key={e.id} href={e.url} target="_blank" rel="noreferrer">{e.id} </a>)}</span>}
-        </li>
-      ))}
+      {items.map((n) => {
+        const cls = classifyInvestment(n.title, n.codes);
+        return (
+          <li key={n.id}>
+            {n.date === newest && <em className="new">NOWE</em>}
+            {types(n.codes).map((type) => (
+              <em key={type}>{type}</em>
+            ))}
+            {showClassification && <em>Sektor: {cls.sector} · pewność: {cls.confidence}</em>}
+            {showClassification && cls.needsReview && <em className="new">DO SPRAWDZENIA</em>}
+            <a href={n.url} target="_blank" rel="noreferrer">{shortTitle(n.title)}</a>
+            <span>{n.buyer}</span>
+            <span>{deadlineLabel(n.deadlines, today, n.kind, n.deadlineType)}</span>
+            <span>Opublikowano: {n.date} · nr {n.id}</span>
+            {n.earlier?.length > 0 && (
+              <span>
+                Wcześniejsze wpisy: {n.earlier.map((e) => <a key={e.id} href={e.url} target="_blank" rel="noreferrer">{e.id} </a>)}
+              </span>
+            )}
+          </li>
+        );
+      })}
     </ol>
   );
 }
@@ -73,13 +83,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
   }
   const unread = history ? unreadIds() : new Set<string>();
   const fetchedAt = new Date().toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" });
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
 
   const pool = latestVersions((open === "3" || open === "4") && history ? loadHistory() : notices);
   const matched = pool.filter((n) => matches(`${n.title} ${n.buyer} ${n.id}`, types(n.codes), q, type));
   const newest = newestDate(notices);
-  const found = open === "1" ? onlyOpen(matched, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" })) : open === "2" ? matched.filter((n) => n.date === newest) : open === "4" ? matched.filter((n) => unread.has(n.id)) : open === "5" ? matched.filter((n) => isActive(n, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" }))) : matched;
-  const energy = found.filter((n) => isEnergy(n.title));
-  const other = found.filter((n) => !isEnergy(n.title));
+  const found = open === "1" ? onlyOpen(matched, today) : open === "2" ? matched.filter((n) => n.date === newest) : open === "4" ? matched.filter((n) => unread.has(n.id)) : open === "5" ? matched.filter((n) => isActive(n, today)) : matched;
+  const energy = found.filter((n) => isEnergy(n.title) || classifyInvestment(n.title, n.codes).sector === "Energetyka");
+  const other = found.filter((n) => !isEnergy(n.title) && classifyInvestment(n.title, n.codes).sector !== "Energetyka");
 
   return (
     <main>
@@ -124,8 +135,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
       <NoticeList items={energy} newest={newest} />
       {other.length > 0 && (
         <details open={energy.length === 0}>
-          <summary>Do sprawdzenia ({other.length}): pasuje kod CPV, ale tytuł nie wskazuje na energetykę</summary>
-          <NoticeList items={other} newest={newest} />
+          <summary>Do sprawdzenia ({other.length}): klasyfikacja automatyczna wskazuje na inny sektor lub wymaga weryfikacji</summary>
+          <NoticeList items={other} newest={newest} showClassification />
         </details>
       )}
 
