@@ -1,12 +1,13 @@
-// Wyszukiwanie bez względu na wielkość liter i polskie znaki
+﻿// Wyszukiwanie bez względu na wielkość liter i polskie znaki
 export function fold(text: string): string {
   return text.toLocaleLowerCase("pl").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l");
 }
 
 // Przybliżony "rdzeń" słowa, żeby "Gliwice" znajdowało "Gliwicach" (bez pełnej polskiej fleksji)
 export function stem(word: string): string {
-  if (word.length < 5) return word;
-  return word.slice(0, Math.max(4, word.length >= 8 ? word.length - 3 : word.length - 2));
+  const w = fold(word);
+  if (w.length < 5) return w;
+  return w.slice(0, Math.max(4, w.length >= 8 ? w.length - 3 : w.length - 2));
 }
 export function matches(text: string, labels: string[], query: string, type: string): boolean {
   if (type && !labels.includes(type)) return false;

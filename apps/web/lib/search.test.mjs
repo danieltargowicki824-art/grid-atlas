@@ -26,3 +26,9 @@ test("odmiany: Gliwice i Gliwicach znajdują to samo", () => {
   assert.ok(matches("Instalacje w Gliwice", [], "Gliwicach", ""));
   assert.equal(matches(text, [], "Gdansk", ""), false);
 });
+
+test("stem normalizuje polskie znaki także przy bezpośrednim wywołaniu", async () => {
+  const { stem } = await import("./search.ts");
+  assert.equal(stem("Łódzkie"), "lodzk");
+  assert.equal(stem("Łódź"), "lodz");
+});
