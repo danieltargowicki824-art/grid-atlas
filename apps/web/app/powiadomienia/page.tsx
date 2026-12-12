@@ -1,3 +1,4 @@
+﻿import { classifyInvestment } from "../../lib/classify";
 import { loadHistory, unreadIds, saveHistory } from "../../lib/db";
 import { buildDigest } from "../../lib/digest";
 import { getNotices } from "../../lib/ted";
@@ -12,23 +13,30 @@ export default async function Powiadomienia() {
   try {
     const notices = await getNotices();
     saveHistory(notices, new Date().toISOString());
-  } catch (e) {
+  } catch {
     error = "Nie udało się pobrać nowych danych z TED, pokazuję to, co jest w bazie.";
   }
   let digest = { subject: "", body: "", count: 0 };
   try {
-    digest = buildDigest(loadHistory(), unreadIds(), today, { latestVersions, deadlineLabel, isActive });
+    digest = buildDigest(loadHistory(), unreadIds(), today, {
+      latestVersions,
+      deadlineLabel,
+      isActive,
+      classifyInvestment,
+    });
   } catch {
     error = error || "Baza jest jeszcze pusta. Otwórz najpierw stronę główną.";
   }
   return (
     <main>
-      <p><a href="/">← Wróć do przetargów</a></p>
-      <h1>Powiadomienia e-mailem: podgląd</h1>
-      <p className="warn">Na razie nic nie jest wysyłane. To jest wiadomość, którą dostałbyś teraz.</p>
-      {error && <p className="warn">{error}</p>}
-      <h2>Temat: {digest.subject}</h2>
-      <pre style={{ whiteSpace: "pre-wrap" }}>{digest.body}</pre>
+      <p><a href="/">← Powrót do listy przetargów</a></p>
+      <h1>Podgląd powiadomień</h1>
+      <p className="meta">Wersja robocza. Wiadomości są tylko do podglądu — nic nie jest wysyłane.</p>
+      {error && <p className="status">{error}</p>}
+      <h2>Temat wiadomości</h2>
+      <p>{digest.subject || "Brak podglądu"}</p>
+      <h2>Treść wiadomości ({digest.count})</h2>
+      <pre>{digest.body}</pre>
     </main>
   );
 }
