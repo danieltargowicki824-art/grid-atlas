@@ -532,13 +532,8 @@ export default function ProjektyPage() {
             const pendingMilestones = getPendingMilestones(deal);
             const pendingSiteChecks = getPendingSiteChecks(deal);
             const blockedPillars = getBlockedPillars(deal);
-            const isTedDeal =
-              /ted\.europa\.eu/i.test(deal.parcel?.sourceUrl ?? "") ||
-              /\bted\b/i.test(deal.userNotes ?? "");
-            const mapParams = new URLSearchParams();
-            if (deal.gmina.voivodeship) mapParams.set("woj", deal.gmina.voivodeship);
-            if (deal.gmina.municipality) mapParams.set("gmina", deal.gmina.municipality);
-            const mapHref = mapParams.toString() ? "/mapa?${mapParams.toString()}" : "/mapa";
+            const dealSource = detectDealSource(deal);
+            const mapHref = buildMapHref(deal);
 
             return (
               <article
@@ -549,11 +544,14 @@ export default function ProjektyPage() {
                   padding: 18,
                   background: "#ffffff",
                 }}
-              >                {isTedDeal && (
-                  <div style={{ marginBottom: 8, fontSize: 12, fontWeight: 600, color: "#0369a1" }}>
-                    Źródło: TED
-                  </div>
-                )}                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 10, flexWrap: "wrap" }}>
+              >                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 8, flexWrap: "wrap" }}>
+                  <span data-testid="deal-source-badge" style={{ fontSize: 12, fontWeight: 600, color: "#0369a1" }}>
+                    Źródło: {dealSource}
+                  </span>
+                  <Link href={mapHref} style={{ fontSize: 12, textDecoration: "underline", color: "#0f172a" }}>
+                    Pokaż na mapie
+                  </Link>
+                </div>                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 10, flexWrap: "wrap" }}>
                   <span style={{ fontSize: 12, color: "#475569" }}>
                     Lokalizacja: <strong>{deal.gmina.municipality || "—"}</strong> ({deal.gmina.voivodeship || "—"})
                   </span>
