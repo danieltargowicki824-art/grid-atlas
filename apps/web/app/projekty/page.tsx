@@ -1,6 +1,6 @@
 "use client";
 
-import { buildMapHref, detectDealSource, matchesAllSourcesQuery } from "@/lib/projekty-sources";
+import { buildMapHref, detectDealSource, matchesAllSourcesQuery } from "../../lib/projekty-sources";
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
