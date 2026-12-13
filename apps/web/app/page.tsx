@@ -150,7 +150,20 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
   }
 
   return (
-    <main>
+    <main className="home-readable-shell">
+      <style>{`
+  .home-readable-shell { background: #f1f5f9; color: #0f172a; min-height: 100vh; }
+  .home-readable-shell input,
+  .home-readable-shell select,
+  .home-readable-shell textarea {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #94a3b8 !important;
+    border-radius: 6px;
+    padding: 6px 10px;
+  }
+  .home-readable-shell input::placeholder { color: #64748b !important; }
+`}</style>
       <h1>GRID ATLAS</h1>
       <p>Analiza energetyki, infrastruktury i inwestycji. Pierwszy rynek: Polska.</p>
       <p className="status">Wersja robocza. Działa tylko pierwsza lista przetargów, pozostałe moduły są planowane.</p>
