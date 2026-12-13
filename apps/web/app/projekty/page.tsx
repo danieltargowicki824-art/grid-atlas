@@ -424,7 +424,29 @@ export default function ProjektyPage() {
   }
 
   return (
-    <main style={{ maxWidth: 1120, margin: "0 auto", padding: "24px 16px", fontFamily: "system-ui, sans-serif" }}>
+    <main className="projekty-dark-shell" style={{ maxWidth: 1120, margin: "0 auto", padding: "24px 16px", fontFamily: "system-ui, sans-serif" }}>
+      <style>{`
+    .projekty-dark-shell {
+      background: #070d16;
+      color: #f1f5f9;
+      min-height: 100vh;
+    }
+    .projekty-dark-shell input,
+    .projekty-dark-shell select,
+    .projekty-dark-shell textarea {
+      background: #0f1b2d !important;
+      color: #f8fafc !important;
+      border: 1px solid #334155 !important;
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+    .projekty-dark-shell input::placeholder {
+      color: #94a3b8 !important;
+    }
+    .projekty-dark-shell a {
+      color: #7dd3fc;
+    }
+  `}</style>
 
 
       <header style={{ marginBottom: 20 }}>
@@ -539,20 +561,20 @@ export default function ProjektyPage() {
               <article
                 key={deal.id}
                 style={{
-                  border: "1px solid #cbd5e1",
+                  border: "1px solid #26354d",
                   borderRadius: 10,
                   padding: 18,
-                  background: "#ffffff",
+                  background: "#0d1726",
                 }}
               >                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 8, flexWrap: "wrap" }}>
                   <span data-testid="deal-source-badge" style={{ fontSize: 12, fontWeight: 600, color: "#0369a1" }}>
                     Źródło: {dealSource}
                   </span>
-                  <Link href={mapHref} style={{ fontSize: 12, textDecoration: "underline", color: "#0f172a" }}>
+                  <Link href={mapHref} style={{ fontSize: 12, textDecoration: "underline", color: "#f8fafc" }}>
                     Pokaż na mapie
                   </Link>
                 </div>                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 10, flexWrap: "wrap" }}>
-                  <span style={{ fontSize: 12, color: "#475569" }}>
+                  <span style={{ fontSize: 12, color: "#cbd5e1" }}>
                     Lokalizacja: <strong>{deal.gmina.municipality || "—"}</strong> ({deal.gmina.voivodeship || "—"})
                   </span>
                   <Link
