@@ -1,6 +1,6 @@
-import { buildMapHref, detectDealSource, matchesAllSourcesQuery } from "@/lib/projekty-sources";
 "use client";
 
+import { buildMapHref, detectDealSource, matchesAllSourcesQuery } from "@/lib/projekty-sources";
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -311,8 +311,6 @@ const INITIAL_DEALS: InvestmentDeal[] = [
 const DEALS_STORAGE_KEY = "grid_atlas_origination_deals_v1";
 
 export default function ProjektyPage() {
-  const [sourceQuery, setSourceQuery] = React.useState("");
-  const [selectedSource, setSelectedSource] = React.useState("ALL");
   const [deals, setDeals] = useState<InvestmentDeal[]>(INITIAL_DEALS);
   const [hydrated, setHydrated] = useState<boolean>(false);
 
@@ -347,26 +345,27 @@ export default function ProjektyPage() {
   const [voivodeshipFilter, setVoivodeshipFilter] = useState<string>("wszystkie");
   const [query, setQuery] = useState<string>("");
   const [tedOnlyFilter, setTedOnlyFilter] = useState<boolean>(false);
+  const [selectedSource, setSelectedSource] = useState<string>("ALL");
 
   const voivodeships = useMemo(() => {
     const unique = new Set(deals.map((d) => d.gmina.voivodeship).filter(Boolean));
     return ["wszystkie", ...Array.from(unique)];
   }, [deals]);
+  const availableSources = useMemo(() => Array.from(new Set(deals.map((d) => detectDealSource(d)))), [deals]);
 
   const filteredDeals = useMemo(() => {
     const base = filterDealsByTechAndStage(deals, {
       tech: techFilter,
       stage: stageFilter,
       voivodeship: voivodeshipFilter,
-      query,
+      query: "",
     });
-    if (!tedOnlyFilter) return base;
     return base.filter((d) => {
-      const src = d.parcel?.sourceUrl ?? "";
-      const note = d.userNotes ?? "";
-      return /ted\.europa\.eu/i.test(src) || /\bted\b/i.test(note);
+      if (selectedSource !== "ALL" && detectDealSource(d) !== selectedSource) return false;
+      if (tedOnlyFilter && detectDealSource(d) !== "TED") return false;
+      return matchesAllSourcesQuery(d, query);
     });
-  }, [deals, techFilter, stageFilter, voivodeshipFilter, query, tedOnlyFilter]);
+  }, [deals, techFilter, stageFilter, voivodeshipFilter, query, tedOnlyFilter, selectedSource]);
 
   function updateStage(dealId: string, nextStage: DealStage) {
     setDeals((prev) =>
@@ -427,29 +426,6 @@ export default function ProjektyPage() {
   return (
     <main style={{ maxWidth: 1120, margin: "0 auto", padding: "24px 16px", fontFamily: "system-ui, sans-serif" }}>
 
-<div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border p-3">
-  <input
-    type="search"
-    value={sourceQuery}
-    onChange={(e) => setSourceQuery(e.target.value)}
-    placeholder="Szukaj po wszystkich źródłach, tytułach, notatkach, URL i gminach..."
-    aria-label="Szukaj po wszystkich źródłach"
-    className="min-w-[240px] flex-1 rounded border px-3 py-1.5 text-sm"
-  />
-  <select
-    value={selectedSource}
-    onChange={(e) => setSelectedSource(e.target.value)}
-    aria-label="Wybierz źródło"
-    className="rounded border px-3 py-1.5 text-sm"
-  >
-    <option value="ALL">Wszystkie źródła</option>
-    {availableSources.map((sourceName) => (
-      <option key={sourceName} value={sourceName}>
-        {sourceName}
-      </option>
-    ))}
-  </select>
-</div>
 
       <header style={{ marginBottom: 20 }}>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between" }}>
@@ -531,6 +507,19 @@ export default function ProjektyPage() {
           />
           Tylko sygnały z TED
         </label>
+            <select
+              value={selectedSource}
+              onChange={(e) => setSelectedSource(e.target.value)}
+              aria-label="Źródło sygnału"
+              className="rounded border px-2.5 py-1 text-sm"
+            >
+              <option value="ALL">Wszystkie źródła</option>
+              {availableSources.map((srcName) => (
+                <option key={srcName} value={srcName}>
+                  {srcName}
+                </option>
+              ))}
+            </select>
       </section>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
