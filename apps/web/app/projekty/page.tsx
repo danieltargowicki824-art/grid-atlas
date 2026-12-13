@@ -1,0 +1,626 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  filterDealsByTechAndStage,
+  getBlockedPillars,
+  getPendingMilestones,
+  getPendingSiteChecks,
+  type ConditionStatus,
+  type DealStage,
+  type InvestmentDeal,
+  type SiteCheckStatus,
+  type TechKind,
+} from "../../lib/origination";
+
+const STAGE_LABELS: Record<DealStage, string> = {
+  signal_watch: "Obserwacja sygnału",
+  parcel_screening: "Selekcja działki",
+  land_negotiation: "Rozmowy o gruncie",
+  grid_filing: "Dokumenty i przyłącze",
+  offtake_structuring: "Sprzedaż energii / offtake",
+  on_hold: "Wstrzymany",
+  passed: "Odłożony / rezygnacja",
+};
+
+const TECH_LABELS: Record<TechKind, string> = {
+  pv: "PV",
+  wind: "Wiatr",
+  bess: "BESS",
+};
+
+const CONDITION_LABELS: Record<ConditionStatus, string> = {
+  met: "Spełniony",
+  verify: "Do weryfikacji",
+  blocked: "Blokada",
+  unknown: "Brak danych",
+};
+
+const SITE_CHECK_LABELS: Record<SiteCheckStatus, string> = {
+  planned: "Zaplanowane",
+  in_progress: "W toku",
+  completed: "Wykonane",
+  issue_found: "Uwagi / ryzyko",
+};
+
+const INITIAL_DEALS: InvestmentDeal[] = [
+  {
+    id: "deal-bess-01",
+    title: "BESS 60 MW — węzeł północny i strefa przemysłowa",
+    tech: "bess",
+    stage: "grid_filing",
+    gmina: {
+      teryt: "3213042",
+      municipality: "Malechowo",
+      voivodeship: "zachodniopomorskie",
+      demandTrendScore: 76,
+      gridPressureScore: 71,
+      largeLoadSignals: ["Rozbudowa linii / GPZ", "Odbiór przemysłowy w regionie"],
+      recentTenderCount: 5,
+      updatedAt: "2026-12-13",
+    },
+    parcel: {
+      id: "parcel-01",
+      teryt: "3213042",
+      municipality: "Malechowo",
+      voivodeship: "zachodniopomorskie",
+      cadastralId: "obręb 0004, dz. 118/2",
+      areaHa: 2.1,
+      soilClass: "RIVb / RV",
+      transactionMode: "lease",
+      ownerKind: "private",
+      leaseRatePlnHaYear: 14000,
+      techFit: {
+        pv: "verify",
+        wind: "blocked",
+        bess: "met",
+      },
+      siteChecks: [
+        {
+          id: "sc-101",
+          kind: "soil_geotech",
+          label: "Wstępne próby gleby i odwierty pod fundamenty kontenerów BESS",
+          status: "in_progress",
+          note: "Zlecone 4 sondowania wstępne",
+        },
+        {
+          id: "sc-102",
+          kind: "water_table",
+          label: "Pomiar poziomu wód gruntowych i chłonności gruntu",
+          status: "planned",
+        },
+        {
+          id: "sc-103",
+          kind: "access_grid_walk",
+          label: "Wizja lokalna: dojazd ciężki i trasa kablowa do GPZ",
+          status: "completed",
+          performedAt: "2026-12-09",
+        },
+      ],
+      fact: {
+        source: "Oferta dzierżawy gruntu (dane przykładowe do uzupełnienia)",
+        observedAt: "2026-12-11",
+        confidence: "raw_signal",
+        note: "Wymaga potwierdzenia w KW i MPZP/WZ.",
+      },
+    },
+    grid: {
+      id: "grid-01",
+      substationName: "GPZ w rejonie północnym",
+      operator: "OSD",
+      direction: "bidirectional",
+      queueRisk: "verify",
+      milestones: [
+        {
+          id: "gm-1",
+          label: "Warunkowa umowa dzierżawy (uzależniona od warunków przyłączenia)",
+          completed: true,
+        },
+        {
+          id: "gm-2",
+          label: "Wniosek o określenie warunków przyłączenia (odbiór + wprowadzanie)",
+          dueDate: "2027-01-25",
+          completed: false,
+        },
+        {
+          id: "gm-3",
+          label: "Weryfikacja MPZP / WZ i wymogów środowiskowych",
+          completed: false,
+        },
+      ],
+      fact: {
+        source: "Harmonogram własny inwestora",
+        observedAt: "2026-12-13",
+        confidence: "estimated",
+      },
+    },
+    offtake: {
+      id: "off-01",
+      tech: "bess",
+      curtailmentRisk: "verify",
+      storageColocationHelpful: true,
+      options: [
+        {
+          channel: "capacity_market",
+          label: "Rynek mocy + arbitraż dobowy / usługi systemowe",
+          counterpartiesNearby: ["Odbiorcy lokalni w powiecie"],
+          summary: "Do porównania z kontraktami elastyczności i cenami godzinowymi.",
+        },
+      ],
+      fact: {
+        source: "Zestawienie profili rynkowych (szacunek)",
+        observedAt: "2026-12-12",
+        confidence: "estimated",
+      },
+    },
+    pillars: {
+      land: {
+        status: "verify",
+        summary: "Dzierżawa 2,1 ha; próby gleby w toku",
+        facts: [],
+      },
+      permitting: {
+        status: "verify",
+        summary: "Do potwierdzenia w dokumentach planistycznych gminy",
+        facts: [],
+      },
+      grid: {
+        status: "verify",
+        summary: "Przygotowanie wniosku przyłączeniowego i kontrola terminów",
+        facts: [],
+      },
+      offtake: {
+        status: "verify",
+        summary: "Porównanie scenariuszy cenowych i elastyczności",
+        facts: [],
+      },
+    },
+    userNotes:
+      "Sprawdzić wynik prób gleby przed wpłatą zaliczki na warunki przyłączenia.",
+    updatedAt: "2026-12-13",
+  },
+  {
+    id: "deal-pv-02",
+    title: "Farma PV + wariant cPPA przy rosnącym zapotrzebowaniu",
+    tech: "pv",
+    stage: "parcel_screening",
+    gmina: {
+      teryt: "2261011",
+      municipality: "Gdańsk",
+      voivodeship: "pomorskie",
+      demandTrendScore: 84,
+      gridPressureScore: 79,
+      largeLoadSignals: ["Centra danych / infrastruktura cyfrowa", "Przemysł i logistyka"],
+      recentTenderCount: 9,
+      updatedAt: "2026-12-13",
+    },
+    parcel: {
+      id: "parcel-02",
+      teryt: "2261011",
+      municipality: "Gdańsk",
+      voivodeship: "pomorskie",
+      cadastralId: "do wskazania po selekcji obrębu",
+      areaHa: 8.5,
+      soilClass: "RIV / RV / PsV",
+      transactionMode: "both",
+      ownerKind: "private",
+      techFit: {
+        pv: "verify",
+        wind: "blocked",
+        bess: "verify",
+      },
+      siteChecks: [
+        {
+          id: "sc-201",
+          kind: "soil_geotech",
+          label: "Badania gruntu pod konstrukcje wsporcze PV i stację transformatorową",
+          status: "planned",
+        },
+        {
+          id: "sc-202",
+          kind: "environmental_field",
+          label: "Wstępny przegląd przyrodniczy i zacienienia terenu",
+          status: "planned",
+        },
+      ],
+      fact: {
+        source: "Sygnał popytowy gminy + selekcja gruntów",
+        observedAt: "2026-12-13",
+        confidence: "raw_signal",
+      },
+    },
+    grid: {
+      id: "grid-02",
+      substationName: "Węzeł regionalny — do wskazania",
+      operator: "OSD",
+      direction: "generation",
+      queueRisk: "verify",
+      milestones: [
+        {
+          id: "gm-21",
+          label: "Wstępna analiza dostępności mocy dla generacji i BESS",
+          completed: false,
+        },
+        {
+          id: "gm-22",
+          label: "Zabezpieczenie tytułu prawnego pod wniosek przyłączeniowy",
+          completed: false,
+        },
+      ],
+      fact: {
+        source: "Lista kontrolna przyłącza",
+        observedAt: "2026-12-13",
+        confidence: "estimated",
+      },
+    },
+    offtake: {
+      id: "off-02",
+      tech: "pv",
+      curtailmentRisk: "verify",
+      storageColocationHelpful: true,
+      options: [
+        {
+          channel: "cpps_direct_line",
+          label: "Rozmowy cPPA / odbiór z dużych obiektów (DC, przemysł)",
+          counterpartiesNearby: ["Podmioty z obszaru metropolitalnego"],
+          summary: "Warto porównać sprzedaż bezpośrednią/cPPA z ryzykiem godzin szczytu PV.",
+        },
+        {
+          channel: "auction_res",
+          label: "Aukcja OZE / rynek dnia następnego z magazynem",
+          counterpartiesNearby: [],
+          summary: "Do zestawienia z kosztem dołożenia BESS.",
+        },
+      ],
+      fact: {
+        source: "Analiza sygnałów popytu i cen",
+        observedAt: "2026-12-12",
+        confidence: "estimated",
+      },
+    },
+    pillars: {
+      land: {
+        status: "verify",
+        summary: "Zakup lub dzierżawa ~8,5 ha; badania gleby jeszcze niezlecone",
+        facts: [],
+      },
+      permitting: {
+        status: "verify",
+        summary: "Wymaga sprawdzenia MPZP / planu ogólnego i klas gruntów",
+        facts: [],
+      },
+      grid: {
+        status: "verify",
+        summary: "Wczesny etap — kolejka przyłączeniowa do zbadania",
+        facts: [],
+      },
+      offtake: {
+        status: "verify",
+        summary: "Silny popyt w regionie; do weryfikacji warunki cPPA vs rynek",
+        facts: [],
+      },
+    },
+    userNotes:
+      "Najpierw zawęzić 2–3 konkretne działki i sprawdzić, czy opłaca się łączyć PV z BESS.",
+    updatedAt: "2026-12-13",
+  },
+];
+
+export default function ProjektyPage() {
+  const [deals, setDeals] = useState<InvestmentDeal[]>(INITIAL_DEALS);
+  const [techFilter, setTechFilter] = useState<TechKind | "all">("all");
+  const [stageFilter, setStageFilter] = useState<DealStage | "all">("all");
+  const [voivodeshipFilter, setVoivodeshipFilter] = useState<string>("wszystkie");
+  const [query, setQuery] = useState<string>("");
+
+  const voivodeships = useMemo(() => {
+    const unique = new Set(deals.map((d) => d.gmina.voivodeship).filter(Boolean));
+    return ["wszystkie", ...Array.from(unique)];
+  }, [deals]);
+
+  const filteredDeals = useMemo(
+    () =>
+      filterDealsByTechAndStage(deals, {
+        tech: techFilter,
+        stage: stageFilter,
+        voivodeship: voivodeshipFilter,
+        query,
+      }),
+    [deals, techFilter, stageFilter, voivodeshipFilter, query]
+  );
+
+  function updateStage(dealId: string, nextStage: DealStage) {
+    setDeals((prev) =>
+      prev.map((d) =>
+        d.id === dealId ? { ...d, stage: nextStage, updatedAt: "2026-12-13" } : d
+      )
+    );
+  }
+
+  function updateNotes(dealId: string, nextNotes: string) {
+    setDeals((prev) =>
+      prev.map((d) =>
+        d.id === dealId ? { ...d, userNotes: nextNotes, updatedAt: "2026-12-13" } : d
+      )
+    );
+  }
+
+  function cycleSiteCheckStatus(dealId: string, checkId: string) {
+    const order: SiteCheckStatus[] = ["planned", "in_progress", "completed", "issue_found"];
+    setDeals((prev) =>
+      prev.map((d) => {
+        if (d.id !== dealId || !d.parcel) return d;
+        const nextChecks = d.parcel.siteChecks.map((sc) => {
+          if (sc.id !== checkId) return sc;
+          const idx = order.indexOf(sc.status);
+          const nextStatus = order[(idx + 1) % order.length];
+          return {
+            ...sc,
+            status: nextStatus,
+            performedAt: nextStatus === "completed" ? "2026-12-13" : sc.performedAt,
+          };
+        });
+        return {
+          ...d,
+          parcel: { ...d.parcel, siteChecks: nextChecks },
+          updatedAt: "2026-12-13",
+        };
+      })
+    );
+  }
+
+  function toggleMilestone(dealId: string, milestoneId: string) {
+    setDeals((prev) =>
+      prev.map((d) => {
+        if (d.id !== dealId) return d;
+        const nextMilestones = d.grid.milestones.map((m) =>
+          m.id === milestoneId ? { ...m, completed: !m.completed } : m
+        );
+        return {
+          ...d,
+          grid: { ...d.grid, milestones: nextMilestones },
+          updatedAt: "2026-12-13",
+        };
+      })
+    );
+  }
+
+  return (
+    <main style={{ maxWidth: 1120, margin: "0 auto", padding: "24px 16px", fontFamily: "system-ui, sans-serif" }}>
+      <header style={{ marginBottom: 20 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between" }}>
+          <div>
+            <h1 style={{ margin: 0, fontSize: 26 }}>Stół projektowy — origination, przyłącze i sprzedaż energii</h1>
+            <p style={{ margin: "6px 0 0", color: "#4b5563" }}>
+              Zestawienie sygnałów gminy, gruntu (zakup/dzierżawa, próby gleby), dokumentów przyłączeniowych i opcji sprzedaży energii. Decyzje o dalszym ruchu podejmujesz samodzielnie.
+            </p>
+          </div>
+          <nav style={{ display: "flex", gap: 12, fontSize: 14 }}>
+            <Link href="/">Ogłoszenia</Link>
+            <Link href="/mapa">Mapa</Link>
+            <Link href="/pse">PSE</Link>
+            <Link href="/powiadomienia">Powiadomienia</Link>
+          </nav>
+        </div>
+      </header>
+
+      <section
+        aria-label="Filtry projektów"
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+          gap: 12,
+          padding: 14,
+          border: "1px solid #d1d5db",
+          borderRadius: 8,
+          marginBottom: 20,
+          background: "#f9fafb",
+        }}
+      >
+        <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 13 }}>
+          Technologia
+          <select value={techFilter} onChange={(e) => setTechFilter(e.target.value as TechKind | "all")}>
+            <option value="all">Wszystkie (PV / Wiatr / BESS)</option>
+            <option value="pv">PV</option>
+            <option value="wind">Wiatr</option>
+            <option value="bess">BESS</option>
+          </select>
+        </label>
+
+        <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 13 }}>
+          Etap procesu
+          <select value={stageFilter} onChange={(e) => setStageFilter(e.target.value as DealStage | "all")}>
+            <option value="all">Wszystkie etapy</option>
+            {Object.entries(STAGE_LABELS).map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 13 }}>
+          Województwo
+          <select value={voivodeshipFilter} onChange={(e) => setVoivodeshipFilter(e.target.value)}>
+            {voivodeships.map((v) => (
+              <option key={v} value={v}>
+                {v === "wszystkie" ? "Wszystkie województwa" : v}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 13 }}>
+          Szukaj (gmina, działka, GPZ, gleba, notatka)
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="np. BESS, gleba, cPPA, Malechowo..."
+          />
+        </label>
+      </section>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+        {filteredDeals.length === 0 ? (
+          <p style={{ padding: 16, border: "1px solid #e5e7eb", borderRadius: 8 }}>
+            Brak projektów spełniających wybrane filtry.
+          </p>
+        ) : (
+          filteredDeals.map((deal) => {
+            const pendingMilestones = getPendingMilestones(deal);
+            const pendingSiteChecks = getPendingSiteChecks(deal);
+            const blockedPillars = getBlockedPillars(deal);
+
+            return (
+              <article
+                key={deal.id}
+                style={{
+                  border: "1px solid #cbd5e1",
+                  borderRadius: 10,
+                  padding: 18,
+                  background: "#ffffff",
+                }}
+              >
+                <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12, alignItems: "center" }}>
+                  <div>
+                    <span style={{ fontSize: 12, fontWeight: 600, textTransform: "uppercase", color: "#2563eb" }}>
+                      {TECH_LABELS[deal.tech]}
+                    </span>
+                    <h2 style={{ margin: "4px 0 0", fontSize: 20 }}>{deal.title}</h2>
+                    <div style={{ fontSize: 13, color: "#4b5563", marginTop: 2 }}>
+                      Gmina: <strong>{deal.gmina.municipality}</strong> ({deal.gmina.voivodeship})
+                      {deal.gmina.teryt ? ` · TERYT ${deal.gmina.teryt}` : ""} · Aktualizacja: {deal.updatedAt}
+                    </div>
+                  </div>
+
+                  <label style={{ fontSize: 13, display: "flex", alignItems: "center", gap: 8 }}>
+                    Etap:
+                    <select
+                      value={deal.stage}
+                      onChange={(e) => updateStage(deal.id, e.target.value as DealStage)}
+                    >
+                      {Object.entries(STAGE_LABELS).map(([key, label]) => (
+                        <option key={key} value={key}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 12, fontSize: 12 }}>
+                  <span>Sygnał popytu: <strong>{deal.gmina.demandTrendScore}/100</strong></span>
+                  <span>Aktywność sieci/GPZ: <strong>{deal.gmina.gridPressureScore}/100</strong></span>
+                  <span>Otwarte kroki przyłącza: <strong>{pendingMilestones.length}</strong></span>
+                  <span>Otwarte próby/badania gruntu: <strong>{pendingSiteChecks.length}</strong></span>
+                  <span>Blokady filarów: <strong>{blockedPillars.length}</strong></span>
+                </div>
+
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+                    gap: 14,
+                    marginTop: 16,
+                  }}
+                >
+                  <div style={{ border: "1px solid #e5e7eb", borderRadius: 8, padding: 12 }}>
+                    <h3 style={{ margin: "0 0 8px", fontSize: 15 }}>1. Grunt i próby terenowe</h3>
+                    <p style={{ margin: "0 0 6px", fontSize: 13 }}>
+                      Status filaru: <strong>{CONDITION_LABELS[deal.pillars.land.status]}</strong> — {deal.pillars.land.summary}
+                    </p>
+                    {deal.parcel && (
+                      <div style={{ fontSize: 13, color: "#374151" }}>
+                        <div>Tryb: {deal.parcel.transactionMode === "lease" ? "Dzierżawa" : deal.parcel.transactionMode === "sale" ? "Zakup" : "Zakup / dzierżawa"}</div>
+                        {deal.parcel.areaHa !== undefined && <div>Powierzchnia: {deal.parcel.areaHa} ha</div>}
+                        {deal.parcel.soilClass && <div>Klasa gleby: {deal.parcel.soilClass}</div>}
+                        {deal.parcel.cadastralId && <div>Oznaczenie: {deal.parcel.cadastralId}</div>}
+                        <div style={{ marginTop: 6 }}>
+                          <strong>Próby gleby i badania w terenie:</strong>
+                          <ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>
+                            {deal.parcel.siteChecks.map((sc) => (
+                              <li key={sc.id} style={{ marginBottom: 4 }}>
+                                <span>{sc.label}</span>{" "}
+                                <button
+                                  type="button"
+                                  onClick={() => cycleSiteCheckStatus(deal.id, sc.id)}
+                                  style={{ fontSize: 11, cursor: "pointer", marginLeft: 4 }}
+                                >
+                                  [{SITE_CHECK_LABELS[sc.status]}]
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div style={{ border: "1px solid #e5e7eb", borderRadius: 8, padding: 12 }}>
+                    <h3 style={{ margin: "0 0 8px", fontSize: 15 }}>2. Prawo i przyłącze (dokumenty)</h3>
+                    <p style={{ margin: "0 0 6px", fontSize: 13 }}>
+                      Prawo: <strong>{CONDITION_LABELS[deal.pillars.permitting.status]}</strong> · Przyłącze: <strong>{CONDITION_LABELS[deal.pillars.grid.status]}</strong>
+                    </p>
+                    <div style={{ fontSize: 13, color: "#374151" }}>
+                      <div>Węzeł / GPZ: {deal.grid.substationName ?? "do wskazania"} ({deal.grid.operator ?? "—"})</div>
+                      <div>Kierunek: {deal.grid.direction} · Ryzyko kolejki: {CONDITION_LABELS[deal.grid.queueRisk]}</div>
+                      <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+                        {deal.grid.milestones.map((m) => (
+                          <li key={m.id} style={{ marginBottom: 4 }}>
+                            <label style={{ cursor: "pointer" }}>
+                              <input
+                                type="checkbox"
+                                checked={m.completed}
+                                onChange={() => toggleMilestone(deal.id, m.id)}
+                                style={{ marginRight: 6 }}
+                              />
+                              <span style={{ textDecoration: m.completed ? "line-through" : "none" }}>
+                                {m.label}
+                              </span>
+                            </label>
+                            {m.dueDate && <span style={{ fontSize: 11, color: "#6b7280" }}> (termin: {m.dueDate})</span>}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div style={{ border: "1px solid #e5e7eb", borderRadius: 8, padding: 12 }}>
+                    <h3 style={{ margin: "0 0 8px", fontSize: 15 }}>3. Popyt w gminie i sprzedaż energii</h3>
+                    <p style={{ margin: "0 0 6px", fontSize: 13 }}>
+                      Sprzedaż: <strong>{CONDITION_LABELS[deal.pillars.offtake.status]}</strong> · Ryzyko ograniczeń: <strong>{CONDITION_LABELS[deal.offtake.curtailmentRisk]}</strong>
+                    </p>
+                    <div style={{ fontSize: 13, color: "#374151" }}>
+                      <div>Sygnały popytu / odbioru: {deal.gmina.largeLoadSignals.join(", ") || "brak"}</div>
+                      <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+                        {deal.offtake.options.map((opt) => (
+                          <li key={opt.channel} style={{ marginBottom: 4 }}>
+                            <strong>{opt.label}:</strong> {opt.summary}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ marginTop: 14 }}>
+                  <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 13 }}>
+                    Twoje notatki do decyzji (własne założenia, kontakt, ryzyka):
+                    <textarea
+                      rows={2}
+                      value={deal.userNotes}
+                      onChange={(e) => updateNotes(deal.id, e.target.value)}
+                      style={{ width: "100%", padding: 8, borderRadius: 6, border: "1px solid #d1d5db" }}
+                    />
+                  </label>
+                </div>
+              </article>
+            );
+          })
+        )}
+      </div>
+    </main>
+  );
+}
