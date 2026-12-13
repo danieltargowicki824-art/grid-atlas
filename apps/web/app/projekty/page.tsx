@@ -518,6 +518,10 @@ export default function ProjektyPage() {
             const isTedDeal =
               /ted\.europa\.eu/i.test(deal.parcel?.sourceUrl ?? "") ||
               /\bted\b/i.test(deal.userNotes ?? "");
+            const mapParams = new URLSearchParams();
+            if (deal.gmina.voivodeship) mapParams.set("woj", deal.gmina.voivodeship);
+            if (deal.gmina.municipality) mapParams.set("gmina", deal.gmina.municipality);
+            const mapHref = mapParams.toString() ? "/mapa?${mapParams.toString()}" : "/mapa";
 
             return (
               <article
@@ -532,7 +536,26 @@ export default function ProjektyPage() {
                   <div style={{ marginBottom: 8, fontSize: 12, fontWeight: 600, color: "#0369a1" }}>
                     Źródło: TED
                   </div>
-                )}
+                )}                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 10, flexWrap: "wrap" }}>
+                  <span style={{ fontSize: 12, color: "#475569" }}>
+                    Lokalizacja: <strong>{deal.gmina.municipality || "—"}</strong> ({deal.gmina.voivodeship || "—"})
+                  </span>
+                  <Link
+                    href={mapHref}
+                    style={{
+                      fontSize: 12,
+                      fontWeight: 600,
+                      color: "#0f766e",
+                      textDecoration: "none",
+                      border: "1px solid #99f6e4",
+                      background: "#f0fdfa",
+                      padding: "4px 10px",
+                      borderRadius: 6,
+                    }}
+                  >
+                    Pokaż na mapie (/mapa)
+                  </Link>
+                </div>
                 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12, alignItems: "center" }}>
                   <div>
                     <span style={{ fontSize: 12, fontWeight: 600, textTransform: "uppercase", color: "#2563eb" }}>
