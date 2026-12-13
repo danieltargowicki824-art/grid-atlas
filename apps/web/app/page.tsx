@@ -6,6 +6,7 @@ import { loadHistory, saveHistory, unreadIds } from "../lib/db";
 import { latestVersions } from "../lib/versions";
 import { deadlineLabel, isActive, onlyOpen } from "../lib/deadline";
 import { CPV, getNotices, type Notice } from "../lib/ted";
+import { SendToProjektyButton } from "./send-to-projekty";
 
 const modules = [
   ["Signal", "Wykrywanie i monitorowanie inwestycji"],
@@ -62,6 +63,16 @@ function NoticeList({ items, newest, today, showClassification = false }: { item
             )}
             <span>{deadlineLabel(n.deadlines, today, n.kind, n.deadlineType)}</span>
             <span>Opublikowano: {n.date} · nr {n.id}</span>
+            <SendToProjektyButton
+              noticeId={n.id}
+              title={shortTitle(n.title)}
+              buyer={n.buyer}
+              url={n.url}
+              date={n.date}
+              voivodeship={loc.voivodeship}
+              municipality={loc.municipality}
+              cpvTypes={types(n.codes)}
+            />
             {n.earlier?.length > 0 && (
               <span>
                 Wcześniejsze wpisy: {n.earlier.map((e) => <a key={e.id} href={e.url} target="_blank" rel="noreferrer">{e.id} </a>)}
