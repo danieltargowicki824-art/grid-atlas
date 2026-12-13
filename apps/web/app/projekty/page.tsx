@@ -1,3 +1,4 @@
+import { buildMapHref, detectDealSource, matchesAllSourcesQuery } from "@/lib/projekty-sources";
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
@@ -310,6 +311,8 @@ const INITIAL_DEALS: InvestmentDeal[] = [
 const DEALS_STORAGE_KEY = "grid_atlas_origination_deals_v1";
 
 export default function ProjektyPage() {
+  const [sourceQuery, setSourceQuery] = React.useState("");
+  const [selectedSource, setSelectedSource] = React.useState("ALL");
   const [deals, setDeals] = useState<InvestmentDeal[]>(INITIAL_DEALS);
   const [hydrated, setHydrated] = useState<boolean>(false);
 
@@ -423,6 +426,31 @@ export default function ProjektyPage() {
 
   return (
     <main style={{ maxWidth: 1120, margin: "0 auto", padding: "24px 16px", fontFamily: "system-ui, sans-serif" }}>
+
+<div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border p-3">
+  <input
+    type="search"
+    value={sourceQuery}
+    onChange={(e) => setSourceQuery(e.target.value)}
+    placeholder="Szukaj po wszystkich źródłach, tytułach, notatkach, URL i gminach..."
+    aria-label="Szukaj po wszystkich źródłach"
+    className="min-w-[240px] flex-1 rounded border px-3 py-1.5 text-sm"
+  />
+  <select
+    value={selectedSource}
+    onChange={(e) => setSelectedSource(e.target.value)}
+    aria-label="Wybierz źródło"
+    className="rounded border px-3 py-1.5 text-sm"
+  >
+    <option value="ALL">Wszystkie źródła</option>
+    {availableSources.map((sourceName) => (
+      <option key={sourceName} value={sourceName}>
+        {sourceName}
+      </option>
+    ))}
+  </select>
+</div>
+
       <header style={{ marginBottom: 20 }}>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between" }}>
           <div>
