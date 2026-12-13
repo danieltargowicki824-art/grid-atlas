@@ -153,16 +153,27 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
     <main className="home-dark-shell">
       <style>{`
     .home-dark-shell {
-      background: #070d16;
-      color: #f1f5f9;
+      background: #070d16 !important;
+      color: #f1f5f9 !important;
       min-height: 100vh;
+    }
+    .home-dark-shell div,
+    .home-dark-shell section,
+    .home-dark-shell article,
+    .home-dark-shell header,
+    .home-dark-shell aside,
+    .home-dark-shell label,
+    .home-dark-shell span,
+    .home-dark-shell p,
+    .home-dark-shell strong {
+      color: inherit;
     }
     .home-dark-shell input,
     .home-dark-shell select,
     .home-dark-shell textarea {
-      background: #0f1b2d !important;
+      background: #0f1c2e !important;
       color: #f8fafc !important;
-      border: 1px solid #334155 !important;
+      border: 1px solid #334866 !important;
       border-radius: 8px;
       padding: 7px 10px;
     }
@@ -173,6 +184,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
       color: #7dd3fc;
     }
   `}</style>
+      
       
       <h1>GRID ATLAS</h1>
       <p>Analiza energetyki, infrastruktury i inwestycji. Pierwszy rynek: Polska.</p>

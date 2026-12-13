@@ -426,30 +426,39 @@ export default function ProjektyPage() {
   return (
     <main className="projekty-dark-shell" style={{ maxWidth: 1120, margin: "0 auto", padding: "24px 16px", fontFamily: "system-ui, sans-serif" }}>
       <style>{`
-  .projekty-dark-shell {
-    background: #070d16;
-    color: #f1f5f9;
-    min-height: 100vh;
-  }
-  .projekty-dark-shell label,
-  .projekty-dark-shell span,
-  .projekty-dark-shell p,
-  .projekty-dark-shell strong {
-    color: #e2e8f0;
-  }
-  .projekty-dark-shell input,
-  .projekty-dark-shell select,
-  .projekty-dark-shell textarea {
-    background: #0f1b2d !important;
-    color: #f8fafc !important;
-    border: 1px solid #334155 !important;
-    border-radius: 8px;
-    padding: 7px 10px;
-  }
-  .projekty-dark-shell input::placeholder {
-    color: #94a3b8 !important;
-  }
-`}</style>
+    .projekty-dark-shell {
+      background: #070d16 !important;
+      color: #f1f5f9 !important;
+      min-height: 100vh;
+    }
+    .projekty-dark-shell div,
+    .projekty-dark-shell section,
+    .projekty-dark-shell article,
+    .projekty-dark-shell header,
+    .projekty-dark-shell aside,
+    .projekty-dark-shell label,
+    .projekty-dark-shell span,
+    .projekty-dark-shell p,
+    .projekty-dark-shell strong {
+      color: inherit;
+    }
+    .projekty-dark-shell input,
+    .projekty-dark-shell select,
+    .projekty-dark-shell textarea {
+      background: #0f1c2e !important;
+      color: #f8fafc !important;
+      border: 1px solid #334866 !important;
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+    .projekty-dark-shell input::placeholder {
+      color: #94a3b8 !important;
+    }
+    .projekty-dark-shell a {
+      color: #7dd3fc;
+    }
+  `}</style>
+      
       
 
 
