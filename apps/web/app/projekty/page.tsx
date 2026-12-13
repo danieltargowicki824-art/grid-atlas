@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   filterDealsByTechAndStage,
@@ -307,28 +307,63 @@ const INITIAL_DEALS: InvestmentDeal[] = [
   },
 ];
 
+const DEALS_STORAGE_KEY = "grid_atlas_origination_deals_v1";
+
 export default function ProjektyPage() {
   const [deals, setDeals] = useState<InvestmentDeal[]>(INITIAL_DEALS);
+  const [hydrated, setHydrated] = useState<boolean>(false);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(DEALS_STORAGE_KEY);
+      if (raw !== null) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          setDeals(parsed);
+        }
+      } else {
+        window.localStorage.setItem(DEALS_STORAGE_KEY, JSON.stringify(INITIAL_DEALS));
+      }
+    } catch {
+      // ignorujemy błędy odczytu localStorage
+    } finally {
+      setHydrated(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem(DEALS_STORAGE_KEY, JSON.stringify(deals));
+    } catch {
+      // ignorujemy błędy zapisu localStorage
+    }
+  }, [deals, hydrated]);
   const [techFilter, setTechFilter] = useState<TechKind | "all">("all");
   const [stageFilter, setStageFilter] = useState<DealStage | "all">("all");
   const [voivodeshipFilter, setVoivodeshipFilter] = useState<string>("wszystkie");
   const [query, setQuery] = useState<string>("");
+  const [tedOnlyFilter, setTedOnlyFilter] = useState<boolean>(false);
 
   const voivodeships = useMemo(() => {
     const unique = new Set(deals.map((d) => d.gmina.voivodeship).filter(Boolean));
     return ["wszystkie", ...Array.from(unique)];
   }, [deals]);
 
-  const filteredDeals = useMemo(
-    () =>
-      filterDealsByTechAndStage(deals, {
-        tech: techFilter,
-        stage: stageFilter,
-        voivodeship: voivodeshipFilter,
-        query,
-      }),
-    [deals, techFilter, stageFilter, voivodeshipFilter, query]
-  );
+  const filteredDeals = useMemo(() => {
+    const base = filterDealsByTechAndStage(deals, {
+      tech: techFilter,
+      stage: stageFilter,
+      voivodeship: voivodeshipFilter,
+      query,
+    });
+    if (!tedOnlyFilter) return base;
+    return base.filter((d) => {
+      const src = d.parcel?.sourceUrl ?? "";
+      const note = d.userNotes ?? "";
+      return /ted\.europa\.eu/i.test(src) || /\bted\b/i.test(note);
+    });
+  }, [deals, techFilter, stageFilter, voivodeshipFilter, query, tedOnlyFilter]);
 
   function updateStage(dealId: string, nextStage: DealStage) {
     setDeals((prev) =>
@@ -460,6 +495,14 @@ export default function ProjektyPage() {
             placeholder="np. BESS, gleba, cPPA, Malechowo..."
           />
         </label>
+        <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, paddingTop: 20 }}>
+          <input
+            type="checkbox"
+            checked={tedOnlyFilter}
+            onChange={(e) => setTedOnlyFilter(e.target.checked)}
+          />
+          Tylko sygnały z TED
+        </label>
       </section>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
@@ -472,6 +515,9 @@ export default function ProjektyPage() {
             const pendingMilestones = getPendingMilestones(deal);
             const pendingSiteChecks = getPendingSiteChecks(deal);
             const blockedPillars = getBlockedPillars(deal);
+            const isTedDeal =
+              /ted\.europa\.eu/i.test(deal.parcel?.sourceUrl ?? "") ||
+              /\bted\b/i.test(deal.userNotes ?? "");
 
             return (
               <article
@@ -482,7 +528,11 @@ export default function ProjektyPage() {
                   padding: 18,
                   background: "#ffffff",
                 }}
-              >
+              >                {isTedDeal && (
+                  <div style={{ marginBottom: 8, fontSize: 12, fontWeight: 600, color: "#0369a1" }}>
+                    Źródło: TED
+                  </div>
+                )}
                 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12, alignItems: "center" }}>
                   <div>
                     <span style={{ fontSize: 12, fontWeight: 600, textTransform: "uppercase", color: "#2563eb" }}>
