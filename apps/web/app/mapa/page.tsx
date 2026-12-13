@@ -46,7 +46,14 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Par
   const points = [...byCity.values()];
   return (
     <main>
-      <p><a href="/">← Powrót do listy przetargów</a></p>
+      <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginBottom: 8 }}>
+        <a href="/projekty">← Wróć do projektów (/projekty)</a>
+        {(woj || gmina) && (
+          <span style={{ fontSize: 13, color: "#0f766e", fontWeight: 600 }}>
+            Aktywny filtr: {gmina || "wszystkie gminy"} ({woj || "wszystkie województwa"})
+          </span>
+        )}
+      </div>      <p><a href="/">← Powrót do listy przetargów</a></p>
       <h1>Mapa otwartych przetargów</h1>
       <p className="meta">
         Wersja robocza. Punkt oznacza <strong>środek miasta</strong>, a nie miejsce inwestycji. Na mapie są tylko miasta, które program rozpoznaje na pewno;
