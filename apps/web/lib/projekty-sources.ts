@@ -15,14 +15,14 @@ export function buildMapHref(deal: DealSourceInput | null | undefined): string {
   if (deal?.gmina?.voivodeship) params.set("woj", deal.gmina.voivodeship);
   if (deal?.gmina?.municipality) params.set("gmina", deal.gmina.municipality);
   const query = params.toString();
-  return query ? "/mapa?" + query : "/mapa";
+  return query ? `/mapa?${query}` : "/mapa";
 }
 
 export function detectDealSource(deal: DealSourceInput | null | undefined): string {
   const url = String(deal?.parcel?.sourceUrl ?? "").toLowerCase();
   const notes = String(deal?.userNotes ?? "").toLowerCase();
   const title = String(deal?.title ?? "").toLowerCase();
-  const combined = "${url} ${notes} ${title}";
+  const combined = `${url} ${notes} ${title}`;
 
   if (url.includes("ted.europa.eu") || /\bted\b/.test(combined)) return "TED";
   if (url.includes("ezamowienia.gov.pl") || url.includes("bzp") || /\bbzp\b/.test(combined)) return "BZP";
