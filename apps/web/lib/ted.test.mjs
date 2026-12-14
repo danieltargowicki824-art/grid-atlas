@@ -31,7 +31,7 @@ const { getNotices } = await import("./ted.ts");
 test("pobiera kilka stron po 250 i zachowuje kolejność", async () => {
   failPage = 0;
   seen.length = 0;
-  const n = await getNotices();
+  const n = await getNotices({ force: true });
   assert.equal(n.length, TOTAL);
   assert.equal(n[0].id, "0-2026");
   assert.equal(n[599].id, "599-2026");
@@ -41,14 +41,31 @@ test("pobiera kilka stron po 250 i zachowuje kolejność", async () => {
 
 test("nieudana późniejsza strona: zostaje to, co pobrano przed nią", async () => {
   failPage = 3;
-  const n = await getNotices();
+  const n = await getNotices({ force: true });
   assert.equal(n.length, 500);
   assert.equal(n[499].id, "499-2026");
 });
 
 test("nieudana pierwsza strona: błąd", async () => {
   failPage = 1;
-  await assert.rejects(getNotices(), /HTTP 500/);
+  await assert.rejects(getNotices({ force: true }), /HTTP 500/);
+});
+
+test("druga prośba w ciągu 10 minut korzysta z pamięci podręcznej", async () => {
+  failPage = 0;
+  await getNotices({ force: true });
+  seen.length = 0;
+  const n = await getNotices();
+  assert.equal(n.length, TOTAL);
+  assert.equal(seen.length, 0);
+});
+
+test("wymuszone pobranie nie ukrywa błędu TED", async () => {
+  failPage = 0;
+  await getNotices({ force: true });
+  failPage = 1;
+  const wynik = await getNotices({ force: true }).catch((e) => e);
+  assert.ok(wynik instanceof Error);
 });
 
 test.after(() => server.close());

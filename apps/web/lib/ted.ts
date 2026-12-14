@@ -21,7 +21,7 @@ async function fetchPage(page: number): Promise<any[]> {
       page,
     }),
     cache: "no-store",
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(30000),
   });
   if (!response.ok) throw new Error(`TED: HTTP ${response.status} ${await response.text()}`);
   const data = await response.json();
@@ -41,7 +41,7 @@ const toNotice = (n: any): Notice => ({
   procedure: String([n["procedure-identifier"] ?? ""].flat()[0] ?? ""),
 });
 
-export async function getNotices(): Promise<Notice[]> {
+async function download(): Promise<Notice[]> {
   const results = await Promise.allSettled(Array.from({ length: PAGES }, (_, i) => fetchPage(i + 1)));
   const rows: any[] = [];
   for (let i = 0; i < results.length; i++) {
@@ -55,4 +55,31 @@ export async function getNotices(): Promise<Notice[]> {
     break; // zatrzymujemy się, żeby nie zostawić dziury w środku
   }
   return rows.map(toNotice);
+}
+
+// Pamięć podręczna: pobranie 4 stron trwa kilka sekund, więc nie robimy tego przy każdym wejściu na stronę
+const TTL_MS = 10 * 60 * 1000;
+let cache: { at: number; data: Notice[] } | null = null;
+let pending: Promise<Notice[]> | null = null;
+
+export async function getNotices(opts: { force?: boolean } = {}): Promise<Notice[]> {
+  if (!opts.force && cache && Date.now() - cache.at < TTL_MS) return cache.data;
+  if (!opts.force && pending) return pending;
+  const run: Promise<Notice[]> = download()
+    .then((data) => {
+      cache = { at: Date.now(), data };
+      return data;
+    })
+    .catch((error) => {
+      if (!opts.force && cache) {
+        console.error("TED: błąd pobierania, pokazuję wcześniej pobrane dane", error);
+        return cache.data;
+      }
+      throw error;
+    })
+    .finally(() => {
+      if (pending === run) pending = null;
+    });
+  pending = run;
+  return run;
 }
