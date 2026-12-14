@@ -16,3 +16,4 @@ coverage/
 Thumbs.db
 data/
 backups/
+apps/web/tsconfig.tsbuildinfo
