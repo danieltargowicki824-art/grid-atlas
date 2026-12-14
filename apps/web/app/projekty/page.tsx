@@ -459,6 +459,22 @@ export default function ProjektyPage() {
     );
   }
 
+  const [showNewDealForm, setShowNewDealForm] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [newTech, setNewTech] = useState<TechKind>("bess");
+  const [newMunicipality, setNewMunicipality] = useState("");
+  const [newCadastral, setNewCadastral] = useState("");
+  const [newSubstation, setNewSubstation] = useState("");
+  const [newNotes, setNewNotes] = useState("");
+  function handleCreateDeal(e: React.FormEvent) {
+    e.preventDefault();
+    const t = newTitle.trim(), m = newMunicipality.trim();
+    if (!t || !m) return;
+    const d = new Date().toISOString().slice(0, 10), k = Date.now().toString(36);
+    const item: InvestmentDeal = { id: "deal-" + k, title: t, tech: newTech, stage: "parcel_screening", gmina: { teryt: "", municipality: m, voivodeship: "zachodniopomorskie", demandTrendScore: 60, gridPressureScore: 60, largeLoadSignals: [], recentTenderCount: 0, updatedAt: d }, parcel: { id: "parcel-" + k, teryt: "", municipality: m, voivodeship: "zachodniopomorskie", cadastralId: newCadastral.trim() || "do uzupelnienia", areaHa: 2.5, soilClass: "do sprawdzenia", transactionMode: "both", ownerKind: "private", techFit: { pv: newTech === "pv" ? "met" : "verify", wind: newTech === "wind" ? "met" : "verify", bess: newTech === "bess" ? "met" : "verify" }, siteChecks: [{ id: "sc-" + k + "-1", kind: "soil_geotech", label: "Wstepna wizja lokalna", status: "planned" }], fact: { source: "Wpis reczny", observedAt: d, confidence: "raw_signal" } }, grid: { id: "grid-" + k, substationName: newSubstation.trim() || "Wezel / GPZ", operator: "OSD", direction: newTech === "bess" ? "bidirectional" : "generation", queueRisk: "verify", milestones: [{ id: "gm-" + k + "-1", label: "Weryfikacja MPZP / WZ i przylacza", completed: false }], fact: { source: "Harmonogram wlasny", observedAt: d, confidence: "estimated" } }, offtake: { id: "off-" + k, tech: newTech, curtailmentRisk: "verify", storageColocationHelpful: newTech !== "bess", options: [], fact: { source: "Wstepna analiza", observedAt: d, confidence: "estimated" } }, pillars: { land: { status: "verify", summary: "Do weryfikacji", facts: [] }, permitting: { status: "verify", summary: "Do sprawdzenia", facts: [] }, grid: { status: "verify", summary: "Wstepny etap", facts: [] }, offtake: { status: "verify", summary: "Do dobrania", facts: [] } }, userNotes: newNotes.trim(), updatedAt: d };
+    setDeals((prev) => [item, ...prev]);
+    setNewTitle(""); setNewMunicipality(""); setNewCadastral(""); setNewSubstation(""); setNewNotes(""); setShowNewDealForm(false);
+  }
   return (
     <main className="projekty-dark-shell" style={{ maxWidth: 1120, margin: "0 auto", padding: "24px 16px", fontFamily: "system-ui, sans-serif" }}>
       <style>{`
@@ -509,10 +525,11 @@ export default function ProjektyPage() {
             <Link href="/mapa" style={{ display: "inline-flex", alignItems: "center", minHeight: 36 }}>Mapa</Link>
             <Link href="/pse" style={{ display: "inline-flex", alignItems: "center", minHeight: 36 }}>PSE</Link>
             <Link href="/powiadomienia" style={{ display: "inline-flex", alignItems: "center", minHeight: 36 }}>Powiadomienia</Link>
-          </nav>
+          <button type="button" onClick={() => setShowNewDealForm((v) => !v)} style={{ minHeight: 36, padding: "6px 12px", borderRadius: 8, border: "1px solid #0f766e", background: "#f0fdfa", color: "#0f766e", fontWeight: 600, fontSize: 13, cursor: "pointer" }}>{showNewDealForm ? "Zamknij" : "+ Nowy projekt"}</button></nav>
         </div>
       </header>
 
+{showNewDealForm && (<form onSubmit={handleCreateDeal} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 10, padding: 14, border: "1px solid #cbd5e1", borderRadius: 8, marginBottom: 16, background: "#f8fafc" }}><label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 13 }}>Nazwa *<input type="text" required value={newTitle} onChange={(e) => setNewTitle(e.target.value)} style={{ minHeight: 36, padding: "6px 10px", borderRadius: 6, border: "1px solid #d1d5db", background: "#fff" }} /></label><label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 13 }}>Technologia<select value={newTech} onChange={(e) => setNewTech(e.target.value as TechKind)} style={{ minHeight: 36, padding: "6px 10px", borderRadius: 6, border: "1px solid #d1d5db", background: "#fff" }}><option value="bess">BESS</option><option value="pv">PV</option><option value="wind">Wiatr</option></select></label><label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 13 }}>Gmina *<input type="text" required value={newMunicipality} onChange={(e) => setNewMunicipality(e.target.value)} style={{ minHeight: 36, padding: "6px 10px", borderRadius: 6, border: "1px solid #d1d5db", background: "#fff" }} /></label><label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 13 }}>Dzialka / GPZ<input type="text" value={newCadastral} onChange={(e) => setNewCadastral(e.target.value)} placeholder="dzialka" style={{ minHeight: 36, padding: "6px 10px", borderRadius: 6, border: "1px solid #d1d5db", background: "#fff" }} /><input type="text" value={newSubstation} onChange={(e) => setNewSubstation(e.target.value)} placeholder="GPZ" style={{ minHeight: 36, padding: "6px 10px", borderRadius: 6, border: "1px solid #d1d5db", background: "#fff" }} /></label><label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 13 }}>Notatka<input type="text" value={newNotes} onChange={(e) => setNewNotes(e.target.value)} style={{ minHeight: 36, padding: "6px 10px", borderRadius: 6, border: "1px solid #d1d5db", background: "#fff" }} /></label><div style={{ gridColumn: "1 / -1", display: "flex", justifyContent: "flex-end" }}><button type="submit" style={{ minHeight: 36, padding: "6px 14px", borderRadius: 8, border: "none", background: "#0f766e", color: "#fff", fontWeight: 600, fontSize: 13, cursor: "pointer" }}>Dodaj do stolu</button></div></form>)}
       <section
         aria-label="\u0179r\u00F3d\u0142o sygna\u0142u"
         style={{
@@ -617,7 +634,23 @@ export default function ProjektyPage() {
             const dealSource = detectDealSource(deal);
             const mapHref = buildMapHref(deal);
 
-            return (
+            const [showNewDealForm, setShowNewDealForm] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [newTech, setNewTech] = useState<TechKind>("bess");
+  const [newMunicipality, setNewMunicipality] = useState("");
+  const [newCadastral, setNewCadastral] = useState("");
+  const [newSubstation, setNewSubstation] = useState("");
+  const [newNotes, setNewNotes] = useState("");
+  function handleCreateDeal(e: React.FormEvent) {
+    e.preventDefault();
+    const t = newTitle.trim(), m = newMunicipality.trim();
+    if (!t || !m) return;
+    const d = new Date().toISOString().slice(0, 10), k = Date.now().toString(36);
+    const item: InvestmentDeal = { id: "deal-" + k, title: t, tech: newTech, stage: "parcel_screening", gmina: { teryt: "", municipality: m, voivodeship: "zachodniopomorskie", demandTrendScore: 60, gridPressureScore: 60, largeLoadSignals: [], recentTenderCount: 0, updatedAt: d }, parcel: { id: "parcel-" + k, teryt: "", municipality: m, voivodeship: "zachodniopomorskie", cadastralId: newCadastral.trim() || "do uzupelnienia", areaHa: 2.5, soilClass: "do sprawdzenia", transactionMode: "both", ownerKind: "private", techFit: { pv: newTech === "pv" ? "met" : "verify", wind: newTech === "wind" ? "met" : "verify", bess: newTech === "bess" ? "met" : "verify" }, siteChecks: [{ id: "sc-" + k + "-1", kind: "soil_geotech", label: "Wstepna wizja lokalna", status: "planned" }], fact: { source: "Wpis reczny", observedAt: d, confidence: "raw_signal" } }, grid: { id: "grid-" + k, substationName: newSubstation.trim() || "Wezel / GPZ", operator: "OSD", direction: newTech === "bess" ? "bidirectional" : "generation", queueRisk: "verify", milestones: [{ id: "gm-" + k + "-1", label: "Weryfikacja MPZP / WZ i przylacza", completed: false }], fact: { source: "Harmonogram wlasny", observedAt: d, confidence: "estimated" } }, offtake: { id: "off-" + k, tech: newTech, curtailmentRisk: "verify", storageColocationHelpful: newTech !== "bess", options: [], fact: { source: "Wstepna analiza", observedAt: d, confidence: "estimated" } }, pillars: { land: { status: "verify", summary: "Do weryfikacji", facts: [] }, permitting: { status: "verify", summary: "Do sprawdzenia", facts: [] }, grid: { status: "verify", summary: "Wstepny etap", facts: [] }, offtake: { status: "verify", summary: "Do dobrania", facts: [] } }, userNotes: newNotes.trim(), updatedAt: d };
+    setDeals((prev) => [item, ...prev]);
+    setNewTitle(""); setNewMunicipality(""); setNewCadastral(""); setNewSubstation(""); setNewNotes(""); setShowNewDealForm(false);
+  }
+  return (
               <article
                 key={deal.id}
                 style={{
