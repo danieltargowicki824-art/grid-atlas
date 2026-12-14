@@ -459,13 +459,13 @@ export default function ProjektyPage() {
     );
   }
 
-  const [showNewDealForm, setShowNewDealForm] = useState(false);
-  const [newTitle, setNewTitle] = useState("");
+  const [showNewDealForm, setShowNewDealForm] = useState<boolean>(false);
+  const [newTitle, setNewTitle] = useState<string>("");
   const [newTech, setNewTech] = useState<TechKind>("bess");
-  const [newMunicipality, setNewMunicipality] = useState("");
-  const [newCadastral, setNewCadastral] = useState("");
-  const [newSubstation, setNewSubstation] = useState("");
-  const [newNotes, setNewNotes] = useState("");
+  const [newMunicipality, setNewMunicipality] = useState<string>("");
+  const [newCadastral, setNewCadastral] = useState<string>("");
+  const [newSubstation, setNewSubstation] = useState<string>("");
+  const [newNotes, setNewNotes] = useState<string>("");
   function handleCreateDeal(e: React.FormEvent) {
     e.preventDefault();
     const t = newTitle.trim(), m = newMunicipality.trim();
@@ -634,22 +634,6 @@ export default function ProjektyPage() {
             const dealSource = detectDealSource(deal);
             const mapHref = buildMapHref(deal);
 
-            const [showNewDealForm, setShowNewDealForm] = useState(false);
-  const [newTitle, setNewTitle] = useState("");
-  const [newTech, setNewTech] = useState<TechKind>("bess");
-  const [newMunicipality, setNewMunicipality] = useState("");
-  const [newCadastral, setNewCadastral] = useState("");
-  const [newSubstation, setNewSubstation] = useState("");
-  const [newNotes, setNewNotes] = useState("");
-  function handleCreateDeal(e: React.FormEvent) {
-    e.preventDefault();
-    const t = newTitle.trim(), m = newMunicipality.trim();
-    if (!t || !m) return;
-    const d = new Date().toISOString().slice(0, 10), k = Date.now().toString(36);
-    const item: InvestmentDeal = { id: "deal-" + k, title: t, tech: newTech, stage: "parcel_screening", gmina: { teryt: "", municipality: m, voivodeship: "zachodniopomorskie", demandTrendScore: 60, gridPressureScore: 60, largeLoadSignals: [], recentTenderCount: 0, updatedAt: d }, parcel: { id: "parcel-" + k, teryt: "", municipality: m, voivodeship: "zachodniopomorskie", cadastralId: newCadastral.trim() || "do uzupelnienia", areaHa: 2.5, soilClass: "do sprawdzenia", transactionMode: "both", ownerKind: "private", techFit: { pv: newTech === "pv" ? "met" : "verify", wind: newTech === "wind" ? "met" : "verify", bess: newTech === "bess" ? "met" : "verify" }, siteChecks: [{ id: "sc-" + k + "-1", kind: "soil_geotech", label: "Wstepna wizja lokalna", status: "planned" }], fact: { source: "Wpis reczny", observedAt: d, confidence: "raw_signal" } }, grid: { id: "grid-" + k, substationName: newSubstation.trim() || "Wezel / GPZ", operator: "OSD", direction: newTech === "bess" ? "bidirectional" : "generation", queueRisk: "verify", milestones: [{ id: "gm-" + k + "-1", label: "Weryfikacja MPZP / WZ i przylacza", completed: false }], fact: { source: "Harmonogram wlasny", observedAt: d, confidence: "estimated" } }, offtake: { id: "off-" + k, tech: newTech, curtailmentRisk: "verify", storageColocationHelpful: newTech !== "bess", options: [], fact: { source: "Wstepna analiza", observedAt: d, confidence: "estimated" } }, pillars: { land: { status: "verify", summary: "Do weryfikacji", facts: [] }, permitting: { status: "verify", summary: "Do sprawdzenia", facts: [] }, grid: { status: "verify", summary: "Wstepny etap", facts: [] }, offtake: { status: "verify", summary: "Do dobrania", facts: [] } }, userNotes: newNotes.trim(), updatedAt: d };
-    setDeals((prev) => [item, ...prev]);
-    setNewTitle(""); setNewMunicipality(""); setNewCadastral(""); setNewSubstation(""); setNewNotes(""); setShowNewDealForm(false);
-  }
   return (
               <article
                 key={deal.id}
