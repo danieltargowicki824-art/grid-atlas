@@ -160,6 +160,42 @@ const KNOWN_PLACES: Array<{
   { match: /^nowosoln(a|y|ę|ą|ie|ach)?$/i, municipality: "Nowosolna", voivodeship: "łódzkie" },
   { match: /^star(e|ego|emu|ym|ej|ą)\s+miast(o|a|u|em|ie)?$/i, municipality: "Stare Miasto", voivodeship: "wielkopolskie" },
   { match: /^[śs]lesin(ie|a|owi|em)?$/i, municipality: "Ślesin", voivodeship: "wielkopolskie" },
+  { match: /^janow(sk[a-z]*|ie|a|ego|emu|ym|ej|ą)/i, municipality: "Janów Lubelski", voivodeship: "lubelskie" },
+  { match: /^krasnick(a-z]*|i|ego|emu|iemu|a|ej)/i, municipality: "Kraśnik", voivodeship: "lubelskie" },
+  { match: /^sokolsk(a-z]*|i|ego|emu|iemu|a|ej)/i, municipality: "Sokółka", voivodeship: "podlaskie" },
+  { match: /^sandomiersk(a-z]*|i|ego|emu|iemu|a|ej)/i, municipality: "Sandomierz", voivodeship: "świętokrzyskie" },
+  { match: /^wroclawsk(a-z]*|i|ich|ych|ego|emu|a|ej)/i, municipality: "Wrocław", voivodeship: "dolnośląskie" },
+  { match: /^poznansk(a-z]*|i|ich|ych|ego|emu|a|ej)/i, municipality: "Poznań", voivodeship: "wielkopolskie" },
+  { match: /^ostrod(a|y|e|zie|ą|ę)/i, municipality: "Ostróda", voivodeship: "warmińsko-mazurskie" },
+  { match: /^ostrow(ek|ka|kowi|kiem|ku)/i, municipality: "Ostrówek", voivodeship: "lubelskie" },
+  { match: /^maszew(o|a|u|em|ie)/i, municipality: "Maszewo", voivodeship: "lubuskie" },
+  { match: /^dzwierzut(y|ach|om)/i, municipality: "Dźwierzuty", voivodeship: "warmińsko-mazurskie" },
+  { match: /^rydzyn(a|y|ie|ą|ę)/i, municipality: "Rydzyna", voivodeship: "wielkopolskie" },
+  { match: /^genowef(a|y|ie|ą|ę)/i, municipality: "Genowefa", voivodeship: "wielkopolskie" },
+  { match: /^kragol(a|i|ę|ą|i)/i, municipality: "Krągola", voivodeship: "wielkopolskie" },
+  { match: /^lubieszow(a|ie|u|em|owi)/i, municipality: "Lubieszów", voivodeship: "lubuskie" },
+  { match: /^zlotow(a|ie|u|em|owi)/i, municipality: "Złotów", voivodeship: "wielkopolskie" },
+  { match: /^pil(a|y|e|ę|ą)/i, municipality: "Piła", voivodeship: "wielkopolskie" },
+  { match: /^gol(a|i|ę|ą)/i, municipality: "Gola", voivodeship: "wielkopolskie" },
+  { match: /^now(y|ym|ego|emu|ym)\s+sacz(u|a|owi|em)?/i, municipality: "Nowy Sącz", voivodeship: "małopolskie" },
+  { match: /^janow(sk[a-z]*|ie|a|ego|emu|ym|ej|\u0105)/i, municipality: "Jan\u00f3w Lubelski", voivodeship: "lubelskie" },
+  { match: /^krasnick([a-z]*|i|ego|emu|iemu|a|ej)/i, municipality: "Kra\u015bnik", voivodeship: "lubelskie" },
+  { match: /^sokolsk([a-z]*|i|ego|emu|iemu|a|ej)/i, municipality: "Sok\u00f3\u0142ka", voivodeship: "podlaskie" },
+  { match: /^sandomiersk([a-z]*|i|ego|emu|iemu|a|ej)/i, municipality: "Sandomierz", voivodeship: "\u015bwi\u0119tokrzyskie" },
+  { match: /^wroclawsk([a-z]*|i|ich|ych|ego|emu|a|ej)/i, municipality: "Wroc\u0142aw", voivodeship: "dolno\u015bl\u0105skie" },
+  { match: /^poznansk([a-z]*|i|ich|ych|ego|emu|a|ej)/i, municipality: "Pozna\u0144", voivodeship: "wielkopolskie" },
+  { match: /^ostrod(a|y|e|zie|\u0105|\u0119)/i, municipality: "Ostr\u00f3da", voivodeship: "warmi\u0144sko-mazurskie" },
+  { match: /^ostrow(ek|ka|kowi|kiem|ku)/i, municipality: "Ostr\u00f3wek", voivodeship: "lubelskie" },
+  { match: /^maszew(o|a|u|em|ie)/i, municipality: "Maszewo", voivodeship: "lubuskie" },
+  { match: /^dzwierzut(y|ach|om)/i, municipality: "D\u017awierzuty", voivodeship: "warmi\u0144sko-mazurskie" },
+  { match: /^rydzyn(a|y|ie|\u0105|\u0119)/i, municipality: "Rydzyna", voivodeship: "wielkopolskie" },
+  { match: /^genowef(a|y|ie|\u0105|\u0119)/i, municipality: "Genowefa", voivodeship: "wielkopolskie" },
+  { match: /^kragol(a|i|\u0119|\u0105|i)/i, municipality: "Kr\u0105gola", voivodeship: "wielkopolskie" },
+  { match: /^lubieszow(a|ie|u|em|owi)/i, municipality: "Lubiesz\u00f3w", voivodeship: "lubuskie" },
+  { match: /^zlotow(a|ie|u|em|owi)/i, municipality: "Z\u0142ot\u00f3w", voivodeship: "wielkopolskie" },
+  { match: /^pil(a|y|e|\u0119|\u0105)/i, municipality: "Pi\u0142a", voivodeship: "wielkopolskie" },
+  { match: /^gol(a|i|\u0119|\u0105)/i, municipality: "Gola", voivodeship: "wielkopolskie" },
+  { match: /^now(y|ym|ego|emu|ym)\s+sacz(u|a|owi|em)?/i, municipality: "Nowy S\u0105cz", voivodeship: "ma\u0142opolskie" },
 ];
 
 const VOIVODESHIP_STEMS: Array<{ stem: string; canonical: string }> = [
@@ -266,6 +302,27 @@ function enrichAdmin(label: string, fullText: string, source: "tytuł" | "zamawi
   };
 }
 
+
+function matchKnownFromCombined(combined: string): LocationGuess | undefined {
+  const tokens = combined.match(/[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+(?:\s+[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+)?/g) ?? [];
+  for (const tok of tokens) {
+    const cleaned = tok.trim().replace(/-+$/g, "");
+    if (!cleaned || looksLikeOrganization(cleaned)) continue;
+    const known = KNOWN_PLACES.find((entry) => entry.match.test(cleaned));
+    if (known) {
+      return {
+        label: cleaned,
+        municipality: known.municipality,
+        voivodeship: known.voivodeship,
+        source: "zamawiający",
+        estimated: true,
+        verified: false,
+      };
+    }
+  }
+  return undefined;
+}
+
 export function guessLocation(title: string, buyer = ""): LocationGuess {
   const combined = `${title} ${buyer}`;
   const fromTitle = [...title.matchAll(/\b(?:w|we|na|okolice|rejon)\s+([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+(?:\s+[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+)?)/g)]
@@ -283,6 +340,25 @@ export function guessLocation(title: string, buyer = ""): LocationGuess {
     const admin = enrichAdmin(label, combined, "zamawiający");
     return { label, ...admin, source: "zamawiający", estimated: true, verified: false };
   }
+
+    const wordTokens = combined.match(/\p{Lu}[\p{L}-]+(?:\s+\p{Lu}[\p{L}-]+)?/gu) ?? [];
+  for (const tok of wordTokens) {
+    const cleaned = tok.trim().replace(/-+$/g, "");
+    if (looksLikeOrganization(cleaned)) continue;
+    const known = KNOWN_PLACES.find((entry) => entry.match.test(cleaned));
+    if (known) {
+      return {
+        label: cleaned,
+        municipality: known.municipality,
+        voivodeship: known.voivodeship,
+        source: "zamawiaj\u0105cy",
+        estimated: true,
+        verified: false,
+      };
+    }
+  }
+  const fallbackGuess = matchKnownFromCombined(combined);
+  if (fallbackGuess) return fallbackGuess;
 
   return {
     label: "nieokreślona",
