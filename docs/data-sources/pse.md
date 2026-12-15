@@ -1,10 +1,13 @@
-# PSE (sprawdzono 2026-12-10, integracja nie istnieje)
+# Źródła danych: PSE (Polskie Sieci Elektroenergetyczne) — status Etapu 0
 
-Uzycie komercyjne dozwolone. Podac zrodlo i date pobrania,
-oznaczyc przetworzenie, nie przekazywac logo PSE.
-Do potwierdzenia: czy zasady obejmuja API raporty.pse.pl.
+## Status roboczy i lokalny
+- Moduł i dane `pse_load` pozostają w stanie roboczym / lokalnym (`local-only`).
+- Do czasu formalnego potwierdzenia warunków udostępniania, licencji oraz docelowego sposobu integracji z API/serwisami PSE dane te nie są publikowane na zewnątrz ani dołączane do publicznych raportów wyjściowych.
 
-https://www.pse.pl/bip/ponowne-wykorzystanie-informacji-publicznej
-## Prototyp (wersja testowa)
+## Zapytanie o informację publiczną
+- Kontakt roboczy / wniosek o informację publiczną: `informacja.publiczna@pse.pl`.
+- Przed dalszym wykorzystaniem produkcyjnym lub udostępnieniem zewnętrznym należy odnotować datę wysłania zapytania, zakres wnioskowanych danych oraz odpowiedź operatora dotyczącą warunków ponownego wykorzystywania informacji sektora publicznego.
 
-Strona /pse pobiera 15-minutowy raport dobowy KSE (endpoint his-wlk-cal: demand, wi, pv) z api.raporty.pse.pl i zapisuje go w lokalnej bazie. Tylko do użytku lokalnego. Warunki wykorzystania danych z raporty.pse.pl i API są niepotwierdzone (strona PSE o ponownym wykorzystaniu obejmuje www.pse.pl i BIP, nie wymienia API). Przygotowano szkic zapytania (wysyłka niepotwierdzona) do PSE (informacja.publiczna@pse.pl). Do czasu odpowiedzi: nie publikować, nie sprzedawać.
+## Zasada ostrożności przy raportach EPC
+- Raporty demonstracyjne pod Etap 0 bazują na lokalnej bazie ogłoszeń TED (`grid-atlas.db`), z jawnym oznaczeniem automatycznej hipotezy klasyfikacji i lokalizacji.
+- Wszelkie estymacje obciążenia / warunków sieciowych (`pse_load`) traktuje się wyłącznie jako materiał wewnętrzny do weryfikacji technicznej, bez podawania ich jako wiążącej zdolności przyłączeniowej.

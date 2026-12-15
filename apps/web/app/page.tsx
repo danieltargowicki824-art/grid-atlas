@@ -138,11 +138,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
     .map((item) => item.notice);
 
   const newest = newestDate(notices);
-  const found = open === "1" ? onlyOpen(matched, today) : open === "2" ? matched.filter((n) => n.date === newest) : open === "4" ? matched.filter((n) => unread.has(n.id)) : open === "5" ? matched.filter((n) => isActive(n, today)) : matched;
+  const effectiveOpen = open || "1";
+  const found = effectiveOpen === "1" ? onlyOpen(matched, today) : effectiveOpen === "2" ? matched.filter((n) => n.date === newest) : effectiveOpen === "4" ? matched.filter((n) => unread.has(n.id)) : effectiveOpen === "5" ? matched.filter((n) => isActive(n, today)) : matched;
   const energy: Notice[] = [];
   const other: Notice[] = [];
   for (const n of found) {
-    if (isEnergy(n.title) || classifyInvestment(n.title, n.codes).sector === "Energetyka") {
+    if (isEnergy(n.title) && classifyInvestment(n.title, n.codes).sector === "Energetyka") {
       energy.push(n);
     } else {
       other.push(n);
@@ -197,35 +198,36 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
       {failed && <p className="status">Nie udało się pobrać danych z TED. Odśwież stronę za chwilę.</p>}
       {!failed && (
         <>
-          <form action="/">
-            <input type="search" name="q" defaultValue={q} key={q} placeholder="Szukaj: miasto, firma, słowo" aria-label="Szukaj" />
-            <input type="search" name="woj" defaultValue={woj} key={`woj-${woj}`} placeholder="Województwo (np. zachodniopomorskie)" aria-label="Województwo" />
-            <input type="search" name="gmina" defaultValue={gmina} key={`gmina-${gmina}`} placeholder="Gmina (np. Sławno)" aria-label="Gmina" />
-            <input type="hidden" name="type" value={type} />
-            <input type="hidden" name="open" value={open} />
-            <button>Szukaj</button>
-          </form>
-          {availableVoivodeships.length > 0 && (
-            <nav aria-label="Województwa">
-              <a href={link(q, type, open, "", gmina)} aria-current={woj === ""}>Wszystkie woj.</a>
-              {availableVoivodeships.map((v) => (
-                <a key={v} href={link(q, type, open, woj === v ? "" : v, gmina)} aria-current={woj === v}>
-                  {v}
-                </a>
+          <details open={Boolean(q || type || woj || gmina)}>
+            <summary>Filtry, województwa i tryby</summary>
+            <form action="/">
+              <input type="search" name="q" defaultValue={q} key={q} placeholder="Szukaj: miasto, firma, słowo" aria-label="Szukaj" />
+              <input type="search" name="woj" defaultValue={woj} key={`woj-${woj}`} placeholder="Województwo (np. zachodniopomorskie)" aria-label="Województwo" /> <input type="search" name="gmina" defaultValue={gmina} key={`gmina-${gmina}`} placeholder="Gmina (np. Sławno)" aria-label="Gmina" />
+              <input type="hidden" name="type" value={type} />
+              <button>Szukaj</button>
+            </form>
+            {availableVoivodeships.length > 0 && (
+              <nav aria-label="Województwa">
+                <a href={link(q, type, open, "", gmina)} aria-current={woj === ""}>Wszystkie woj.</a>
+                {availableVoivodeships.map((v) => (
+                  <a key={v} href={link(q, type, open, woj === v ? "" : v, gmina)} aria-current={woj === v}>
+                    {v}
+                  </a>
+                ))}
+              </nav>
+            )}
+            <nav>
+              <a href={link(q, "", open, woj, gmina)} aria-current={type === ""}>Wszystkie</a>
+              {FILTERS.map((name) => (
+                <a key={name} href={link(q, name, open, woj, gmina)} aria-current={type === name}>{name}</a>
               ))}
+              <a href={link(q, type, open === "1" ? "" : "1", woj, gmina)} aria-current={open === "1"}>Tylko otwarte (od najpilniejszych)</a>
+              <a href={link(q, type, open === "2" ? "" : "2", woj, gmina)} aria-current={open === "2"}>Tylko nowe ({newest})</a>
+              <a href={link(q, type, open === "3" ? "" : "3", woj, gmina)} aria-current={open === "3"}>Archiwum (cała baza)</a>
+              <a href={link(q, type, open === "4" ? "" : "4", woj, gmina)} aria-current={open === "4"}>Nieprzeczytane ({unread.size})</a>
+              <a href={link(q, type, open === "5" ? "" : "5", woj, gmina)} aria-current={open === "5"}>Ukryj zakończone</a>
             </nav>
-          )}
-          <nav>
-            <a href={link(q, "", open, woj, gmina)} aria-current={type === ""}>Wszystkie</a>
-            {FILTERS.map((name) => (
-              <a key={name} href={link(q, name, open, woj, gmina)} aria-current={type === name}>{name}</a>
-            ))}
-            <a href={link(q, type, open === "1" ? "" : "1", woj, gmina)} aria-current={open === "1"}>Tylko otwarte (od najpilniejszych)</a>
-            <a href={link(q, type, open === "2" ? "" : "2", woj, gmina)} aria-current={open === "2"}>Tylko nowe ({newest})</a>
-            <a href={link(q, type, open === "3" ? "" : "3", woj, gmina)} aria-current={open === "3"}>Archiwum (cała baza)</a>
-            <a href={link(q, type, open === "4" ? "" : "4", woj, gmina)} aria-current={open === "4"}>Nieprzeczytane ({unread.size})</a>
-            <a href={link(q, type, open === "5" ? "" : "5", woj, gmina)} aria-current={open === "5"}>Ukryj zakończone</a>
-          </nav>
+          </details>
           <p className="meta">
             Pasuje: {found.length} z {pool.length} {open === "3" || open === "4" ? "przetargów z Twojej bazy; starsze dane mogą być nieaktualne" : "przetargów z najnowszych ogłoszeń (powtórzenia połączone)"} (nie całe archiwum TED).
             Dopasowanie do energetyki jest automatyczne i może się mylić; tropy lokalizacji są wyłącznie szacunkowe i wymagają weryfikacji.
