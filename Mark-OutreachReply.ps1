@@ -1,0 +1,35 @@
+param(
+  [Parameter(Mandatory = $true)]
+  [string]$Company,
+  [string]$Note = "Zainteresowani - wyslac pelne zestawienie",
+  [string]$TrackerPath = "C:\GRID-ATLAS\data\outreach-epc-tracker.md"
+)
+
+if (-not (Test-Path $TrackerPath)) { throw "Brak pliku trackera: $TrackerPath" }
+
+$pipe = [char]124
+$today = Get-Date -Format "yyyy-MM-dd"
+$utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+$rawLines = [System.IO.File]::ReadAllLines($TrackerPath, $utf8NoBom)
+$updated = $false
+
+$newLines = foreach ($line in $rawLines) {
+  if ($line.StartsWith($pipe) -and $line -notmatch "^.\s*---" -and $line -notmatch "Firma EPC") {
+    $rawCols = $line.Trim($pipe).Split($pipe)
+    $cols = foreach ($c in $rawCols) { $c.Trim() }
+    $cleanName = ($cols[0] -replace "\*\*", "").Trim()
+    if ($cleanName -ieq $Company.Trim() -and $cols.Count -ge 7) {
+      $cols[5] = "Odpowiedziano ($today)"
+      $cols[6] = $Note.Replace($pipe, "-")
+      $updated = $true
+      $pipe + " " + ($cols -join " $pipe ") + " " + $pipe
+      continue
+    }
+  }
+  $line
+}
+
+if (-not $updated) { throw "Nie znaleziono firmy w trackerze: $Company" }
+
+[System.IO.File]::WriteAllLines($TrackerPath, $newLines, $utf8NoBom)
+Write-Host "Zapisano odpowiedz dla '$Company' -> Odpowiedziano ($today) | $Note"
