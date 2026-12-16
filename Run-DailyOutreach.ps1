@@ -25,3 +25,8 @@ $statusScript = Join-Path $root "Show-OutreachStatus.ps1"
 if (Test-Path $statusScript) {
   & $statusScript -Today $Today
 }
+
+$pruneScript = Join-Path $root "Prune-ExpiredTedLeads.ps1"
+if (Test-Path $pruneScript) { & $pruneScript -Today $Today }
+$summaryScript = Join-Path $root "Export-WeeklySummary.ps1"
+if (Test-Path $summaryScript) { & $summaryScript }
