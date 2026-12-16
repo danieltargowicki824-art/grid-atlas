@@ -1,8 +1,8 @@
 param(
   [Parameter(Mandatory = $true)]
-  [string[]]$Companies,
-  [string]$Root = "C:\GRID-ATLAS"
+  [string[]]$Companies
 )
+$Root = "C:\GRID-ATLAS"
 $markFu = Join-Path $Root "Mark-FollowUpSent.ps1"
 if (-not (Test-Path $markFu)) { throw "Brak skryptu: $markFu" }
 
