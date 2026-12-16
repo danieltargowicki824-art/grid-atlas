@@ -28,3 +28,9 @@ Invoke-WebRequest -Uri $url -TimeoutSec 45 -UseBasicParsing | Out-Null
 if ($startedTemp -and $proc) {
     Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
 }
+
+# Automatyczna aktualizacja paczki leadów pod outreach EPC
+$epcScript = Join-Path $PSScriptRoot "Export-EpcLeads.ps1"
+if (Test-Path $epcScript) {
+  & $epcScript
+}
