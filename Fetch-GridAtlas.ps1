@@ -34,3 +34,8 @@ $epcScript = Join-Path $PSScriptRoot "Export-EpcLeads.ps1"
 if (Test-Path $epcScript) {
   & $epcScript
 }
+# Automatyczna aktualizacja gotowych wiadomosci pod outreach EPC
+$msgScript = Join-Path $PSScriptRoot "Generate-OutreachMessages.ps1"
+if (Test-Path $msgScript) {
+  & $msgScript
+}
