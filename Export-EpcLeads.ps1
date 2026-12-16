@@ -11,31 +11,45 @@ if (-not (Test-Path $ReportPath)) {
 $lines = [System.IO.File]::ReadAllLines($ReportPath, [System.Text.UTF8Encoding]::new($false))
 $inOpen = $false
 $active = foreach ($line in $lines) {
-  if ($line -match "^## 1\. Ogłoszenia otwarte") { $inOpen = $true; continue }
-  if ($line -match "^## 2\.") { break }
-  if ($inOpen -and $line -match "^\|\s*(\d+-\d{4})\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|") {
-    $deadline = $matches[3].Trim()
-    if ($deadline -gt $AfterDate) {
-      $zakres = $matches[7].Trim()
-      $zam = $matches[5].Trim()
-      $kategoria = if ($zakres -match "fotowolta|PV|magazyn.*energii|BESS" -and $zakres -notmatch "klaster|wodor") {
-        "PV i magazyny energii (BESS)"
-      } elseif ($zakres -match "110 kV|GPZ|stacj.*110|linii napowietrz|SN 15|MOP|ładowar|elektroenergetyczn") {
-        "Sieci WN/SN, GPZ i infrastruktura ładowania"
-      } elseif ($zakres -match "ciepł|kotł|kogenerac|biometan|termicznego przekształcania|odpad") {
-        "Ciepłownictwo, kogeneracja, biometan i ITPO"
+  if ($line -match "^##\s+.*otwarte") { $inOpen = $true; continue }
+  if ($inOpen -and $line -match "^##\s+") { break }
+  if ($inOpen -and $line.StartsWith("|") -and $line -notmatch "^\|\s*---" -and $line -notmatch "^\|\s*ID\b|^\|\s*Nr\b|^\|\s*Ogłoszenie\b") {
+    $cols = $line.Trim("|").Split("|") | ForEach-Object { $_.Trim() }
+    $idCol = $cols | Where-Object { $_ -match "\d{5,}-\d{4}" } | Select-Object -First 1
+    $dateCols = @($cols | Where-Object { $_ -match "\d{4}-\d{2}-\d{2}" })
+    if ($idCol -and $dateCols.Count -ge 1) {
+      $id = if ($idCol -match "(\d{5,}-\d{4})") { $matches[1] } else { $idCol }
+      $deadline = if ($dateCols.Count -ge 2) {
+        if ($dateCols[1] -match "(\d{4}-\d{2}-\d{2})") { $matches[1] } else { $dateCols[1] }
       } else {
-        "Klastry energii, wodór i pozostałe OZE"
+        if ($dateCols[0] -match "(\d{4}-\d{2}-\d{2})") { $matches[1] } else { $dateCols[0] }
       }
-      [PSCustomObject]@{
-        Id        = $matches[1].Trim()
-        Termin    = $deadline
-        Gmina     = $matches[4].Trim()
-        Zam       = $zam
-        Pewnosc   = $matches[6].Trim()
-        Zakres    = $zakres
-        Kategoria = $kategoria
-        Link      = "https://ted.europa.eu/pl/notice/-/detail/$($matches[1].Trim())"
+      if ($deadline -gt $AfterDate) {
+        $textCols = @($cols | Where-Object { $_ -notmatch "\d{5,}-\d{4}" -and $_ -notmatch "^\d{4}-\d{2}-\d{2}" -and $_ -ne "" })
+        $gmina = if ($textCols.Count -ge 1) { $textCols[0] } else { "nieokreślona" }
+        $zam = if ($textCols.Count -ge 2) { $textCols[1] } else { "-" }
+        $zakres = ($textCols | Select-Object -Last 1)
+        $joined = $cols -join " "
+
+        $kategoria = if ($joined -match "fotowolta|PV|magazyn.*energii|BESS" -and $joined -notmatch "klaster|wodor") {
+          "PV i magazyny energii (BESS)"
+        } elseif ($joined -match "110 kV|GPZ|stacj.*110|linii napowietrz|SN 15|MOP|ładowar|elektroenergetyczn") {
+          "Sieci WN/SN, GPZ i infrastruktura ładowania"
+        } elseif ($joined -match "ciepł|kotł|kogenerac|biometan|termicznego przekształcania|odpad") {
+          "Ciepłownictwo, kogeneracja, biometan i ITPO"
+        } else {
+          "Klastry energii, wodór i pozostałe OZE"
+        }
+
+        [PSCustomObject]@{
+          Id        = $id
+          Termin    = $deadline
+          Gmina     = $gmina
+          Zam       = $zam
+          Zakres    = $zakres
+          Kategoria = $kategoria
+          Link      = "https://ted.europa.eu/pl/notice/-/detail/$id"
+        }
       }
     }
   }
