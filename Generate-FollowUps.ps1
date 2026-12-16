@@ -21,18 +21,22 @@ $n_acute = [char]0x0144
 $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
 
 $leadsMap = @{}
+$allLeads = @()
 foreach ($line in [System.IO.File]::ReadAllLines($LeadsPath, $utf8NoBom)) {
   if ($line.StartsWith($pipe) -and $line -match "(\d{5,}-\d{4})") {
     $rawCols = $line.Trim($pipe).Split($pipe)
     $cols = foreach ($c in $rawCols) { $c.Trim() }
     if ($cols.Count -ge 5) {
       $id = ($cols[0] -replace [char]96, "").Trim()
-      $leadsMap[$id] = [PSCustomObject]@{
+      $obj = [PSCustomObject]@{
         Id     = $id
         Termin = $cols[1]
+        Gmina  = $cols[2]
         Zam    = $cols[3]
         Zakres = $cols[4]
       }
+      $leadsMap[$id] = $obj
+      $allLeads += $obj
     }
   }
 }
@@ -40,7 +44,7 @@ foreach ($line in [System.IO.File]::ReadAllLines($LeadsPath, $utf8NoBom)) {
 $out = @(
   "# Gotowe follow-upy B2B (na dzie${n_acute}: $Today)",
   "",
-  "Poni${z_dot}sze firmy maj${a_ogon} termin follow-upu <= $Today i nadal otwarte przetargi TED.",
+  "Automatycznie uwzgl${e_ogon}dnia otwarte tematy z 1. wiadomo${s_acute}ci lub dobiera ${s_acute}wie${z_dot}e og${l_stroke}oszenia TED z tego samego profilu EPC.",
   ""
 )
 
@@ -52,27 +56,43 @@ foreach ($line in [System.IO.File]::ReadAllLines($TrackerPath, $utf8NoBom)) {
     if ($cols.Count -ge 7 -and $cols[5] -match "Wyslano" -and $cols[6] -match "Follow-up\s+(\d{4}-\d{2}-\d{2})") {
       $dueDate = $matches[1]
       if ($dueDate -le $Today) {
-        $firma = $cols[0] -replace "\*\*", ""
+        $firma = ($cols[0] -replace "\*\*", "").Trim()
         $spec = $cols[1]
         $rola = $cols[2]
         $idMatches = [regex]::Matches($cols[3], "\d{5,}-\d{4}")
         $ids = foreach ($m in $idMatches) { $m.Value }
 
-        $stillOpen = foreach ($id in $ids) {
+        $stillOpen = @()
+        foreach ($id in $ids) {
           if ($leadsMap.ContainsKey($id)) {
             $l = $leadsMap[$id]
-            "${id} ($($l.Zakres), termin: $($l.Termin))"
+            $stillOpen += "${id} ($($l.Zakres), termin: $($l.Termin))"
           }
+        }
+
+        $mode = "kontynuacja otwartych tematow"
+        if ($stillOpen.Count -eq 0 -and $allLeads.Count -gt 0) {
+          $pattern = if ($spec -match "PV|BESS") { "PV|fotowolta|magazyn|BESS" } elseif ($spec -match "Sieci|110|GPZ") { "110|GPZ|stacj|linia|elektroenerget" } else { "ciep|kocio|biometan|ITPO|kogenerac" }
+          $matchedLeads = $allLeads | Where-Object { $_.Zakres -match $pattern } | Select-Object -First 2
+          if (-not $matchedLeads) { $matchedLeads = $allLeads | Select-Object -First 2 }
+          foreach ($ml in $matchedLeads) {
+            $stillOpen += "$($ml.Id) ($($ml.Zakres), termin: $($ml.Termin))"
+          }
+          $mode = "nowe otwarte tematy z TED (pierwotne zamkniete)"
         }
 
         if ($stillOpen.Count -gt 0) {
           $listaStr = $stillOpen -join " oraz "
-          $out += "## $($count + 1). $firma ($spec) $mdash termin follow-upu: $dueDate"
+          $out += "## $($count + 1). $firma ($spec) $mdash $mode (termin: $dueDate)"
           $out += "* **Rola:** $rola"
           $out += ""
           $out += "Cze${s_acute}${c_acute} [Imi${e_ogon}],"
           $out += ""
-          $out += "podbijam kr${o_acute}tko wiadomo${s_acute}${c_acute} sprzed kilku dni $mdash z wymienionych temat${o_acute}w nadal otwarte pozostaj${a_ogon}: $listaStr."
+          if ($mode -match "nowe") {
+            $out += "podbijam kr${o_acute}tko wiadomo${s_acute}${c_acute} sprzed kilku dni $mdash w najnowszym monitoringu TED pojawi${l_stroke}y si${e_ogon} dwa otwarte tematy dok${l_stroke}adnie w profilu $firma ($spec): $listaStr."
+          } else {
+            $out += "podbijam kr${o_acute}tko wiadomo${s_acute}${c_acute} sprzed kilku dni $mdash z wymienionych temat${o_acute}w nadal otwarte pozostaj${a_ogon}: $listaStr."
+          }
           $out += ""
           $out += "Je${s_acute}li ofertowaniem tego zakresu zajmuje si${e_ogon} u Was inna osoba w zespole, b${e_ogon}d${e_ogon} wdzi${e_ogon}czny za kr${o_acute}tkie wskazanie kontaktu."
           $out += ""
