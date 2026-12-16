@@ -13,6 +13,18 @@ $targets = foreach ($item in $Companies) {
   }
 }
 
+$ok = 0
+$failed = 0
+
 foreach ($c in ($targets | Select-Object -Unique)) {
-  & $markFu -Company $c
+  try {
+    & $markFu -Company $c
+    $ok++
+  }
+  catch {
+    Write-Warning "Pominieto '$c': $($_.Exception.Message)"
+    $failed++
+  }
 }
+
+Write-Host "Podsumowanie follow-upow: zaktualizowano=$ok | bledy/brak=$failed"
