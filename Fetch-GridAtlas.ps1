@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = "SilentlyContinue"
+$ErrorActionPreference = "SilentlyContinue"
 $url = "http://localhost:3000/"
 $port = 3000
 $appDir = "C:\GRID-ATLAS\apps\web"
@@ -39,3 +39,6 @@ $msgScript = Join-Path $PSScriptRoot "Generate-OutreachMessages.ps1"
 if (Test-Path $msgScript) {
   & $msgScript
 }
+
+$statusScript = Join-Path $PSScriptRoot "Show-OutreachStatus.ps1"
+if (Test-Path $statusScript) { & $statusScript }
