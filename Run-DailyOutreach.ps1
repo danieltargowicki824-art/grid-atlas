@@ -30,3 +30,5 @@ $pruneScript = Join-Path $root "Prune-ExpiredTedLeads.ps1"
 if (Test-Path $pruneScript) { & $pruneScript -Today $Today }
 $summaryScript = Join-Path $root "Export-WeeklySummary.ps1"
 if (Test-Path $summaryScript) { & $summaryScript }
+$dueExportScript = Join-Path $root "Export-DueFollowUps.ps1"
+if (Test-Path $dueExportScript) { & $dueExportScript -AsOfDate $Today }
