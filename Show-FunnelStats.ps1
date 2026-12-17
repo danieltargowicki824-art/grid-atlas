@@ -4,7 +4,7 @@ $pipe = [char]124
 $u8 = [System.Text.UTF8Encoding]::new($false)
 $stats = @{ Total = 0; Ready = 0; Sent = 0; FollowUp = 0; Replied = 0 }
 foreach ($line in [System.IO.File]::ReadAllLines($TrackerPath, $u8)) {
-  if ($line.StartsWith($pipe) -and $line -notmatch "^.\s*---" -and $line -notmatch "Firma EPC") {
+  if ($line.StartsWith($pipe) -and $line -notmatch "Firma EPC" -and (($line -replace "[\|\s:-]", "").Length -gt 0)) {
     $cols = foreach ($c in $line.Trim($pipe).Split($pipe)) { $c.Trim() }
     if ($cols.Count -ge 6) {
       $stats.Total++
