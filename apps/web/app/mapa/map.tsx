@@ -40,7 +40,8 @@ export default function PlMap({ points }: { points: MapPoint[] }) {
           a.textContent = it.title.length > 90 ? it.title.slice(0, 90) + "…" : it.title;
           row.appendChild(a);
           const d = document.createElement("div");
-          d.textContent = it.deadline;
+          const predictMeta = typeof it.score === "number" ? ` · GRID PREDICT: ${it.score} pkt (${it.matchedBucket ?? "OTHER"})` : "";
+          d.textContent = `${it.deadline}${predictMeta}`;
           d.style.fontSize = "12px";
           row.appendChild(d);
           box.appendChild(row);

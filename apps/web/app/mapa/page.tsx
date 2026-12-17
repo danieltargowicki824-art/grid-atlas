@@ -58,7 +58,10 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Par
     });
     byCity.set(city, point);
   }
-  const points = [...byCity.values()];
+  const points = [...byCity.values()].map((pt) => ({
+    ...pt,
+    items: [...pt.items].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)),
+  }));
   return (
     <main>
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginBottom: 8 }}>
