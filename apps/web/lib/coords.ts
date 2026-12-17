@@ -147,6 +147,14 @@ export const CITY_COORDS: Record<string, [number, number]> = {
   Maszewo: [53.4778, 15.0569],
   Męcinka: [51.0736, 16.0364],
   Gola: [51.4306, 17.7528],
+  Miedźna: [49.9692, 19.0136],
+  Łężyca: [51.9114, 15.4422],
+  Sokółka: [53.4056, 23.5014],
+  Ostrówek: [51.4258, 22.6408],
+  Genowefa: [52.2564, 18.2106],
+  Krągola: [52.2756, 18.2042],
+  Lubieszów: [51.8492, 15.0589],
+  Złotów: [53.3619, 17.0419],
 };
 
 export function coordsFor(municipality: string): [number, number] | undefined {
