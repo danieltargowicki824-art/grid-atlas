@@ -31,3 +31,17 @@ test("wysoki szczyt mocy i średnia amplituda dają priorytet HV_GRID", () => {
   assert.equal(hv.matchedBucket, "HV_GRID");
   assert.equal(hv.score, 80);
 });
+
+test("scoreTenderForGridPredict obsługuje tryb BALANCED, dopasowanie mieszane oraz koszyk OTHER", () => {
+  const balanced = buildGridPredictSignal([]);
+  assert.equal(scoreTenderForGridPredict("Budowa farmy PV", "Gmina", balanced).score, 65);
+  assert.equal(scoreTenderForGridPredict("Remont drogi gminnej", "Urząd Miasta", balanced).score, 10);
+  assert.equal(scoreTenderForGridPredict("Remont drogi gminnej", "Urząd Miasta", balanced).matchedBucket, "OTHER");
+
+  const hvSignal = buildGridPredictSignal([
+    { day: "2026-12-15", count: 96, avg: 20500, peak: 23500, peakPeriod: "17:30", min: 18200, maxWind: 1200, maxPv: 400 },
+  ]);
+  const mixed = scoreTenderForGridPredict("Magazyn energii BESS przy GPZ 110 kV", "PSE", hvSignal);
+  assert.equal(mixed.score, 85);
+  assert.equal(mixed.matchedBucket, "HV_GRID");
+});
