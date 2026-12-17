@@ -7,6 +7,8 @@ import { latestVersions } from "../lib/versions";
 import { deadlineLabel, isActive, onlyOpen } from "../lib/deadline";
 import { CPV, getNotices, type Notice } from "../lib/ted";
 import { SendToProjektyButton } from "./send-to-projekty";
+import { lastDays, loadRows, summarize } from "../lib/pse";
+import { buildGridPredictSignal, scoreTenderForGridPredict, type GridPredictSignal } from "../lib/grid-predict";
 
 const modules = [
   ["Signal", "Wykrywanie i monitorowanie inwestycji"],
@@ -31,25 +33,29 @@ type Params = {
   open?: string | string[];
   woj?: string | string[];
   gmina?: string | string[];
+  sort?: string | string[];
+  bucket?: string | string[];
 };
 
 const first = (value?: string | string[]) => (Array.isArray(value) ? value[0] : value) ?? "";
 
-const link = (q: string, type: string, open: string, woj = "", gmina = "") =>
-  `/?${new URLSearchParams({ q, type, open, woj, gmina })}`;
+const link = (q: string, type: string, open: string, woj = "", gmina = "", sort = "", bucket = "") =>
+  `/?${new URLSearchParams({ q, type, open, woj, gmina, sort, bucket })}`;
 
-function NoticeList({ items, newest, today, showClassification = false }: { items: Notice[]; newest: string; today: string; showClassification?: boolean }) {
+function NoticeList({ items, newest, today, predictSignal, showClassification = false }: { items: Notice[]; newest: string; today: string; predictSignal: GridPredictSignal; showClassification?: boolean }) {
   return (
     <ol>
       {items.map((n) => {
         const cls = classifyInvestment(n.title, n.codes);
         const loc = guessLocation(n.title, n.buyer);
+        const predict = scoreTenderForGridPredict(n.title, n.buyer, predictSignal);
         return (
           <li key={n.id}>
             {n.date === newest && <em className="new">NOWE</em>}
             {types(n.codes).map((type) => (
               <em key={type}>{type}</em>
             ))}
+            <em>GRID PREDICT: {predict.score} pkt ({predict.matchedBucket})</em>
             {showClassification && <em>Sektor: {cls.sector} · pewność: {cls.confidence}</em>}
             {showClassification && cls.needsReview && <em className="new">DO SPRAWDZENIA</em>}
             <a href={n.url} target="_blank" rel="noreferrer">{shortTitle(n.title)}</a>
@@ -92,6 +98,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
   const open = ["1", "2", "3", "4", "5"].includes(first(params.open)) ? first(params.open) : "";
   const woj = first(params.woj).trim();
   const gmina = first(params.gmina).trim();
+  const sort = first(params.sort) === "predict" ? "predict" : "";
+  const bucket = ["BESS_OZE", "HV_GRID"].includes(first(params.bucket)) ? first(params.bucket) : "";
 
   let notices: Notice[] = [];
   let failed = false;
@@ -137,12 +145,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
     )
     .map((item) => item.notice);
 
+  let predictSignal: GridPredictSignal = buildGridPredictSignal([]);
+  try { predictSignal = buildGridPredictSignal(summarize(loadRows(lastDays(today, 7)))); } catch (error) { console.error(error); }
   const newest = newestDate(notices);
   const effectiveOpen = open || "1";
+  const sortByPredict = sort === "predict";
   const found = effectiveOpen === "1" ? onlyOpen(matched, today) : effectiveOpen === "2" ? matched.filter((n) => n.date === newest) : effectiveOpen === "4" ? matched.filter((n) => unread.has(n.id)) : effectiveOpen === "5" ? matched.filter((n) => isActive(n, today)) : matched;
   const energy: Notice[] = [];
   const other: Notice[] = [];
-  for (const n of found) {
+  const scoreNotice = (n: Notice) => scoreTenderForGridPredict(n.title, n.buyer, predictSignal);
+  const filteredFound = bucket ? found.filter((n) => scoreNotice(n).matchedBucket === bucket) : found;
+  const sortedFound = sortByPredict ? [...filteredFound].sort((a, b) => scoreNotice(b).score - scoreNotice(a).score) : filteredFound;
+  for (const n of sortedFound) {
     if (isEnergy(n.title) && classifyInvestment(n.title, n.codes).sector === "Energetyka") {
       energy.push(n);
     } else {
@@ -192,6 +206,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
       <p className="status">Wersja robocza. Działa tylko pierwsza lista przetargów, pozostałe moduły są planowane.</p>
 
       <h2>Najnowsze przetargi z TED</h2>
+      <p className="meta"><strong>GRID PREDICT:</strong> {predictSignal.label} — {predictSignal.rationale} · <a href={link(q, type, open, woj, gmina, sortByPredict ? "" : "predict", bucket)}>{sortByPredict ? "Sortowanie: GRID PREDICT (resetuj)" : "Sortuj po GRID PREDICT"}</a> · <a href={link(q, type, open, woj, gmina, sort, bucket === "BESS_OZE" ? "" : "BESS_OZE")}>Koszyk BESS_OZE</a> · <a href={link(q, type, open, woj, gmina, sort, bucket === "HV_GRID" ? "" : "HV_GRID")}>Koszyk HV_GRID</a></p>
       <p className="meta">Źródło: TED (Tenders Electronic Daily). Pobrano: {fetchedAt}. Kody CPV: {CPV.join(", ")}.</p>
       {history && <p className="meta">W Twojej bazie: {history.total} ogłoszeń (zapisywane od {history.since}).</p>}
       {!failed && !history && <p className="status">Nie udało się zapisać historii. Lista poniżej działa normalnie.</p>}
@@ -241,11 +256,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
         </>
       )}
       {!failed && found.length === 0 && <p>Brak pasujących ogłoszeń.</p>}
-      <NoticeList items={energy} newest={newest} today={today} />
+      <NoticeList items={energy} newest={newest} today={today} predictSignal={predictSignal} />
       {other.length > 0 && (
         <details open={energy.length === 0}>
           <summary>Do sprawdzenia ({other.length}): klasyfikacja automatyczna wskazuje na inny sektor lub wymaga weryfikacji</summary>
-          <NoticeList items={other} newest={newest} today={today} showClassification />
+          <NoticeList items={other} newest={newest} today={today} predictSignal={predictSignal} showClassification />
         </details>
       )}
 

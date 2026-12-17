@@ -1,4 +1,5 @@
 import { lastDays, loadRows, summarize, syncDays } from "../../lib/pse";
+import { buildGridPredictSignal } from "../../lib/grid-predict";
 import Chart, { type Point, type Tick } from "./chart";
 
 export const dynamic = "force-dynamic";
@@ -30,12 +31,19 @@ export default async function Pse() {
     failed = true;
   }
 
+  const predict = buildGridPredictSignal(summary);
+
   return (
     <main>
       <p><a href="/">← Wróć do przetargów</a></p>
       <h1>KSE: zapotrzebowanie na moc</h1>
       <p className="status">Wersja testowa, tylko do użytku lokalnego. Warunki wykorzystania danych z raporty.pse.pl i API nie są jeszcze potwierdzone przez PSE, więc nie publikuj tych danych.</p>
       <p className="meta">Źródło: PSE S.A. (raporty.pse.pl), raport dobowy z funkcjonowania KSE, dane co 15 minut. Dane za dany dzień pojawiają się następnej nocy. Pobrano: {new Date().toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" })}. Wartości w MW (założenie: PSE podaje moc w megawatach).</p>
+      {summary.length > 0 && (
+        <section className="status" aria-label="GRID PREDICT">
+          <strong>GRID PREDICT:</strong> {predict.label} — {predict.rationale}
+        </section>
+      )}
       {failed && <p className="status">Nie udało się zapisać lub odczytać danych.</p>}
       {errors > 0 && <p className="status">Nie udało się pobrać {errors} z {days.length} dni z PSE. Pokazuję to, co już jest w bazie.</p>}
       {!failed && summary.length === 0 && <p>Brak danych.</p>}

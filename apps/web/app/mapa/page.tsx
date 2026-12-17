@@ -5,6 +5,8 @@ import { matchesRegion } from "../../lib/search";
 import { latestVersions } from "../../lib/versions";
 import { deadlineLabel, isActive } from "../../lib/deadline";
 import { shortTitle } from "../../lib/classify";
+import { lastDays, loadRows, summarize } from "../../lib/pse";
+import { buildGridPredictSignal, scoreTenderForGridPredict, type GridPredictSignal } from "../../lib/grid-predict";
 import PlMap, { type MapPoint } from "./map";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +23,12 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Par
   const woj = first(params.woj).trim();
   const gmina = first(params.gmina).trim();
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
+  let predictSignal: GridPredictSignal = buildGridPredictSignal([]);
+  try {
+    predictSignal = buildGridPredictSignal(summarize(loadRows(lastDays(today, 7))));
+  } catch (error) {
+    console.error(error);
+  }
   let failed = false;
   let open: ReturnType<typeof latestVersions> = [];
   try {
@@ -39,48 +47,33 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Par
       noPlace.push(n);
       continue;
     }
+    const predict = scoreTenderForGridPredict(n.title, n.buyer, predictSignal);
     const point = byCity.get(city) ?? { name: city, lat: xy[0], lon: xy[1], items: [] };
-    point.items.push({ title: shortTitle(n.title), url: n.url, deadline: deadlineLabel(n.deadlines, today, n.kind ?? "", n.deadlineType ?? "") });
+    point.items.push({
+      title: shortTitle(n.title),
+      url: n.url,
+      deadline: deadlineLabel(n.deadlines, today, n.kind ?? "", n.deadlineType ?? ""),
+      score: predict.score,
+      matchedBucket: predict.matchedBucket,
+    });
     byCity.set(city, point);
   }
   const points = [...byCity.values()];
   return (
     <main>
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginBottom: 8 }}>
-        <a href="/projekty">← Wróć do projektów (/projekty)</a>
-        {(woj || gmina) && (
-          <span style={{ fontSize: 13, color: "#0f766e", fontWeight: 600 }}>
-            Aktywny filtr: {gmina || "wszystkie gminy"} ({woj || "wszystkie województwa"})
-          </span>
-        )}
-      </div>      <p><a href="/">← Powrót do listy przetargów</a></p>
-      <h1>Mapa otwartych przetargów</h1>
-      <p className="meta">
-        Wersja robocza. Punkt oznacza <strong>środek miasta</strong>, a nie miejsce inwestycji. Na mapie są tylko miasta, które program rozpoznaje na pewno;
-        lokalizacja jest szacowana z tytułu lub zamawiającego i wymaga weryfikacji. Podkład mapy: OpenStreetMap.
-      </p>
-      <form action="/mapa">
-        <input type="search" name="woj" defaultValue={woj} key={`woj-${woj}`} placeholder="Województwo (np. zachodniopomorskie)" aria-label="Województwo" />
-        <input type="search" name="gmina" defaultValue={gmina} key={`gmina-${gmina}`} placeholder="Gmina (np. Sławno)" aria-label="Gmina" />
-        <button>Filtruj</button>
-        {(woj || gmina) && <a href="/mapa">Wyczyść filtr regionu</a>}
-      </form>
-      {failed && <p className="status">Baza jest jeszcze pusta. Otwórz najpierw stronę główną.</p>}
-      <p className="meta">Otwarte przetargi: {open.length}. Na mapie: {open.length - noPlace.length}. Bez rozpoznanego miasta: {noPlace.length}.</p>
+        <a href="/projekty">← Projekty</a>
+        <a href="/">← Przetargi</a>
+        <a href="/pse">KSE / PSE</a>
+        <strong>GRID PREDICT: {predictSignal.focus} ({predictSignal.label})</strong>
+        <span>{predictSignal.rationale}</span>
+      </div>
+      {failed && <p>Nie udało się wczytać historii ogłoszeń.</p>}
       <PlMap points={points} />
       {noPlace.length > 0 && (
-        <details>
-          <summary>Bez rozpoznanego miasta ({noPlace.length})</summary>
-          <ol>
-            {noPlace.map((n) => (
-              <li key={n.id}>
-                <a href={n.url} target="_blank" rel="noreferrer">{shortTitle(n.title)}</a>
-                <span>{n.buyer}</span>
-                <span>{deadlineLabel(n.deadlines, today, n.kind ?? "", n.deadlineType ?? "")}</span>
-              </li>
-            ))}
-          </ol>
-        </details>
+        <p style={{ marginTop: 8, opacity: 0.8 }}>
+          Poza mapą (brak ustalonej lokalizacji): {noPlace.length}
+        </p>
       )}
     </main>
   );

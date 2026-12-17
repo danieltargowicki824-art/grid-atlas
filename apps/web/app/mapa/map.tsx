@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import "leaflet/dist/leaflet.css";
 
-export type MapItem = { title: string; url: string; deadline: string };
+export type MapItem = { title: string; url: string; deadline: string; score?: number; matchedBucket?: string };
 export type MapPoint = { name: string; lat: number; lon: number; items: MapItem[] };
 
 export default function PlMap({ points }: { points: MapPoint[] }) {
@@ -28,7 +28,8 @@ export default function PlMap({ points }: { points: MapPoint[] }) {
         // Treść budujemy przez textContent, bo tytuły pochodzą z zewnątrz
         const box = document.createElement("div");
         const head = document.createElement("strong");
-        head.textContent = `${p.name}: ${p.items.length}`;
+        const topScore = Math.max(0, ...p.items.map((x) => x.score ?? 0));
+        head.textContent = `${p.name}: ${p.items.length} (max GRID PREDICT: ${topScore} pkt)`;
         box.appendChild(head);
         for (const it of p.items.slice(0, 8)) {
           const row = document.createElement("div");

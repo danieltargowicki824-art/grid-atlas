@@ -1,0 +1,33 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildGridPredictSignal, scoreTenderForGridPredict } from "./grid-predict.ts";
+
+test("brak podsumowań daje tryb BALANCED bez błędów", () => {
+  const sig = buildGridPredictSignal([]);
+  assert.equal(sig.focus, "BALANCED");
+  assert.equal(sig.avgSpreadMw, 0);
+});
+
+test("wysoka amplituda i OZE dają priorytet BESS_OZE oraz wyższy wynik dla magazynu energii", () => {
+  const sig = buildGridPredictSignal([
+    { day: "2026-12-15", count: 96, avg: 18500, peak: 21500, peakPeriod: "18:00", min: 15000, maxWind: 4800, maxPv: 2200 },
+  ]);
+  assert.equal(sig.focus, "BESS_OZE");
+
+  const bess = scoreTenderForGridPredict("Budowa bateryjnego magazynu energii BESS", "TAURON Zielona Energia", sig);
+  const hv = scoreTenderForGridPredict("Budowa stacji GPZ 110/15 kV", "ENEA Operator", sig);
+  assert.equal(bess.matchedBucket, "BESS_OZE");
+  assert.equal(hv.matchedBucket, "HV_GRID");
+  assert.ok(bess.score > hv.score);
+});
+
+test("wysoki szczyt mocy i średnia amplituda dają priorytet HV_GRID", () => {
+  const sig = buildGridPredictSignal([
+    { day: "2026-12-15", count: 96, avg: 20500, peak: 23500, peakPeriod: "17:30", min: 18200, maxWind: 1200, maxPv: 400 },
+  ]);
+  assert.equal(sig.focus, "HV_GRID");
+
+  const hv = scoreTenderForGridPredict("Modernizacja linii kablowej 110 kV", "PGE Dystrybucja", sig);
+  assert.equal(hv.matchedBucket, "HV_GRID");
+  assert.equal(hv.score, 80);
+});

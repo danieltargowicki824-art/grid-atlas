@@ -7,6 +7,8 @@ import { newestDate } from "../../lib/fresh";
 import { loadHistory, saveHistory, unreadIds } from "../../lib/db";
 import { latestVersions } from "../../lib/versions";
 import { getNotices } from "../../lib/ted";
+import { lastDays, loadRows, summarize } from "../../lib/pse";
+import { buildGridPredictSignal, scoreTenderForGridPredict, type GridPredictSignal } from "../../lib/grid-predict";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +19,8 @@ export async function GET(request: Request) {
   const woj = (params.get("woj") ?? "").trim();
   const gmina = (params.get("gmina") ?? "").trim();
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
+  let predictSignal: GridPredictSignal = buildGridPredictSignal([]);
+  try { predictSignal = buildGridPredictSignal(summarize(loadRows(lastDays(today, 7)))); } catch (error) { console.error(error); }
 
   let notices;
   try {
@@ -77,6 +81,7 @@ export async function GET(request: Request) {
   const rows = found.map((n) => {
     const cls = classifyInvestment(n.title, n.codes);
     const loc = guessLocation(n.title, n.buyer);
+    const predict = scoreTenderForGridPredict(n.title, n.buyer, predictSignal);
     return [
       n.id,
       n.date,
