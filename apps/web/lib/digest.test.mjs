@@ -58,3 +58,30 @@ test("filtruje powiadomienia po województwie i gminie", () => {
   assert.match(byMunicipality.body, /https:\/\/x\/11/);
   assert.doesNotMatch(byMunicipality.body, /https:\/\/x\/10/);
 });
+test("filtruje powiadomienia po koszyku GRID PREDICT (BESS_OZE / HV_GRID)", () => {
+  const items = [
+    n("20", { title: "Magazyn energii BESS i farma fotowoltaiczna", codes: ["09331200"], url: "https://x/20" }),
+    n("21", { title: "Budowa stacji elektroenergetycznej WN 110 kV", codes: ["45232220"], url: "https://x/21" }),
+  ];
+    const scoreStub = (title) => {
+    if (/magazyn|bess|fotowoltaiczn/i.test(title)) return { matchedBucket: "BESS_OZE" };
+    if (/110\s*kv|elektroenergetyczn/i.test(title)) return { matchedBucket: "HV_GRID" };
+    return { matchedBucket: "OTHER" };
+  };
+
+  const bessDigest = buildDigest(items, new Set(["20", "21"]), "2026-12-12", h, {
+    bucket: "BESS_OZE",
+    scoreTender: scoreStub,
+  });
+  assert.equal(bessDigest.count, 1);
+  assert.match(bessDigest.body, /https:\/\/x\/20/);
+  assert.doesNotMatch(bessDigest.body, /https:\/\/x\/21/);
+
+  const hvDigest = buildDigest(items, new Set(["20", "21"]), "2026-12-12", h, {
+    bucket: "HV_GRID",
+    scoreTender: scoreStub,
+  });
+  assert.equal(hvDigest.count, 1);
+  assert.match(hvDigest.body, /https:\/\/x\/21/);
+  assert.doesNotMatch(hvDigest.body, /https:\/\/x\/20/);
+});
