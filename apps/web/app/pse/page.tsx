@@ -42,6 +42,9 @@ export default async function Pse() {
       {summary.length > 0 && (
         <section className="status" aria-label="GRID PREDICT">
           <strong>GRID PREDICT:</strong> {predict.label} — {predict.rationale}
+          {(predict.focus === "BESS_OZE" || predict.focus === "HV_GRID") && (
+            <>{" "}· <a href={`/mapa?bucket=${predict.focus}`}>Otwórz mapę dla koszyka {predict.focus}</a></>
+          )}
         </section>
       )}
       {failed && <p className="status">Nie udało się zapisać lub odczytać danych.</p>}
