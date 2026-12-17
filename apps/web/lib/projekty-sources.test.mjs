@@ -2,10 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { buildMapHref, detectDealSource, matchesAllSourcesQuery } from "./projekty-sources.ts";
 
-test("buduje link do /mapa z parametrami woj i gmina oraz obsługuje brak danych", () => {
+test("buduje link do /mapa z parametrami woj, gmina oraz bucket dla technologii OZE/BESS", () => {
   assert.equal(
-    buildMapHref({ gmina: { voivodeship: "zachodniopomorskie", municipality: "Malechowo" } }),
-    "/mapa?woj=zachodniopomorskie&gmina=Malechowo"
+    buildMapHref({
+      tech: "bess",
+      gmina: { voivodeship: "zachodniopomorskie", municipality: "Malechowo" },
+    }),
+    "/mapa?woj=zachodniopomorskie&gmina=Malechowo&bucket=BESS_OZE"
+  );
+  assert.equal(
+    buildMapHref({ tech: "pv", gmina: {} }),
+    "/mapa?bucket=BESS_OZE"
   );
   assert.equal(buildMapHref({ gmina: {} }), "/mapa");
 });

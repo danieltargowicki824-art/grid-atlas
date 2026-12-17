@@ -1,5 +1,6 @@
 export type DealSourceInput = {
   title?: string | null;
+  tech?: "pv" | "wind" | "bess" | string | null;
   userNotes?: string | null;
   parcel?: {
     sourceUrl?: string | null;
@@ -14,6 +15,9 @@ export function buildMapHref(deal: DealSourceInput | null | undefined): string {
   const params = new URLSearchParams();
   if (deal?.gmina?.voivodeship) params.set("woj", deal.gmina.voivodeship);
   if (deal?.gmina?.municipality) params.set("gmina", deal.gmina.municipality);
+  if (deal?.tech === "bess" || deal?.tech === "pv" || deal?.tech === "wind") {
+    params.set("bucket", "BESS_OZE");
+  }
   const query = params.toString();
   return query ? `/mapa?${query}` : "/mapa";
 }
