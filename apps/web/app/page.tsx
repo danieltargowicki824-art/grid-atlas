@@ -249,7 +249,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
           </p>
           <p className="meta">
             <a href={`/export?${new URLSearchParams({ q, type, open, woj, gmina, bucket })}`}>Pobierz do Excela (CSV)</a> ·{" "}
-            <a href="/powiadomienia">Podgląd powiadomień</a> · <a href="/mapa">Mapa otwartych przetargów</a>
+            <a href="/powiadomienia">Podgląd powiadomień</a> · {(() => {
+                  const mapParams = new URLSearchParams();
+                  if (woj) mapParams.set("woj", woj);
+                  if (gmina) mapParams.set("gmina", gmina);
+                  if (bucket) mapParams.set("bucket", bucket);
+                  const mapQuery = mapParams.toString();
+                  return <a href={mapQuery ? `/mapa?${mapQuery}` : "/mapa"}>Mapa otwartych przetargów</a>;
+                })()}
           </p>
           {unread.size > 0 && <form action="/read" method="post"><button>Oznacz wszystko jako przeczytane</button></form>}
           {(q || type || open || woj || gmina) && <p className="meta"><a href="/">Wyczyść filtry</a></p>}
