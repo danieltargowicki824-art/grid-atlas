@@ -88,12 +88,6 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Par
         <a href={mapaHref(bucket === "HV_GRID" ? "" : "HV_GRID")}>
           {bucket === "HV_GRID" ? "Koszyk: HV_GRID (resetuj)" : "Koszyk HV_GRID"}
         </a>
-        <a href={mapaHref(bucket === "BESS_OZE" ? "" : "BESS_OZE")}>
-          {bucket === "BESS_OZE" ? "Koszyk: BESS_OZE (resetuj)" : "Koszyk BESS_OZE"}
-        </a>
-        <a href={mapaHref(bucket === "HV_GRID" ? "" : "HV_GRID")}>
-          {bucket === "HV_GRID" ? "Koszyk: HV_GRID (resetuj)" : "Koszyk HV_GRID"}
-        </a>
       </div>
       {failed && <p>Nie udało się wczytać historii ogłoszeń.</p>}
       <PlMap points={points} />
