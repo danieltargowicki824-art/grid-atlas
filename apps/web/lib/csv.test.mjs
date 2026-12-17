@@ -55,4 +55,16 @@ test("csv po filtrze bucket BESS_OZE i HV_GRID zawiera tylko dopasowane pozycje"
   assert.match(bessCsv, /"Budowa magazynu energii BESS"/);
   assert.doesNotMatch(bessCsv, /GPZ 110\/15 kV/);
   assert.doesNotMatch(bessCsv, /Remont chodnika/);
+
+  const hvSignal = buildGridPredictSignal([
+    { day: "2026-12-15", count: 96, avg: 20500, peak: 23500, peakPeriod: "17:30", min: 18200, maxWind: 1200, maxPv: 400 },
+  ]);
+  const hvRows = tenders
+    .filter((t) => scoreTenderForGridPredict(t.title, t.buyer, hvSignal).matchedBucket === "HV_GRID")
+    .map((t) => [t.title, t.buyer]);
+  const hvCsv = toCsv([["Tytuł", "Zamawiający"], ...hvRows]);
+
+  assert.match(hvCsv, /"Budowa stacji GPZ 110\/15 kV"/);
+  assert.doesNotMatch(hvCsv, /Budowa magazynu energii BESS/);
+  assert.doesNotMatch(hvCsv, /Remont chodnika/);
 });
