@@ -55,9 +55,15 @@ export default async function Powiadomienia({ searchParams }: { searchParams: Pr
       <form action="/powiadomienia">
         <input type="search" name="woj" defaultValue={woj} key={`woj-${woj}`} placeholder="Województwo (np. zachodniopomorskie)" aria-label="Województwo" />
         <input type="search" name="gmina" defaultValue={gmina} key={`gmina-${gmina}`} placeholder="Gmina (np. Sławno)" aria-label="Gmina" />
-        <button>Filtruj</button>
-        {(woj || gmina) && <a href="/powiadomienia">Wyczyść filtr regionu</a>}
-      </form>
+        <button>Filtruj</button>        {(woj || gmina) && (
+          <>
+            {" "}·{" "}
+            <a href={`/mapa?${new URLSearchParams({ ...(woj ? { woj } : {}), ...(gmina ? { gmina } : {}) }).toString()}`}>
+              Otwórz region na mapie
+            </a>
+            {" "}· <a href="/powiadomienia">Wyczyść filtr regionu</a>
+          </>
+        )}      </form>
       {error && <p className="status">{error}</p>}
       <h2>Temat wiadomości</h2>
       <p>{digest.subject || "Brak podglądu"}</p>
