@@ -18,6 +18,8 @@ export async function GET(request: Request) {
   const type = params.get("type") ?? "";
   const woj = (params.get("woj") ?? "").trim();
   const gmina = (params.get("gmina") ?? "").trim();
+  const rawBucket = (params.get("bucket") ?? "").trim();
+  const bucket = rawBucket === "BESS_OZE" || rawBucket === "HV_GRID" ? rawBucket : "";
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
   let predictSignal: GridPredictSignal = buildGridPredictSignal([]);
   try { predictSignal = buildGridPredictSignal(summarize(loadRows(lastDays(today, 7)))); } catch (error) { console.error(error); }
@@ -46,7 +48,8 @@ export async function GET(request: Request) {
   const matched = pool.filter(
     (n) =>
       matches(`${n.title} ${n.buyer} ${n.id}`, types(n.codes), q, type) &&
-      matchesRegion(guessLocation(n.title, n.buyer), { voivodeship: woj, municipality: gmina })
+      matchesRegion(guessLocation(n.title, n.buyer), { voivodeship: woj, municipality: gmina }) &&
+      (!bucket || scoreTenderForGridPredict(n.title, n.buyer, predictSignal).matchedBucket === bucket)
   );
   const found =
     view === "1"
