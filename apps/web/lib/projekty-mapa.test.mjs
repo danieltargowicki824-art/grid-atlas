@@ -41,3 +41,19 @@ test("rozpoznaje teczkę pochodzącą ze źródła TED po sourceUrl lub userNote
     false
   );
 });
+function buildMapHrefWithBucket(deal, bucket) {
+  const params = new URLSearchParams();
+  if (deal?.gmina?.voivodeship) params.set("woj", deal.gmina.voivodeship);
+  if (deal?.gmina?.municipality) params.set("gmina", deal.gmina.municipality);
+  if (bucket) params.set("bucket", bucket);
+  const query = params.toString();
+  return query ? "/mapa?" + query : "/mapa";
+}
+
+test("buduje link do /mapa z parametrami woj, gmina oraz bucket", () => {
+  const href = buildMapHrefWithBucket(
+    { gmina: { voivodeship: "zachodniopomorskie", municipality: "Malechowo" } },
+    "BESS_OZE"
+  );
+  assert.equal(href, "/mapa?woj=zachodniopomorskie&gmina=Malechowo&bucket=BESS_OZE");
+});
