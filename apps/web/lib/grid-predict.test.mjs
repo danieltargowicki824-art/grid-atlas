@@ -45,3 +45,25 @@ test("scoreTenderForGridPredict obsługuje tryb BALANCED, dopasowanie mieszane o
   assert.equal(mixed.score, 85);
   assert.equal(mixed.matchedBucket, "HV_GRID");
 });
+test("filtrowanie ogłoszeń po koszyku BESS_OZE i HV_GRID zachowuje tylko dopasowane pozycje", () => {
+  const sig = buildGridPredictSignal([
+    { day: "2026-12-15", count: 96, avg: 18500, peak: 21500, peakPeriod: "18:00", min: 15000, maxWind: 4800, maxPv: 2200 },
+  ]);
+  const tenders = [
+    { title: "Budowa magazynu energii BESS i farmy PV", buyer: "PGE Energia Odnawialna" },
+    { title: "Budowa stacji GPZ 110/15 kV", buyer: "ENEA Operator" },
+    { title: "Remont drogi gminnej", buyer: "Urząd Gminy" },
+  ];
+  const filterByBucket = (bucket) =>
+    tenders.filter((t) => !bucket || scoreTenderForGridPredict(t.title, t.buyer, sig).matchedBucket === bucket);
+
+  assert.equal(filterByBucket("").length, 3);
+  assert.deepEqual(
+    filterByBucket("BESS_OZE").map((t) => t.title),
+    ["Budowa magazynu energii BESS i farmy PV"],
+  );
+  assert.deepEqual(
+    filterByBucket("HV_GRID").map((t) => t.title),
+    ["Budowa stacji GPZ 110/15 kV"],
+  );
+});
