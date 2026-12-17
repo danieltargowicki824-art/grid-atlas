@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { guessLocation } from "./location.ts";
@@ -74,4 +75,16 @@ test("ucina wiszący myślnik i odrzuca słowa-śmieci w tropie lokalizacji", ()
   const garbage = guessLocation("Zabudowa systemu na odcinku Kraków Główny oraz w Domu Pogrzebowym", "PKP");
   assert.equal(garbage.source, "brak");
   assert.equal(garbage.label, "nieokreślona");
+});
+test("każda gmina z KNOWN_PLACES poza nieokreśloną ma wpis w CITY_COORDS", () => {
+  const locSrc = fs.readFileSync(new URL("./location.ts", import.meta.url), "utf8");
+  const coordsSrc = fs.readFileSync(new URL("./coords.ts", import.meta.url), "utf8");
+  const coordKeys = new Set(
+    [...coordsSrc.matchAll(/^\s*"?([^"\r\n:]+?)"?\s*:\s*\[/gm)].map((m) => m[1].trim()),
+  );
+  const knownMunis = [...locSrc.matchAll(/municipality:\s*"([^"]+)"/g)]
+    .map((m) => m[1].trim())
+    .filter((m) => m !== "nieokreślona");
+  const missing = [...new Set(knownMunis)].filter((m) => !coordKeys.has(m));
+  assert.deepEqual(missing, []);
 });

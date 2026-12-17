@@ -14,6 +14,7 @@ export const dynamic = "force-dynamic";
 type Params = {
   woj?: string | string[];
   gmina?: string | string[];
+  bucket?: string | string[];
 };
 
 const first = (value?: string | string[]) => (Array.isArray(value) ? value[0] : value) ?? "";
@@ -22,6 +23,8 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Par
   const params = await searchParams;
   const woj = first(params.woj).trim();
   const gmina = first(params.gmina).trim();
+  const rawBucket = first(params.bucket).trim();
+  const bucket = rawBucket === "BESS_OZE" || rawBucket === "HV_GRID" ? rawBucket : "";
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
   let predictSignal: GridPredictSignal = buildGridPredictSignal([]);
   try {
@@ -34,10 +37,19 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Par
   try {
     open = latestVersions(loadHistory())
       .filter((n) => isActive(n, today))
-      .filter((n) => matchesRegion(guessLocation(n.title, n.buyer), { voivodeship: woj, municipality: gmina }));
+      .filter((n) => matchesRegion(guessLocation(n.title, n.buyer), { voivodeship: woj, municipality: gmina }))
+      .filter((n) => !bucket || scoreTenderForGridPredict(n.title, n.buyer, predictSignal).matchedBucket === bucket);
   } catch {
     failed = true;
   }
+  const mapaHref = (nextBucket: string) => {
+    const qs = new URLSearchParams();
+    if (woj) qs.set("woj", woj);
+    if (gmina) qs.set("gmina", gmina);
+    if (nextBucket) qs.set("bucket", nextBucket);
+    const query = qs.toString();
+    return query ? `/mapa?${query}` : "/mapa";
+  };
   const byCity = new Map<string, MapPoint>();
   const noPlace: typeof open = [];
   for (const n of open) {
@@ -70,6 +82,18 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Par
         <a href="/pse">KSE / PSE</a>
         <strong>GRID PREDICT: {predictSignal.focus} ({predictSignal.label})</strong>
         <span>{predictSignal.rationale}</span>
+        <a href={mapaHref(bucket === "BESS_OZE" ? "" : "BESS_OZE")}>
+          {bucket === "BESS_OZE" ? "Koszyk: BESS_OZE (resetuj)" : "Koszyk BESS_OZE"}
+        </a>
+        <a href={mapaHref(bucket === "HV_GRID" ? "" : "HV_GRID")}>
+          {bucket === "HV_GRID" ? "Koszyk: HV_GRID (resetuj)" : "Koszyk HV_GRID"}
+        </a>
+        <a href={mapaHref(bucket === "BESS_OZE" ? "" : "BESS_OZE")}>
+          {bucket === "BESS_OZE" ? "Koszyk: BESS_OZE (resetuj)" : "Koszyk BESS_OZE"}
+        </a>
+        <a href={mapaHref(bucket === "HV_GRID" ? "" : "HV_GRID")}>
+          {bucket === "HV_GRID" ? "Koszyk: HV_GRID (resetuj)" : "Koszyk HV_GRID"}
+        </a>
       </div>
       {failed && <p>Nie udało się wczytać historii ogłoszeń.</p>}
       <PlMap points={points} />
