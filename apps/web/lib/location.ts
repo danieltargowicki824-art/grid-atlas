@@ -38,7 +38,6 @@ const KNOWN_PLACES: Array<{
   { match: /^pabianic(e|ach)$/i, municipality: "Pabianice", voivodeship: "łódzkie" },
   { match: /^radomsk(o|u)$/i, municipality: "Radomsko", voivodeship: "łódzkie" },
   { match: /^sosnow(iec|cu)$/i, municipality: "Sosnowiec", voivodeship: "śląskie" },
-  { match: /^siemianowic(e|ach)(\s+[śs]l[ąa]sk(ie|ich))?$/i, municipality: "Siemianowice Śląskie", voivodeship: "śląskie" },
   { match: /^[śs]wiebodzic(e|ach)$/i, municipality: "Świebodzice", voivodeship: "dolnośląskie" },
   { match: /^[śs]widnic(a|y)$/i, municipality: "Świdnica", voivodeship: "dolnośląskie" },
   { match: /^koniecpol(u)?$/i, municipality: "Koniecpol", voivodeship: "śląskie" },
@@ -47,13 +46,8 @@ const KNOWN_PLACES: Array<{
   { match: /^zakroczym(iu)?$/i, municipality: "Zakroczym", voivodeship: "mazowieckie" },
   { match: /^rybnik(u|a|iem)?$/i, municipality: "Rybnik", voivodeship: "śląskie" },
   { match: /^bytom(i|iu|a|em)?$/i, municipality: "Bytom", voivodeship: "śląskie" },
-  { match: /^rud[aąęy]\s+[śs]l[ąa]sk[aąęiejych]*$/i, municipality: "Ruda Śląska", voivodeship: "śląskie" },
   { match: /^racib[oó]rz(u|a|em)?$/i, municipality: "Racibórz", voivodeship: "śląskie" },
-  { match: /^jastrz[ęe]bi(u|e|a|em)(\s*[-–]\s*zdr[oó]j(u|a|em)?)?$/i, municipality: "Jastrzębie-Zdrój", voivodeship: "śląskie" },
-  { match: /^ostr[oó]w\s+wielkopolsk[aąeiegoemuch]*$/i, municipality: "Ostrów Wielkopolski", voivodeship: "wielkopolskie" },
   { match: /^jarocin(ie|a|u|em)?$/i, municipality: "Jarocin", voivodeship: "wielkopolskie" },
-  { match: /^(miasto\s+)?sieradz(a|owi|em|u)?$/i, municipality: "Sieradz", voivodeship: "łódzkie" },
-  { match: /^wysoki(em|m|ego)?\s+mazowiecki(em|m|ego)?$/i, municipality: "Wysokie Mazowieckie", voivodeship: "podlaskie" },
   { match: /^b[ęe]dzin(o|a|ie|u|em)?$/i, municipality: "Będzino", voivodeship: "zachodniopomorskie" },
   { match: /^narewk[aąęiy]$/i, municipality: "Narewka", voivodeship: "podlaskie" },
   { match: /^kramsk(u|a|iem)?$/i, municipality: "Kramsk", voivodeship: "wielkopolskie" },
@@ -63,7 +57,6 @@ const KNOWN_PLACES: Array<{
   { match: /^przykon[aąęiy]$/i, municipality: "Przykona", voivodeship: "wielkopolskie" },
   { match: /^ostro[łl][ęe]k[aąęie]$/i, municipality: "Ostrołęka", voivodeship: "mazowieckie" },
   { match: /^s[łl]upsk(u|a|iem)?$/i, municipality: "Słupsk", voivodeship: "pomorskie" },
-  { match: /^now(e|ych|ym|ymi)?\s+skalmierzyc(e|ach|om)?$/i, municipality: "Nowe Skalmierzyce", voivodeship: "wielkopolskie" },
   { match: /^mied[źz]n[aąęiejych]*$/i, municipality: "Miedźna", voivodeship: "śląskie" },
   { match: /^[żz]ychlin(ie|a|u|em)?$/i, municipality: "Żychlin", voivodeship: "łódzkie" },
   { match: /^andrespol(u|a|em|owi)?$/i, municipality: "Andrespol", voivodeship: "łódzkie" },
@@ -74,7 +67,6 @@ const KNOWN_PLACES: Array<{
   { match: /^miko[łl][oó]w(ie|a|u|em)?$/i, municipality: "Mikołów", voivodeship: "śląskie" },
   { match: /^libi[aą][żz](a|owi|em|u)?$/i, municipality: "Libiąż", voivodeship: "małopolskie" },
   { match: /^golesz[oó]w(ie|a|u|em)?$/i, municipality: "Goleszów", voivodeship: "śląskie" },
-  { match: /^gorz[oó]w(ie|a|u|em)?\s+wielkopolsk(i|im|iego|iemu)?$/i, municipality: "Gorzów Wielkopolski", voivodeship: "lubuskie" },
   { match: /^boron[oó]w(ie|a|u|em)?$/i, municipality: "Boronów", voivodeship: "śląskie" },
   { match: /^brzezin(y|ach|om)?$/i, municipality: "Brzeziny", voivodeship: "łódzkie" },
   { match: /^br[oó]jc(e|ach|om)?$/i, municipality: "Brójce", voivodeship: "łódzkie" },
@@ -84,44 +76,32 @@ const KNOWN_PLACES: Array<{
   { match: /^gr[oó]jc(a|owi|u|em|e)?$/i, municipality: "Grójec", voivodeship: "mazowieckie" },
   { match: /^modliborzyc(e|ach|om)?$/i, municipality: "Modliborzyce", voivodeship: "lubelskie" },
   { match: /^tarn[oó]w(ie|a|u|em)?$/i, municipality: "Tarnów", voivodeship: "małopolskie" },
-  { match: /^gr[oó]jc(a|owi|u|em|e)?$/i, municipality: "Grójec", voivodeship: "mazowieckie" },
   { match: /^[żz]ark(i|ach|om)?$/i, municipality: "Żarki", voivodeship: "śląskie" },
-  { match: /^wielk(a|iej|ą|iej|ą)?\s+w(si|ieś|sią|siu)?$/i, municipality: "Wielka Wieś", voivodeship: "małopolskie" },
   { match: /^starachowic(e|ach|om)?$/i, municipality: "Starachowice", voivodeship: "świętokrzyskie" },
   { match: /^gr[oó]jec$/i, municipality: "Grójec", voivodeship: "mazowieckie" },
   { match: /^strzegom(iu|a|owi|em)?$/i, municipality: "Strzegom", voivodeship: "dolnośląskie" },
-  { match: /^jezior(ach|a|om|y)?\s+wielk(ich|ie|im|imi)?$/i, municipality: "Jeziora Wielkie", voivodeship: "kujawsko-pomorskie" },
   { match: /^[żz]ar[oó]w(ie|a|u|em)?$/i, municipality: "Żarów", voivodeship: "dolnośląskie" },
   { match: /^zawierci(e|u|a|em)?$/i, municipality: "Zawiercie", voivodeship: "śląskie" },
   { match: /^[łl][ęe][żz]yc(a|e|ach|om)?$/i, municipality: "Łężyca", voivodeship: "lubuskie" },
-  { match: /^tomasz[oó]w(ie|a|u|em)?\s+mazowieck(i|im|iego|iemu)?$/i, municipality: "Tomaszów Mazowiecki", voivodeship: "łódzkie" },
   { match: /^m[ęe]cink(a|i|ę|ą|e|ce)?$/i, municipality: "Męcinka", voivodeship: "dolnośląskie" },
   { match: /^lubran(iec|ca|cowi|cem|cu)?$/i, municipality: "Lubraniec", voivodeship: "kujawsko-pomorskie" },
-  { match: /^gorz[oó]w(ie|a|u|em)?\s+wlkp\.?$/i, municipality: "Gorzów Wielkopolski", voivodeship: "lubuskie" },
   { match: /^cieszyn(ie|a|owi|em)?$/i, municipality: "Cieszyn", voivodeship: "śląskie" },
-  { match: /^czerwionk(a|i|ę|ą|ce|ach)?[\s\-]+leszczyn(y|ach|om)?$/i, municipality: "Czerwionka-Leszczyny", voivodeship: "śląskie" },
   { match: /^so[sś]nicowic(e|ach|om)?$/i, municipality: "Sośnicowice", voivodeship: "śląskie" },
-  { match: /^(miasto\s+)?rzesz[oó]w(ie|a|u|em)?$/i, municipality: "Rzeszów", voivodeship: "podkarpackie" },
   { match: /^wilamowic(e|ach|om)?$/i, municipality: "Wilamowice", voivodeship: "śląskie" },
   { match: /^dobromierz(u|a|owi|em)?$/i, municipality: "Dobromierz", voivodeship: "dolnośląskie" },
-  { match: /^rabk(a|i|ę|ą|ce|ach)?[\s\-]+zdr[oó]j(u|a|owi|em)?$/i, municipality: "Rabka-Zdrój", voivodeship: "małopolskie" },
-  { match: /^aleksandr[oó]w(ie|a|u|em)?\s+[łl][oó]dzk(i|im|iego|iemu)?$/i, municipality: "Aleksandrów Łódzki", voivodeship: "łódzkie" },
   { match: /^wierzbin(ek|ka|kowi|kiem|ku)?$/i, municipality: "Wierzbinek", voivodeship: "wielkopolskie" },
   { match: /^frampol(a|owi|em|u)?$/i, municipality: "Frampol", voivodeship: "lubelskie" },
   { match: /^przygodzic(e|ach|om)?$/i, municipality: "Przygodzice", voivodeship: "wielkopolskie" },
   { match: /^krzy[żz]anowic(e|ach|om)?$/i, municipality: "Krzyżanowice", voivodeship: "śląskie" },
   { match: /^szemud(u|a|owi|em)?$/i, municipality: "Szemud", voivodeship: "pomorskie" },
-  { match: /^jawornik(u|a|owi|em)?\s+polsk(i|im|iego|iemu)?$/i, municipality: "Jawornik Polski", voivodeship: "podkarpackie" },
   { match: /^kaw[ęe]czyn(ie|a|owi|em)?$/i, municipality: "Kawęczyn", voivodeship: "wielkopolskie" },
   { match: /^mokrsk(o|a|u|iem)?$/i, municipality: "Mokrsko", voivodeship: "łódzkie" },
   { match: /^drwini(a|i|ę|ą|e|ach)?$/i, municipality: "Drwinia", voivodeship: "małopolskie" },
   { match: /^wejherow(o|a|u|em|ie)?$/i, municipality: "Wejherowo", voivodeship: "pomorskie" },
   { match: /^ko[śs]cierzyn(a|y|ie|ę|ą)?$/i, municipality: "Kościerzyna", voivodeship: "pomorskie" },
-  { match: /^kazimierz(u|a|owi|em)?\s+biskupi(m|ego|emu)?$/i, municipality: "Kazimierz Biskupi", voivodeship: "wielkopolskie" },
   { match: /^ch[aą][śs]n(o|a|u|ie|em)?$/i, municipality: "Chąśno", voivodeship: "łódzkie" },
   { match: /^domaniewic(e|ach|om)?$/i, municipality: "Domaniewice", voivodeship: "łódzkie" },
   { match: /^por[aąbk]+(a|i|ę|ą|ce|ach)?$/i, municipality: "Porąbka", voivodeship: "śląskie" },
-  { match: /^lewin(ie|a|u|em)?\s+k[łl]odzk(i|im|iego|iemu)?$/i, municipality: "Lewin Kłodzki", voivodeship: "dolnośląskie" },
   { match: /^legnic(a|y|ę|ą|e|ach)?$/i, municipality: "Legnica", voivodeship: "dolnośląskie" },
   { match: /^radzi[łl][oó]w(ie|a|u|em)?$/i, municipality: "Radziłów", voivodeship: "podlaskie" },
   { match: /^chorz[oó]w(ie|a|u|em)?$/i, municipality: "Chorzów", voivodeship: "śląskie" },
@@ -134,14 +114,9 @@ const KNOWN_PLACES: Array<{
   { match: /^tych(y|ach|om)?$/i, municipality: "Tychy", voivodeship: "śląskie" },
   { match: /^radom(iu|ia|iowi|iem)?$/i, municipality: "Radom", voivodeship: "mazowieckie" },
   { match: /^ostro[łl][ęe]k(a|i|ę|ą|ce|ach)?$/i, municipality: "Ostrołęka", voivodeship: "mazowieckie" },
-  { match: /^star(y|ego|emu|ym|ej|ą|e|ych|ym|ymi)?\s+s[aą]cz(a|owi|em|u)?$/i, municipality: "Stary Sącz", voivodeship: "małopolskie" },
-  { match: /^tarnowski(e|ch|m|ego|emu)?\s+g[oó]r(y|ach|om)?$/i, municipality: "Tarnowskie Góry", voivodeship: "śląskie" },
   { match: /^golin(a|y|ę|ą|e|ach)?$/i, municipality: "Golina", voivodeship: "wielkopolskie" },
-  { match: /^(miejska\s+)?sulmierzyc(e|ach|om)?$/i, municipality: "Sulmierzyce", voivodeship: "łódzkie" },
   { match: /^be[łl]chat[oó]w(ie|a|u|em)?$/i, municipality: "Bełchatów", voivodeship: "łódzkie" },
-  { match: /^w[ęe]giersk(a|iej|ą|ich|im)?\s+g[oó]rk(a|i|ę|ą|e|ach)?$/i, municipality: "Węgierska Górka", voivodeship: "śląskie" },
   { match: /^kornowac(a|owi|em|u)?$/i, municipality: "Kornowac", voivodeship: "śląskie" },
-  { match: /^zielon(a|ej|ą|ych|ym)?\s+g[oó]r(a|y|ę|ą|e|ach)?$/i, municipality: "Zielona Góra", voivodeship: "lubuskie" },
   { match: /^god[oó]w(ie|a|u|em)?$/i, municipality: "Godów", voivodeship: "śląskie" },
   { match: /^pysznic(a|y|ę|ą|e|ach)?$/i, municipality: "Pysznica", voivodeship: "podkarpackie" },
   { match: /^myszk[oó]w(ie|a|u|em)?$/i, municipality: "Myszków", voivodeship: "śląskie" },
@@ -152,13 +127,11 @@ const KNOWN_PLACES: Array<{
   { match: /^pi[łl](a|y|ę|ą|e|ach)?$/i, municipality: "Piła", voivodeship: "wielkopolskie" },
   { match: /^s[łl]upsk(u|a|owi|em|ie)?$/i, municipality: "Słupsk", voivodeship: "pomorskie" },
   { match: /^cz[ęe]stochow(a|y|ę|ą|ie|ach)?$/i, municipality: "Częstochowa", voivodeship: "śląskie" },
-  { match: /^(miejska\s+)?ko[śs]cian(ie|a|owi|em|u)?$/i, municipality: "Kościan", voivodeship: "wielkopolskie" },
   { match: /^ko[łl]obrzeg(u|a|owi|em)?$/i, municipality: "Kołobrzeg", voivodeship: "zachodniopomorskie" },
   { match: /^[żz]or(y|ach|om)?$/i, municipality: "Żory", voivodeship: "śląskie" },
   { match: /^[łl]az(y|om|ach)?$/i, municipality: "Łazy", voivodeship: "śląskie" },
   { match: /^sierak[oó]w(ie|a|u|em)?$/i, municipality: "Sieraków", voivodeship: "wielkopolskie" },
   { match: /^nowosoln(a|y|ę|ą|ie|ach)?$/i, municipality: "Nowosolna", voivodeship: "łódzkie" },
-  { match: /^star(e|ego|emu|ym|ej|ą)\s+miast(o|a|u|em|ie)?$/i, municipality: "Stare Miasto", voivodeship: "wielkopolskie" },
   { match: /^[śs]lesin(ie|a|owi|em)?$/i, municipality: "Ślesin", voivodeship: "wielkopolskie" },
   { match: /^janow(sk[a-z]*|ie|a|ego|emu|ym|ej|ą)/i, municipality: "Janów Lubelski", voivodeship: "lubelskie" },
   { match: /^krasnick(a-z]*|i|ego|emu|iemu|a|ej)/i, municipality: "Kraśnik", voivodeship: "lubelskie" },
@@ -177,25 +150,11 @@ const KNOWN_PLACES: Array<{
   { match: /^zlotow(a|ie|u|em|owi)/i, municipality: "Złotów", voivodeship: "wielkopolskie" },
   { match: /^pil(a|y|e|ę|ą)/i, municipality: "Piła", voivodeship: "wielkopolskie" },
   { match: /^gol(a|i|ę|ą)/i, municipality: "Gola", voivodeship: "wielkopolskie" },
-  { match: /^now(y|ym|ego|emu|ym)\s+sacz(u|a|owi|em)?/i, municipality: "Nowy Sącz", voivodeship: "małopolskie" },
-  { match: /^janow(sk[a-z]*|ie|a|ego|emu|ym|ej|\u0105)/i, municipality: "Jan\u00f3w Lubelski", voivodeship: "lubelskie" },
-  { match: /^krasnick([a-z]*|i|ego|emu|iemu|a|ej)/i, municipality: "Kra\u015bnik", voivodeship: "lubelskie" },
-  { match: /^sokolsk([a-z]*|i|ego|emu|iemu|a|ej)/i, municipality: "Sok\u00f3\u0142ka", voivodeship: "podlaskie" },
-  { match: /^sandomiersk([a-z]*|i|ego|emu|iemu|a|ej)/i, municipality: "Sandomierz", voivodeship: "\u015bwi\u0119tokrzyskie" },
-  { match: /^wroclawsk([a-z]*|i|ich|ych|ego|emu|a|ej)/i, municipality: "Wroc\u0142aw", voivodeship: "dolno\u015bl\u0105skie" },
-  { match: /^poznansk([a-z]*|i|ich|ych|ego|emu|a|ej)/i, municipality: "Pozna\u0144", voivodeship: "wielkopolskie" },
-  { match: /^ostrod(a|y|e|zie|\u0105|\u0119)/i, municipality: "Ostr\u00f3da", voivodeship: "warmi\u0144sko-mazurskie" },
-  { match: /^ostrow(ek|ka|kowi|kiem|ku)/i, municipality: "Ostr\u00f3wek", voivodeship: "lubelskie" },
-  { match: /^maszew(o|a|u|em|ie)/i, municipality: "Maszewo", voivodeship: "lubuskie" },
-  { match: /^dzwierzut(y|ach|om)/i, municipality: "D\u017awierzuty", voivodeship: "warmi\u0144sko-mazurskie" },
-  { match: /^rydzyn(a|y|ie|\u0105|\u0119)/i, municipality: "Rydzyna", voivodeship: "wielkopolskie" },
-  { match: /^genowef(a|y|ie|\u0105|\u0119)/i, municipality: "Genowefa", voivodeship: "wielkopolskie" },
-  { match: /^kragol(a|i|\u0119|\u0105|i)/i, municipality: "Kr\u0105gola", voivodeship: "wielkopolskie" },
-  { match: /^lubieszow(a|ie|u|em|owi)/i, municipality: "Lubiesz\u00f3w", voivodeship: "lubuskie" },
-  { match: /^zlotow(a|ie|u|em|owi)/i, municipality: "Z\u0142ot\u00f3w", voivodeship: "wielkopolskie" },
-  { match: /^pil(a|y|e|\u0119|\u0105)/i, municipality: "Pi\u0142a", voivodeship: "wielkopolskie" },
-  { match: /^gol(a|i|\u0119|\u0105)/i, municipality: "Gola", voivodeship: "wielkopolskie" },
-  { match: /^now(y|ym|ego|emu|ym)\s+sacz(u|a|owi|em)?/i, municipality: "Nowy S\u0105cz", voivodeship: "ma\u0142opolskie" },
+  { match: /^krasnick([a-z]*|i|ego|emu|iemu|a|ej)/i, municipality: "Kraśnik", voivodeship: "lubelskie" },
+  { match: /^sokolsk([a-z]*|i|ego|emu|iemu|a|ej)/i, municipality: "Sokółka", voivodeship: "podlaskie" },
+  { match: /^sandomiersk([a-z]*|i|ego|emu|iemu|a|ej)/i, municipality: "Sandomierz", voivodeship: "świętokrzyskie" },
+  { match: /^wroclawsk([a-z]*|i|ich|ych|ego|emu|a|ej)/i, municipality: "Wrocław", voivodeship: "dolnośląskie" },
+  { match: /^poznansk([a-z]*|i|ich|ych|ego|emu|a|ej)/i, municipality: "Poznań", voivodeship: "wielkopolskie" },
 ];
 
 const VOIVODESHIP_STEMS: Array<{ stem: string; canonical: string }> = [
@@ -303,26 +262,6 @@ function enrichAdmin(label: string, fullText: string, source: "tytuł" | "zamawi
 }
 
 
-function matchKnownFromCombined(combined: string): LocationGuess | undefined {
-  const tokens = combined.match(/[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+(?:\s+[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+)?/g) ?? [];
-  for (const tok of tokens) {
-    const cleaned = tok.trim().replace(/-+$/g, "");
-    if (!cleaned || looksLikeOrganization(cleaned)) continue;
-    const known = KNOWN_PLACES.find((entry) => entry.match.test(cleaned));
-    if (known) {
-      return {
-        label: cleaned,
-        municipality: known.municipality,
-        voivodeship: known.voivodeship,
-        source: "zamawiający",
-        estimated: true,
-        verified: false,
-      };
-    }
-  }
-  return undefined;
-}
-
 export function guessLocation(title: string, buyer = ""): LocationGuess {
   const combined = `${title} ${buyer}`;
   const fromTitle = [...title.matchAll(/\b(?:w|we|na|okolice|rejon)\s+([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+(?:\s+[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+)?)/g)]
@@ -341,24 +280,22 @@ export function guessLocation(title: string, buyer = ""): LocationGuess {
     return { label, ...admin, source: "zamawiający", estimated: true, verified: false };
   }
 
-    const wordTokens = combined.match(/\p{Lu}[\p{L}-]+(?:\s+\p{Lu}[\p{L}-]+)?/gu) ?? [];
+  const wordTokens = combined.match(/\p{Lu}[\p{L}-]+(?:\s+\p{Lu}[\p{L}-]+)?/gu) ?? [];
   for (const tok of wordTokens) {
     const cleaned = tok.trim().replace(/-+$/g, "");
-    if (looksLikeOrganization(cleaned)) continue;
+    if (!cleaned || looksLikeOrganization(cleaned)) continue;
     const known = KNOWN_PLACES.find((entry) => entry.match.test(cleaned));
     if (known) {
       return {
         label: cleaned,
         municipality: known.municipality,
         voivodeship: known.voivodeship,
-        source: "zamawiaj\u0105cy",
+        source: "zamawiający",
         estimated: true,
         verified: false,
       };
     }
   }
-  const fallbackGuess = matchKnownFromCombined(combined);
-  if (fallbackGuess) return fallbackGuess;
 
   return {
     label: "nieokreślona",
