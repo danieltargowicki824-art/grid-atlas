@@ -1,7 +1,8 @@
-﻿import test from "node:test";
+import test from "node:test";
 import assert from "node:assert/strict";
 import { toCsv } from "./csv.ts";
 import { guessLocation } from "./location.ts";
+import { buildGridPredictSignal, scoreTenderForGridPredict } from "./grid-predict.ts";
 
 test("dzieli średnikami i podwaja cudzysłowy", () => {
   const out = toCsv([["Tytuł", "Opis"], ['Stacja "A"', "Linia 1"]]);
@@ -34,4 +35,24 @@ test("obsługuje kolumny województwa i gminy z guessLocation w CSV", () => {
     [loc.voivodeship, loc.municipality],
   ]);
   assert.match(csv, /"zachodniopomorskie";"Sławno"/);
+});
+
+test("csv po filtrze bucket BESS_OZE i HV_GRID zawiera tylko dopasowane pozycje", () => {
+  const sig = buildGridPredictSignal([
+    { day: "2026-12-15", count: 96, avg: 18500, peak: 21500, peakPeriod: "18:00", min: 15000, maxWind: 4800, maxPv: 2200 },
+  ]);
+  const tenders = [
+    { title: "Budowa magazynu energii BESS", buyer: "PGE Energia Odnawialna" },
+    { title: "Budowa stacji GPZ 110/15 kV", buyer: "ENEA Operator" },
+    { title: "Remont chodnika", buyer: "Urząd Gminy" },
+  ];
+
+  const bessRows = tenders
+    .filter((t) => scoreTenderForGridPredict(t.title, t.buyer, sig).matchedBucket === "BESS_OZE")
+    .map((t) => [t.title, t.buyer]);
+  const bessCsv = toCsv([["Tytuł", "Zamawiający"], ...bessRows]);
+
+  assert.match(bessCsv, /"Budowa magazynu energii BESS"/);
+  assert.doesNotMatch(bessCsv, /GPZ 110\/15 kV/);
+  assert.doesNotMatch(bessCsv, /Remont chodnika/);
 });
