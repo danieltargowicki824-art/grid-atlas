@@ -248,7 +248,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
             Dopasowanie do energetyki jest automatyczne i może się mylić; tropy lokalizacji są wyłącznie szacunkowe i wymagają weryfikacji.
           </p>
           <p className="meta">
-            <a href={`/export?${new URLSearchParams({ q, type, open, woj, gmina })}`}>Pobierz do Excela (CSV)</a> ·{" "}
+            <a href={`/export?${new URLSearchParams({ q, type, open, woj, gmina, bucket })}`}>Pobierz do Excela (CSV)</a> ·{" "}
             <a href="/powiadomienia">Podgląd powiadomień</a> · <a href="/mapa">Mapa otwartych przetargów</a>
           </p>
           {unread.size > 0 && <form action="/read" method="post"><button>Oznacz wszystko jako przeczytane</button></form>}
