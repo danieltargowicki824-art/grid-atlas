@@ -10,6 +10,19 @@ import { SendToProjektyButton } from "./send-to-projekty";
 import { lastDays, loadRows, summarize } from "../lib/pse";
 import { buildGridPredictSignal, scoreTenderForGridPredict, type GridPredictSignal } from "../lib/grid-predict";
 
+const MODULE_HREFS: Record<string, string> = {
+  Signal: "/?open=2",
+  Predict: "/pse",
+  Timeline: "/projekty",
+  Map: "/mapa",
+  Finder: "/?open=1",
+  Score: "/?sort=predict",
+  Opportunity: "/?bucket=BESS_OZE&sort=predict",
+  AI: "/?sort=predict",
+  Report: "/export",
+  Guardian: "/powiadomienia",
+};
+
 const modules = [
   ["Signal", "Wykrywanie i monitorowanie inwestycji"],
   ["Predict", "Prognozy zapotrzebowania na energię"],
@@ -278,7 +291,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
       <ul>
         {modules.map(([name, text]) => (
           <li key={name}>
-            <strong>GRID {name.toUpperCase()}</strong>
+            <a href={MODULE_HREFS[name] ?? "/"}>
+              <strong>GRID {name.toUpperCase()}</strong>
+            </a>
             <span>{text}</span>
           </li>
         ))}
