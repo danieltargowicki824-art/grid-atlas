@@ -8,6 +8,33 @@ const CACHE_TTL_MS = 10 * 60 * 1000;
 
 const list = (value: unknown): string[] => [value ?? []].flat() as string[];
 
+// Wartosc zamowienia z TED. currency = "?" gdy TED nie podal waluty (nie zakladamy PLN).
+// basis: proc = szacowana wartosc postepowania, lot = suma podanych wartosci czesci, total = wartosc laczna.
+export type NoticeValue = { amount: number; currency: string; basis: "proc" | "lot" | "total" };
+
+const numbers = (v: unknown): number[] =>
+  list(v).map((x) => Number(x)).filter((x) => Number.isFinite(x) && x > 0);
+const firstText = (v: unknown): string => String(list(v)[0] ?? "").trim();
+
+export function pickValue(n: any): NoticeValue | undefined {
+  const proc = numbers(n["estimated-value-proc"]);
+  if (proc.length > 0) {
+    return { amount: proc[0], currency: firstText(n["estimated-value-cur-proc"]) || "?", basis: "proc" };
+  }
+  const lots = numbers(n["estimated-value-lot"]);
+  if (lots.length > 0) {
+    const curs = Array.from(new Set(list(n["estimated-value-cur-lot"]).map((c) => String(c))));
+    if (curs.length <= 1) {
+      return { amount: lots.reduce((a, b) => a + b, 0), currency: curs[0] || "?", basis: "lot" };
+    }
+  }
+  const total = numbers(n["total-value"]);
+  if (total.length > 0) {
+    return { amount: total[0], currency: firstText(n["total-value-cur"]) || "?", basis: "total" };
+  }
+  return undefined;
+}
+
 export type Notice = {
   id: string;
   date: string;
@@ -19,6 +46,7 @@ export type Notice = {
   procedure?: string;
   kind?: string;
   deadlineType?: string;
+  value?: NoticeValue;
   earlier?: { id: string; url: string }[];
 };
 
@@ -48,6 +76,7 @@ function mapNotices(rawNotices: any[]): Notice[] {
         : "",
     kind: String(n["notice-type"] ?? ""),
     procedure: String([n["procedure-identifier"] ?? ""].flat()[0] ?? ""),
+    value: pickValue(n),
   }));
 }
 
@@ -66,7 +95,7 @@ async function fetchPage(urlTed: string, page: number): Promise<any[]> {
         "deadline-receipt-tender-date-lot",
         "deadline-receipt-request",
         "procedure-identifier",
-        "notice-type",
+        "notice-type", "estimated-value-proc", "estimated-value-cur-proc", "estimated-value-lot", "estimated-value-cur-lot", "total-value", "total-value-cur",
       ],
       limit: PAGE_SIZE,
       page,
