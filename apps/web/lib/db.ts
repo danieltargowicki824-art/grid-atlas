@@ -2,7 +2,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { Notice } from "./ted";
+import type { Notice, NoticeValue } from "./ted";
 
 const FILE = join(process.cwd(), "..", "..", "data", "grid-atlas.db");
 
@@ -23,15 +23,20 @@ export function saveHistory(notices: Notice[], now: string, file = FILE): { tota
     if (!db.prepare("PRAGMA table_info(notices)").all().some((c: any) => c.name === "dl_type")) {
       db.exec("ALTER TABLE notices ADD COLUMN dl_type TEXT");
     }
+    for (const [col, type] of [["value_amount", "REAL"], ["value_cur", "TEXT"], ["value_basis", "TEXT"]]) {
+      if (!db.prepare("PRAGMA table_info(notices)").all().some((c: any) => c.name === col)) {
+        db.exec(`ALTER TABLE notices ADD COLUMN ${col} ${type}`);
+      }
+    }
     // Nowe ogłoszenie dopisujemy, znane aktualizujemy (first_seen zostaje bez zmian)
-    const save = db.prepare(`INSERT INTO notices (id, date, title, buyer, url, codes, deadlines, first_seen, last_seen, proc, kind, dl_type)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    const save = db.prepare(`INSERT INTO notices (id, date, title, buyer, url, codes, deadlines, first_seen, last_seen, proc, kind, dl_type, value_amount, value_cur, value_basis)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET date = excluded.date, title = excluded.title, buyer = excluded.buyer,
         url = excluded.url, codes = excluded.codes, deadlines = excluded.deadlines, last_seen = excluded.last_seen,
-        proc = excluded.proc, kind = excluded.kind, dl_type = excluded.dl_type`);
+        proc = excluded.proc, kind = excluded.kind, dl_type = excluded.dl_type, value_amount = COALESCE(excluded.value_amount, value_amount), value_cur = COALESCE(excluded.value_cur, value_cur), value_basis = COALESCE(excluded.value_basis, value_basis)`);
     db.exec("BEGIN");
     for (const n of notices) {
-      save.run(n.id, n.date, n.title, n.buyer, n.url, JSON.stringify(n.codes), JSON.stringify(n.deadlines), now, now, n.procedure ?? "", n.kind ?? "", n.deadlineType ?? "");
+      save.run(n.id, n.date, n.title, n.buyer, n.url, JSON.stringify(n.codes), JSON.stringify(n.deadlines), now, now, n.procedure ?? "", n.kind ?? "", n.deadlineType ?? "", n.value?.amount ?? null, n.value?.currency ?? null, n.value?.basis ?? null);
     }
     db.exec("COMMIT");
     const row = db.prepare("SELECT COUNT(*) AS total, MIN(first_seen) AS since FROM notices").get() as any;
@@ -47,6 +52,7 @@ export function loadHistory(file = FILE): (Notice & { seen: string })[] {
   try {
     return db.prepare("SELECT * FROM notices ORDER BY date DESC, id DESC").all().map((r: any) => ({
       id: r.id, date: r.date, title: r.title, buyer: r.buyer, url: r.url, procedure: r.proc ?? "", kind: r.kind ?? "", deadlineType: r.dl_type ?? "",
+      value: r.value_amount != null ? { amount: Number(r.value_amount), currency: String(r.value_cur ?? "?"), basis: (r.value_basis ?? "total") as NoticeValue["basis"] } : undefined,
       codes: JSON.parse(r.codes), deadlines: JSON.parse(r.deadlines), seen: String(r.last_seen ?? "").slice(0, 10),
     }));
   } finally {
