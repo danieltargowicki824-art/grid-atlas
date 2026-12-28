@@ -41,8 +41,6 @@ export async function GET(request: Request) {
     console.error(error);
     pseStatus = "error";
   }
-  void pseStatus;
-  void pseLatestDay;
 
   let notices;
   try {
@@ -130,10 +128,14 @@ export async function GET(request: Request) {
     ];
   });
 
+  const pseWindowLabel = pseWindow.length ? `${pseWindow[pseWindow.length - 1]}..${pseWindow[0]}` : "";
   return new Response(toCsv([header, ...rows]), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": `attachment; filename="grid-atlas-przetargi-${today}.csv"`,
+      "X-GRID-PSE-Status": pseStatus,
+      "X-GRID-PSE-Window": pseWindowLabel,
+      "X-GRID-PSE-Latest-Day": pseLatestDay ?? "",
     },
   });
 }
