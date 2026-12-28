@@ -1,10 +1,10 @@
 // Historia przetargów w pliku SQLite (wbudowane w Node, nic nie trzeba instalować)
 import { DatabaseSync } from "node:sqlite";
-import { mkdirSync } from "node:fs";
+import fs, { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Notice, NoticeValue } from "./ted";
 
-const FILE = join(process.cwd(), "..", "..", "data", "grid-atlas.db");
+const FILE = process.env.GRID_ATLAS_DB || join(process.cwd(), "..", "..", "data", "grid-atlas.db");
 
 export function saveHistory(notices: Notice[], now: string, file = FILE): { total: number; since: string } {
   if (file !== ":memory:") mkdirSync(dirname(file), { recursive: true });
@@ -48,6 +48,7 @@ export function saveHistory(notices: Notice[], now: string, file = FILE): { tota
 
 // Wszystko, co kiedykolwiek zapisaliśmy; "seen" = kiedy ostatnio widzieliśmy ogłoszenie w TED
 export function loadHistory(file = FILE): (Notice & { seen: string })[] {
+  if (file !== ":memory:" && !fs.existsSync(file)) return [];
   const db = new DatabaseSync(file);
   try {
     return db.prepare("SELECT * FROM notices ORDER BY date DESC, id DESC").all().map((r: any) => ({
