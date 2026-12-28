@@ -85,7 +85,6 @@ export type ProjectEvidenceCard = {
   };
   confirmedSources: string[];
   missingEvidence: string[];
-  lookupObservations?: Record<string, MetricObservation | null>;
   completenessLabel: string;
 };
 
@@ -197,7 +196,7 @@ export type DealEvidenceCard = {
   modeledSignals: string[];
   missingEvidence: string[];
   completenessLabel: string;
-  lookupObservations?: Record<string, unknown>;
+  lookupObservations?: Record<string, MetricObservation | null>;
 };
 
 function formatAuditStamp(iso: string): string {

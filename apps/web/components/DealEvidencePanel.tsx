@@ -81,7 +81,13 @@ export function DealEvidencePanel({
         </span>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <span>
-            Kompletność: {card.completenessLabel} · Sprawdzono: {formatCheckedAt(card.checkedAt)}
+            Kompletność: {card.completenessLabel}
+            {card.lookupObservations ? (
+              <span className="ml-2 text-xs text-slate-500">
+                brak:{" "}
+                {Object.values(card.lookupObservations).filter((o) => o?.status === "brak_danych").length}
+              </span>
+            ) : null} · Sprawdzono: {formatCheckedAt(card.checkedAt)}
           </span>
           <button
             type="button"
