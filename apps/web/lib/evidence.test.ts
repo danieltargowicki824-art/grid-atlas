@@ -177,6 +177,31 @@ describe("lib/evidence", () => {
   });
 
   it("populates lookupObservations for verified, stale, and missing entries", () => {
+    const store = new Map<string, any>([
+      [
+        "MPZP/WZ::3203084::DZ-01",
+        {
+          source: "MPZP/WZ",
+          teryt: "3203084",
+          cadastralId: "DZ-01",
+          summary: "Plan OK",
+          checkedAt: "2026-12-28T16:50:00.000Z",
+          ttlMs: REGISTRY_DEFAULT_TTL_MS["MPZP/WZ"],
+        },
+      ],
+      [
+        "OSD/PSE::3203084::DZ-01",
+        {
+          source: "OSD/PSE",
+          teryt: "3203084",
+          cadastralId: "DZ-01",
+          summary: "Dane starsze",
+          checkedAt: "2025-01-01T00:00:00.000Z",
+          ttlMs: REGISTRY_DEFAULT_TTL_MS["OSD/PSE"],
+        },
+      ],
+    ]);
+
     const card = buildDealEvidenceCard(
       {
         id: "deal-obs-1",
@@ -192,12 +217,7 @@ describe("lib/evidence", () => {
         },
       } as any,
       "2026-12-28T17:00:00.000Z",
-      {
-        registryCache: {
-          "MPZP/WZ": { status: "verified", summary: "Plan OK", checkedAt: "2026-12-20T00:00:00.000Z" },
-          "OSD/PSE": { status: "stale", summary: "Dane starsze", checkedAt: "2026-01-01T00:00:00.000Z" },
-        },
-      } as any,
+      { registryCache: store } as any,
     ) as any;
 
     assert.equal(card.lookupObservations?.["MPZP/WZ"]?.status, "wartosc_raportowana");
