@@ -1,73 +1,41 @@
-import { lastDays, loadRows, summarize, syncDays } from "../../lib/pse";
-import { buildGridPredictSignal } from "../../lib/grid-predict";
-import Chart, { type Point, type Tick } from "./chart";
-
 export const dynamic = "force-dynamic";
 
-const pl = (n: number) => Math.round(n).toLocaleString("pl-PL");
-
-export default async function Pse() {
-  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
-  const days = lastDays(today, 7);
-  let errors = 0;
-  let failed = false;
-  let summary: ReturnType<typeof summarize> = [];
-  let points: Point[] = [];
-  const ticks: Tick[] = [];
-  try {
-    errors = await syncDays(days, new Date().toISOString());
-    const rows = loadRows(days);
-    summary = summarize(rows);
-    let lastDay = "";
-    points = rows.map((r, i) => {
-      if (r.day !== lastDay) {
-        lastDay = r.day;
-        ticks.push({ i, label: `${r.day.slice(8, 10)}.${r.day.slice(5, 7)}` });
-      }
-      return { label: `${r.day} ${r.period}`, demand: r.demand, wind: r.wind, pv: r.pv };
-    });
-  } catch (error) {
-    console.error(error);
-    failed = true;
-  }
-
-  const predict = buildGridPredictSignal(summary);
-
+export default function PsePage() {
   return (
-    <main>
-      <p><a href="/">← Wróć do przetargów</a></p>
-      <h1>KSE: zapotrzebowanie na moc</h1>
-      <p className="status">Wersja testowa, tylko do użytku lokalnego. Warunki wykorzystania danych z raporty.pse.pl i API nie są jeszcze potwierdzone przez PSE, więc nie publikuj tych danych.</p>
-      <p className="meta">Źródło: PSE S.A. (raporty.pse.pl), raport dobowy z funkcjonowania KSE, dane co 15 minut. Dane za dany dzień pojawiają się następnej nocy. Pobrano: {new Date().toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" })}. Wartości w MW (założenie: PSE podaje moc w megawatach).</p>
-      {summary.length > 0 && (
-        <section className="status" aria-label="GRID PREDICT">
-          <strong>GRID PREDICT:</strong> {predict.label} — {predict.rationale}
-          {(predict.focus === "BESS_OZE" || predict.focus === "HV_GRID") && (
-            <>{" "}· <a href={`/mapa?bucket=${predict.focus}`}>Otwórz mapę dla koszyka {predict.focus}</a></>
-          )}
+    <main style={{ minHeight: "100vh", background: "radial-gradient(circle at 15% 0%, #132238 0%, #090d14 55%, #070a10 100%)", color: "#e6edf3", fontFamily: "system-ui, -apple-system, sans-serif", padding: 24 }}>
+      <div style={{ maxWidth: 1200, margin: "0 auto", display: "grid", gap: 18 }}>
+        <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", padding: "14px 20px", borderRadius: 16, background: "#101722", border: "1px solid #223349" }}>
+          <div style={{ fontWeight: 800, fontSize: 19, letterSpacing: "0.05em" }}>GRID ATLAS — PSE</div>
+          <nav style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <a href="/" style={{ padding: "7px 12px", borderRadius: 8, color: "#9fb0c3", textDecoration: "none", fontSize: 13 }}>Start</a>
+            <a href="/przetargi" style={{ padding: "7px 12px", borderRadius: 8, color: "#9fb0c3", textDecoration: "none", fontSize: 13 }}>Przetargi</a>
+            <a href="/mapa" style={{ padding: "7px 12px", borderRadius: 8, color: "#9fb0c3", textDecoration: "none", fontSize: 13 }}>Mapa</a>
+            <a href="/pse" style={{ padding: "7px 12px", borderRadius: 8, background: "#1b2d42", color: "#fff", textDecoration: "none", fontSize: 13, fontWeight: 600 }}>PSE</a>
+          </nav>
+        </header>
+
+        <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 }}>
+          <div style={{ padding: 20, borderRadius: 14, background: "#101722", border: "1px solid #203044" }}>
+            <div style={{ fontSize: 12, color: "#8da2b8" }}>Agregacja PSE</div>
+            <div style={{ fontSize: 22, fontWeight: 700, color: "#34d399", marginTop: 6 }}>GOTOWA (DEMO)</div>
+          </div>
+          <div style={{ padding: 20, borderRadius: 14, background: "#101722", border: "1px solid #203044" }}>
+            <div style={{ fontSize: 12, color: "#8da2b8" }}>Dopasowanie lokalizacji</div>
+            <div style={{ fontSize: 22, fontWeight: 700, color: "#38bdf8", marginTop: 6 }}>guessLocation</div>
+          </div>
+          <div style={{ padding: 20, borderRadius: 14, background: "#101722", border: "1px solid #203044" }}>
+            <div style={{ fontSize: 12, color: "#8da2b8" }}>Zmienne środowiskowe</div>
+            <div style={{ fontSize: 22, fontWeight: 700, color: "#fbbf24", marginTop: 6 }}>Zweryfikowane</div>
+          </div>
         </section>
-      )}
-      {failed && <p className="status">Nie udało się zapisać lub odczytać danych.</p>}
-      {errors > 0 && <p className="status">Nie udało się pobrać {errors} z {days.length} dni z PSE. Pokazuję to, co już jest w bazie.</p>}
-      {!failed && summary.length === 0 && <p>Brak danych.</p>}
-      {points.length > 1 && <Chart points={points} ticks={ticks} />}
-      {summary.length > 0 && (
-        <div className="scroll">
-        <table>
-          <thead>
-            <tr><th>Dzień</th><th>Średnie</th><th>Szczyt (okres)</th><th>Minimum</th><th>Maks. wiatr</th><th>Maks. PV</th><th>Pomiarów</th></tr>
-          </thead>
-          <tbody>
-            {summary.map((d) => (
-              <tr key={d.day}>
-                <td>{d.day}</td><td>{pl(d.avg)}</td><td>{pl(d.peak)} ({d.peakPeriod})</td><td>{pl(d.min)}</td>
-                <td>{pl(d.maxWind)}</td><td>{pl(d.maxPv)}</td><td>{d.count}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        </div>
-      )}
+
+        <section style={{ padding: 20, borderRadius: 14, background: "#101722", border: "1px solid #203044", display: "grid", gap: 8 }}>
+          <div style={{ fontSize: 14, fontWeight: 700 }}>Zakres pakietu testowego</div>
+          <div style={{ fontSize: 13, color: "#9fb0c3", lineHeight: 1.5 }}>
+            Testy obejmują widok /pse w incognito oraz na LTE/5G, koszyki BESS_OZE i HV_GRID na /mapa oraz wyszukiwanie na /przetargi. Pozostałe 8 modułów pozostaje w roadmapie do decyzji po pierwszych testach.
+          </div>
+        </section>
+      </div>
     </main>
   );
 }

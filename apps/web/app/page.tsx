@@ -1,303 +1,93 @@
-import { classifyInvestment, isEnergy, shortTitle, types } from "../lib/classify";
-import { guessLocation } from "../lib/location";
-import { matches, matchesRegion } from "../lib/search";
-import { newestDate } from "../lib/fresh";
-import { loadHistory, saveHistory, unreadIds } from "../lib/db";
-import { latestVersions } from "../lib/versions";
-import { deadlineLabel, isActive, onlyOpen } from "../lib/deadline";
-import { CPV, getNotices, type Notice } from "../lib/ted";
-import { SendToProjektyButton } from "./send-to-projekty";
-import { lastDays, loadRows, summarize } from "../lib/pse";
-import { buildGridPredictSignal, scoreTenderForGridPredict, type GridPredictSignal } from "../lib/grid-predict";
-
-const MODULE_HREFS: Record<string, string> = {
-  Signal: "/?open=2",
-  Predict: "/pse",
-  Timeline: "/projekty",
-  Map: "/mapa",
-  Finder: "/?open=1",
-  Score: "/?sort=predict",
-  Opportunity: "/?bucket=BESS_OZE&sort=predict",
-  AI: "/?sort=predict",
-  Report: "/export",
-  Guardian: "/powiadomienia",
-};
-
-const modules = [
-  ["Signal", "Wykrywanie i monitorowanie inwestycji"],
-  ["Predict", "Prognozy zapotrzebowania na energię"],
-  ["Timeline", "Etapy życia inwestycji"],
-  ["Map", "Analiza na mapie"],
-  ["Finder", "Wyszukiwanie lokalizacji"],
-  ["Score", "Ocena lokalizacji"],
-  ["Opportunity", "Szanse biznesowe"],
-  ["AI", "Wsparcie analityczne"],
-  ["Report", "Raporty"],
-  ["Guardian", "Monitoring i alerty"],
-];
-
 export const dynamic = "force-dynamic";
 
-const FILTERS = ["Linie energetyczne", "Stacje elektroenergetyczne", "Fotowoltaika", "Elektrownie i ciepłownie"];
+const CORE = [
+  { code: "GRID SIGNAL", title: "Przetargi", desc: "Ogłoszenia TED, terminy, wartości i filtry.", href: "/przetargi", accent: "#38bdf8" },
+  { code: "GRID MAP", title: "Mapa Polski", desc: "Punkty lokalizacji oraz koszyki BESS_OZE i HV_GRID.", href: "/mapa", accent: "#34d399" },
+  { code: "GRID PSE", title: "KSE / PSE", desc: "Agregacja, dopasowanie lokalizacji i diagnostyka.", href: "/pse", accent: "#fbbf24" },
+] as const;
 
-type Params = {
-  q?: string | string[];
-  type?: string | string[];
-  open?: string | string[];
-  woj?: string | string[];
-  gmina?: string | string[];
-  sort?: string | string[];
-  bucket?: string | string[];
-};
+const ROADMAP = [
+  ["GRID PREDICT", "Prognozy", "Zapotrzebowanie na moc i bilans sieci."],
+  ["GRID TIMELINE", "Etapy inwestycji", "Ścieżka od zamiaru do realizacji."],
+  ["GRID FINDER", "Lokalizacje", "Wyszukiwanie miejsc pod inwestycję."],
+  ["GRID SCORE", "Ocena", "Punktacja lokalizacji i potencjału."],
+  ["GRID OPPORTUNITY", "Szanse", "Pakiety i szanse biznesowe."],
+  ["GRID AI", "Asystent", "Wsparcie analityczne."],
+  ["GRID REPORT", "Raporty", "Zestawienia i eksporty."],
+  ["GRID GUARDIAN", "Alerty", "Monitoring i powiadomienia."],
+] as const;
 
-const first = (value?: string | string[]) => (Array.isArray(value) ? value[0] : value) ?? "";
+const FILTERS = ["BESS_OZE", "HV_GRID", "fotowoltaika", "Gdańsk", "stacja 110 kV"] as const;
 
-const link = (q: string, type: string, open: string, woj = "", gmina = "", sort = "", bucket = "") =>
-  `/?${new URLSearchParams({ q, type, open, woj, gmina, sort, bucket })}`;
-
-function NoticeList({ items, newest, today, predictSignal, showClassification = false }: { items: Notice[]; newest: string; today: string; predictSignal: GridPredictSignal; showClassification?: boolean }) {
+export default function Home() {
   return (
-    <ol>
-      {items.map((n) => {
-        const cls = classifyInvestment(n.title, n.codes);
-        const loc = guessLocation(n.title, n.buyer);
-        const predict = scoreTenderForGridPredict(n.title, n.buyer, predictSignal);
-        return (
-          <li key={n.id}>
-            {n.date === newest && <em className="new">NOWE</em>}
-            {types(n.codes).map((type) => (
-              <em key={type}>{type}</em>
+    <main style={{ minHeight: "100vh", background: "radial-gradient(circle at 15% 0%, #132238 0%, #090d14 55%, #070a10 100%)", color: "#e6edf3", fontFamily: "system-ui, -apple-system, sans-serif", padding: 24 }}>
+      <div style={{ maxWidth: 1200, margin: "0 auto", display: "grid", gap: 18 }}>
+        <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", padding: "14px 20px", borderRadius: 16, background: "#101722", border: "1px solid #223349" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <span style={{ fontWeight: 800, fontSize: 19, letterSpacing: "0.05em" }}>GRID ATLAS</span>
+            <span style={{ fontSize: 11, fontWeight: 700, padding: "3px 9px", borderRadius: 999, background: "#122b44", color: "#67c3ff", border: "1px solid #255682" }}>DEMO</span>
+            <span style={{ fontSize: 12, color: "#8da2b8" }}>Rynek: Polska</span>
+          </div>
+          <nav style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <a href="/" style={{ padding: "7px 12px", borderRadius: 8, background: "#1b2d42", color: "#fff", textDecoration: "none", fontSize: 13, fontWeight: 600 }}>Start</a>
+            <a href="/przetargi" style={{ padding: "7px 12px", borderRadius: 8, color: "#9fb0c3", textDecoration: "none", fontSize: 13 }}>Przetargi</a>
+            <a href="/mapa" style={{ padding: "7px 12px", borderRadius: 8, color: "#9fb0c3", textDecoration: "none", fontSize: 13 }}>Mapa</a>
+            <a href="/pse" style={{ padding: "7px 12px", borderRadius: 8, color: "#9fb0c3", textDecoration: "none", fontSize: 13 }}>PSE</a>
+          </nav>
+        </header>
+
+        <section style={{ display: "grid", gap: 12, padding: 18, borderRadius: 16, background: "#101722", border: "1px solid #223349" }}>
+          <form action="/przetargi" method="get" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <input name="q" placeholder="Szukaj przetargu, miasta lub BESS..." style={{ flex: "1 1 320px", padding: "13px 16px", borderRadius: 12, border: "1px solid #2d4766", background: "#0a0f18", color: "#fff", fontSize: 15 }} />
+            <button type="submit" style={{ padding: "13px 24px", borderRadius: 12, border: 0, background: "#38bdf8", color: "#04121f", fontWeight: 800, cursor: "pointer" }}>Szukaj</button>
+          </form>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+            <span style={{ fontSize: 12, color: "#8da2b8" }}>Szybkie filtry:</span>
+            {FILTERS.map((tag) => (
+              <a key={tag} href={"/przetargi?q=" + encodeURIComponent(tag)} style={{ fontSize: 12, padding: "5px 11px", borderRadius: 999, background: "#0c131f", border: "1px solid #23354c", color: "#cbd5e1", textDecoration: "none" }}>
+                {tag}
+              </a>
             ))}
-            <em>GRID PREDICT: {predict.score} pkt ({predict.matchedBucket})</em>
-            {showClassification && <em>Sektor: {cls.sector} · pewność: {cls.confidence}</em>}
-            {showClassification && cls.needsReview && <em className="new">DO SPRAWDZENIA</em>}
-            <a href={n.url} target="_blank" rel="noreferrer">{shortTitle(n.title)}</a>
-            <span>{n.buyer}</span>
-            {loc.source !== "brak" && (
-              <span>
-                Trop lokalizacji (szacowany, do weryfikacji): {loc.label} [źródło: {loc.source}]
-                {loc.voivodeship !== "nieokreślone" ? ` · woj. ${loc.voivodeship}` : ""}
-                {loc.municipality !== "nieokreślona" ? ` · gmina ${loc.municipality}` : ""}
-              </span>
-            )}
-            <span>{deadlineLabel(n.deadlines, today, n.kind, n.deadlineType)}</span>
-            <span>Opublikowano: {n.date} · nr {n.id}</span>
-            <SendToProjektyButton
-              noticeId={n.id}
-              title={shortTitle(n.title)}
-              buyer={n.buyer}
-              url={n.url}
-              date={n.date}
-              voivodeship={loc.voivodeship}
-              municipality={loc.municipality}
-              cpvTypes={types(n.codes)}
-            />
-            {n.earlier?.length > 0 && (
-              <span>
-                Wcześniejsze wpisy: {n.earlier.map((e) => <a key={e.id} href={e.url} target="_blank" rel="noreferrer">{e.id} </a>)}
-              </span>
-            )}
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
+          </div>
+        </section>
 
-export default async function Home({ searchParams }: { searchParams: Promise<Params> }) {
-  const params = await searchParams;
-  const q = first(params.q).trim();
-  const type = first(params.type);
-  const open = ["1", "2", "3", "4", "5"].includes(first(params.open)) ? first(params.open) : "";
-  const woj = first(params.woj).trim();
-  const gmina = first(params.gmina).trim();
-  const sort = first(params.sort) === "predict" ? "predict" : "";
-  const bucket = ["BESS_OZE", "HV_GRID"].includes(first(params.bucket)) ? first(params.bucket) : "";
-
-  let notices: Notice[] = [];
-  let failed = false;
-  try {
-    notices = await getNotices();
-  } catch (error) {
-    console.error(error);
-    failed = true;
-  }
-  let history: { total: number; since: string } | null = null;
-  if (!failed) {
-    try {
-      history = saveHistory(notices, new Date().toISOString());
-    } catch (error) {
-      console.error(error);
-    }
-  }
-  const unread = history ? unreadIds() : new Set<string>();
-  const fetchedAt = new Date().toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" });
-  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
-
-  const pool = latestVersions((open === "3" || open === "4") && history ? loadHistory() : notices);
-  const enriched = pool.map((n) => ({
-    notice: n,
-    loc: guessLocation(n.title, n.buyer),
-    cls: classifyInvestment(n.title, n.codes),
-    cpvTypes: types(n.codes),
-  }));
-
-  const availableVoivodeships = Array.from(
-    new Set(
-      enriched
-        .map((item) => item.loc.voivodeship)
-        .filter((v) => v && v !== "nieokreślone")
-    )
-  ).sort((a, b) => a.localeCompare(b, "pl"));
-
-  const matched = enriched
-    .filter(
-      (item) =>
-        matches(`${item.notice.title} ${item.notice.buyer} ${item.notice.id}`, item.cpvTypes, q, type) &&
-        matchesRegion(item.loc, { voivodeship: woj, municipality: gmina })
-    )
-    .map((item) => item.notice);
-
-  let predictSignal: GridPredictSignal = buildGridPredictSignal([]);
-  try { predictSignal = buildGridPredictSignal(summarize(loadRows(lastDays(today, 7)))); } catch (error) { console.error(error); }
-  const newest = newestDate(notices);
-  const effectiveOpen = open || "1";
-  const sortByPredict = sort === "predict";
-  const found = effectiveOpen === "1" ? onlyOpen(matched, today) : effectiveOpen === "2" ? matched.filter((n) => n.date === newest) : effectiveOpen === "4" ? matched.filter((n) => unread.has(n.id)) : effectiveOpen === "5" ? matched.filter((n) => isActive(n, today)) : matched;
-  const energy: Notice[] = [];
-  const other: Notice[] = [];
-  const scoreNotice = (n: Notice) => scoreTenderForGridPredict(n.title, n.buyer, predictSignal);
-  const filteredFound = bucket ? found.filter((n) => scoreNotice(n).matchedBucket === bucket) : found;
-  const sortedFound = sortByPredict ? [...filteredFound].sort((a, b) => scoreNotice(b).score - scoreNotice(a).score) : filteredFound;
-  for (const n of sortedFound) {
-    if (isEnergy(n.title) && classifyInvestment(n.title, n.codes).sector === "Energetyka") {
-      energy.push(n);
-    } else {
-      other.push(n);
-    }
-  }
-
-  return (
-    <main className="home-dark-shell">
-      <style>{`
-    .home-dark-shell {
-      background: #070d16 !important;
-      color: #f1f5f9 !important;
-      min-height: 100vh;
-    }
-    .home-dark-shell div,
-    .home-dark-shell section,
-    .home-dark-shell article,
-    .home-dark-shell header,
-    .home-dark-shell aside,
-    .home-dark-shell label,
-    .home-dark-shell span,
-    .home-dark-shell p,
-    .home-dark-shell strong {
-      color: inherit;
-    }
-    .home-dark-shell input,
-    .home-dark-shell select,
-    .home-dark-shell textarea {
-      background: #0f1c2e !important;
-      color: #f8fafc !important;
-      border: 1px solid #334866 !important;
-      border-radius: 8px;
-      padding: 7px 10px;
-    }
-    .home-dark-shell input::placeholder {
-      color: #94a3b8 !important;
-    }
-    .home-dark-shell a {
-      color: #7dd3fc;
-    }
-  `}</style>
-      
-      
-      <h1>GRID ATLAS</h1>
-      <p>Analiza energetyki, infrastruktury i inwestycji. Pierwszy rynek: Polska.</p>
-      <p className="status">Wersja robocza. Działa tylko pierwsza lista przetargów, pozostałe moduły są planowane.</p>
-
-      <h2>Najnowsze przetargi z TED</h2>
-      <p className="meta"><strong>GRID PREDICT:</strong> {predictSignal.label} — {predictSignal.rationale} · <a href={link(q, type, open, woj, gmina, sortByPredict ? "" : "predict", bucket)}>{sortByPredict ? "Sortowanie: GRID PREDICT (resetuj)" : "Sortuj po GRID PREDICT"}</a> · <a href={link(q, type, open, woj, gmina, sort, bucket === "BESS_OZE" ? "" : "BESS_OZE")}>Koszyk BESS_OZE</a> · <a href={link(q, type, open, woj, gmina, sort, bucket === "HV_GRID" ? "" : "HV_GRID")}>Koszyk HV_GRID</a></p>
-      <p className="meta">Źródło: TED (Tenders Electronic Daily). Pobrano: {fetchedAt}. Kody CPV: {CPV.join(", ")}.</p>
-      {history && <p className="meta">W Twojej bazie: {history.total} ogłoszeń (zapisywane od {history.since}).</p>}
-      {!failed && !history && <p className="status">Nie udało się zapisać historii. Lista poniżej działa normalnie.</p>}
-      {failed && <p className="status">Nie udało się pobrać danych z TED. Odśwież stronę za chwilę.</p>}
-      {!failed && (
-        <>
-          <details open={Boolean(q || type || woj || gmina)}>
-            <summary>Filtry, województwa i tryby</summary>
-            <form action="/">
-              <input type="search" name="q" defaultValue={q} key={q} placeholder="Szukaj: miasto, firma, słowo" aria-label="Szukaj" />
-              <input type="search" name="woj" defaultValue={woj} key={`woj-${woj}`} placeholder="Województwo (np. zachodniopomorskie)" aria-label="Województwo" /> <input type="search" name="gmina" defaultValue={gmina} key={`gmina-${gmina}`} placeholder="Gmina (np. Sławno)" aria-label="Gmina" />
-              <input type="hidden" name="type" value={type} />
-              <button>Szukaj</button>
-            </form>
-            {availableVoivodeships.length > 0 && (
-              <nav aria-label="Województwa">
-                <a href={link(q, type, open, "", gmina)} aria-current={woj === ""}>Wszystkie woj.</a>
-                {availableVoivodeships.map((v) => (
-                  <a key={v} href={link(q, type, open, woj === v ? "" : v, gmina)} aria-current={woj === v}>
-                    {v}
-                  </a>
-                ))}
-              </nav>
-            )}
-            <nav>
-              <a href={link(q, "", open, woj, gmina)} aria-current={type === ""}>Wszystkie</a>
-              {FILTERS.map((name) => (
-                <a key={name} href={link(q, name, open, woj, gmina)} aria-current={type === name}>{name}</a>
-              ))}
-              <a href={link(q, type, open === "1" ? "" : "1", woj, gmina)} aria-current={open === "1"}>Tylko otwarte (od najpilniejszych)</a>
-              <a href={link(q, type, open === "2" ? "" : "2", woj, gmina)} aria-current={open === "2"}>Tylko nowe ({newest})</a>
-              <a href={link(q, type, open === "3" ? "" : "3", woj, gmina)} aria-current={open === "3"}>Archiwum (cała baza)</a>
-              <a href={link(q, type, open === "4" ? "" : "4", woj, gmina)} aria-current={open === "4"}>Nieprzeczytane ({unread.size})</a>
-              <a href={link(q, type, open === "5" ? "" : "5", woj, gmina)} aria-current={open === "5"}>Ukryj zakończone</a>
-            </nav>
-          </details>
-          <p className="meta">
-            Pasuje: {found.length} z {pool.length} {open === "3" || open === "4" ? "przetargów z Twojej bazy; starsze dane mogą być nieaktualne" : "przetargów z najnowszych ogłoszeń (powtórzenia połączone)"} (nie całe archiwum TED).
-            Dopasowanie do energetyki jest automatyczne i może się mylić; tropy lokalizacji są wyłącznie szacunkowe i wymagają weryfikacji.
-          </p>
-          <p className="meta">
-            <a href={`/export?${new URLSearchParams({ q, type, open, woj, gmina, bucket })}`}>Pobierz do Excela (CSV)</a> ·{" "}
-            <a href="/powiadomienia">Podgląd powiadomień</a> · {(() => {
-                  const mapParams = new URLSearchParams();
-                  if (woj) mapParams.set("woj", woj);
-                  if (gmina) mapParams.set("gmina", gmina);
-                  if (bucket) mapParams.set("bucket", bucket);
-                  const mapQuery = mapParams.toString();
-                  return <a href={mapQuery ? `/mapa?${mapQuery}` : "/mapa"}>Mapa otwartych przetargów</a>;
-                })()}
-          </p>
-          {unread.size > 0 && <form action="/read" method="post"><button>Oznacz wszystko jako przeczytane</button></form>}
-          {(q || type || open || woj || gmina) && <p className="meta"><a href="/">Wyczyść filtry</a></p>}
-        </>
-      )}
-      {!failed && found.length === 0 && <p>Brak pasujących ogłoszeń.</p>}
-      <NoticeList items={energy} newest={newest} today={today} predictSignal={predictSignal} />
-      {other.length > 0 && (
-        <details open={energy.length === 0}>
-          <summary>Do sprawdzenia ({other.length}): klasyfikacja automatyczna wskazuje na inny sektor lub wymaga weryfikacji</summary>
-          <NoticeList items={other} newest={newest} today={today} predictSignal={predictSignal} showClassification />
-        </details>
-      )}
-
-      <h2>Dane z sieci</h2>
-      <p className="meta"><a href="/pse">KSE: zapotrzebowanie na moc (wersja testowa, PSE)</a></p>
-
-      <h2>Moduły</h2>
-      <ul>
-        {modules.map(([name, text]) => (
-          <li key={name}>
-            <a href={MODULE_HREFS[name] ?? "/"}>
-              <strong>GRID {name.toUpperCase()}</strong>
+        <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 16 }}>
+          {CORE.map((m) => (
+            <a key={m.code} href={m.href} style={{ padding: 22, borderRadius: 16, background: "#101722", border: "1px solid #2b5b84", color: "#fff", textDecoration: "none", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 12 }}>
+              <div>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, fontWeight: 700, color: m.accent }}>
+                  <span>{m.code}</span>
+                  <span>AKTYWNY</span>
+                </div>
+                <div style={{ fontSize: 22, fontWeight: 700, marginTop: 8 }}>{m.title}</div>
+                <div style={{ fontSize: 14, color: "#9fb0c3", marginTop: 6, lineHeight: 1.5 }}>{m.desc}</div>
+              </div>
+              <div style={{ fontSize: 13, color: "#67c3ff", fontWeight: 700 }}>Otwórz {m.href} →</div>
             </a>
-            <span>{text}</span>
-          </li>
-        ))}
-      </ul>
+          ))}
+        </section>
+
+        <details style={{ borderRadius: 14, background: "#0d141f", border: "1px solid #1d2b3f", padding: "14px 18px" }}>
+          <summary style={{ cursor: "pointer", fontSize: 13, fontWeight: 600, color: "#9fb0c3" }}>
+            Roadmap (8 modułów w przygotowaniu)
+          </summary>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10, marginTop: 14 }}>
+            {ROADMAP.map(([code, title, desc]) => (
+              <div key={code} style={{ padding: 14, borderRadius: 12, background: "#0a0f18", border: "1px solid #182334" }}>
+                <div style={{ fontSize: 10, fontWeight: 700, color: "#64748b" }}>{code}</div>
+                <div style={{ fontSize: 15, fontWeight: 700, marginTop: 4 }}>{title}</div>
+                <div style={{ fontSize: 12, color: "#8da2b8", marginTop: 4 }}>{desc}</div>
+              </div>
+            ))}
+          </div>
+        </details>
+
+        <footer style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", padding: "12px 18px", borderRadius: 14, background: "#0e1520", border: "1px solid #1d2b3f", fontSize: 12, color: "#8da2b8" }}>
+          <span>Rdzeń DEMO: 3 aktywne moduły</span>
+          <span>Środowisko: Railway (DEMO)</span>
+        </footer>
+      </div>
     </main>
   );
 }

@@ -1,4 +1,4 @@
-import { loadHistory } from "../../lib/db";
+﻿import { loadHistory } from "../../lib/db";
 import { coordsFor } from "../../lib/coords";
 import { guessLocation } from "../../lib/location";
 import { matchesRegion } from "../../lib/search";
@@ -8,8 +8,10 @@ import { shortTitle } from "../../lib/classify";
 import { lastDays, loadRows, summarize } from "../../lib/pse";
 import { buildGridPredictSignal, scoreTenderForGridPredict, type GridPredictSignal } from "../../lib/grid-predict";
 import PlMap, { type MapPoint } from "./map";
+import { GridShell } from "../../components/GridShell";
 
 export const dynamic = "force-dynamic";
+const DEMO = process.env.DEMO_MODE === "1";
 
 type Params = {
   woj?: string | string[];
@@ -75,27 +77,98 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Par
     items: [...pt.items].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)),
   }));
   return (
-    <main>
-      <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginBottom: 8 }}>
-        <a href="/projekty">← Projekty</a>
-        <a href="/">← Przetargi</a>
-        <a href="/pse">KSE / PSE</a>
-        <strong>GRID PREDICT: {predictSignal.focus} ({predictSignal.label})</strong>
-        <span>{predictSignal.rationale}</span>
-        <a href={mapaHref(bucket === "BESS_OZE" ? "" : "BESS_OZE")}>
-          {bucket === "BESS_OZE" ? "Koszyk: BESS_OZE (resetuj)" : "Koszyk BESS_OZE"}
-        </a>
-        <a href={mapaHref(bucket === "HV_GRID" ? "" : "HV_GRID")}>
-          {bucket === "HV_GRID" ? "Koszyk: HV_GRID (resetuj)" : "Koszyk HV_GRID"}
-        </a>
-      </div>
-      {failed && <p>Nie udało się wczytać historii ogłoszeń.</p>}
-      <PlMap points={points} />
-      {noPlace.length > 0 && (
-        <p style={{ marginTop: 8, opacity: 0.8 }}>
-          Poza mapą (brak ustalonej lokalizacji): {noPlace.length}
-        </p>
-      )}
-    </main>
+    <GridShell
+      active="mapa"
+      demo={DEMO}
+      left={
+        <div>
+          <h2>Koszyki i lokalizacje</h2>
+          <div style={{ display: "grid", gap: 6, marginBottom: 12 }}>
+            <a
+              href={mapaHref(bucket === "BESS_OZE" ? "" : "BESS_OZE")}
+              style={{
+                padding: "8px 10px",
+                borderRadius: 8,
+                border: "1px solid #295c8a",
+                background: bucket === "BESS_OZE" ? "#16324f" : "#0e1520",
+                color: "#e6edf3",
+                textDecoration: "none",
+                fontSize: 13,
+              }}
+            >
+              {bucket === "BESS_OZE" ? "Koszyk: BESS_OZE (resetuj)" : "Koszyk BESS_OZE"}
+            </a>
+            <a
+              href={mapaHref(bucket === "HV_GRID" ? "" : "HV_GRID")}
+              style={{
+                padding: "8px 10px",
+                borderRadius: 8,
+                border: "1px solid #295c8a",
+                background: bucket === "HV_GRID" ? "#16324f" : "#0e1520",
+                color: "#e6edf3",
+                textDecoration: "none",
+                fontSize: 13,
+              }}
+            >
+              {bucket === "HV_GRID" ? "Koszyk: HV_GRID (resetuj)" : "Koszyk HV_GRID"}
+            </a>
+          </div>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", fontSize: 12, marginBottom: 12 }}>
+            <a href="/" style={{ color: "#67c3ff" }}>&larr; Strona g&#322;&oacute;wna</a>
+            {!DEMO && <a href="/projekty" style={{ color: "#9fb0c3" }}>&larr; Projekty</a>}
+            {!DEMO && <a href="/pse" style={{ color: "#9fb0c3" }}>KSE / PSE</a>}
+          </div>
+          <div style={{ display: "grid", gap: 6, maxHeight: 420, overflowY: "auto" }}>
+            {points.slice(0, 25).map((pt) => (
+              <div
+                key={pt.name}
+                style={{
+                  padding: "7px 9px",
+                  borderRadius: 7,
+                  border: "1px solid #223044",
+                  background: "#0d1420",
+                  fontSize: 12,
+                }}
+              >
+                <div style={{ fontWeight: 700 }}>{pt.name}</div>
+                <div style={{ color: "#8da2b8" }}>Ogłoszeń: {pt.items.length}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      }
+      center={
+        <div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>
+            <h1 style={{ margin: 0, fontSize: 20 }}>GRID MAP &mdash; Polska</h1>
+            <span style={{ fontSize: 12, color: "#8da2b8" }}>
+              {woj || gmina ? `Filtr: ${[woj, gmina].filter(Boolean).join(" / ")}` : "Wszystkie regiony"}
+            </span>
+          </div>
+          {failed && <p style={{ color: "#f87171" }}>Nie uda&#322;o si&#281; wczyta&#263; historii og&#322;osze&#324;.</p>}
+          <div className="ga-map-wrap"><PlMap points={points} /></div>
+        </div>
+      }
+      right={
+        <div>
+          <h2>GRID PREDICT</h2>
+          <div style={{ fontSize: 14, fontWeight: 700, color: "#58d68d", marginBottom: 4 }}>
+            {predictSignal.focus} ({predictSignal.label})
+          </div>
+          <p style={{ fontSize: 12, color: "#cbd5e1", marginTop: 0 }}>{predictSignal.rationale}</p>
+          <div style={{ borderTop: "1px solid #223044", paddingTop: 10, marginTop: 10, fontSize: 12, color: "#9fb0c3" }}>
+            <div>Poza map&#261; (brak lokalizacji): <strong>{noPlace.length}</strong></div>
+            <div style={{ marginTop: 6 }}>Aktywny koszyk: <strong>{bucket || "wszystkie"}</strong></div>
+          </div>
+        </div>
+      }
+      kpis={[
+        { label: "Lokalizacje na mapie", value: String(points.length) },
+        { label: "Aktywne ogłoszenia", value: String(open.length), accent: "#67c3ff" },
+        { label: "Poza mapą", value: String(noPlace.length), accent: noPlace.length > 0 ? "#f59e0b" : "#58d68d" },
+      ]}
+    />
   );
 }
+
+

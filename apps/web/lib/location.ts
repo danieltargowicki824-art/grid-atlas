@@ -155,6 +155,9 @@ const KNOWN_PLACES: Array<{
   { match: /^sandomiersk([a-z]*|i|ego|emu|iemu|a|ej)/i, municipality: "Sandomierz", voivodeship: "świętokrzyskie" },
   { match: /^wroclawsk([a-z]*|i|ich|ych|ego|emu|a|ej)/i, municipality: "Wrocław", voivodeship: "dolnośląskie" },
   { match: /^poznansk([a-z]*|i|ich|ych|ego|emu|a|ej)/i, municipality: "Poznań", voivodeship: "wielkopolskie" },
+  { match: /^jastrz[eę]b(i|iu|ie|ia|iem|e-zdr[oó]j|i-zdr[oó]j)?$/i, municipality: "Jastrzębie-Zdrój", voivodeship: "śląskie" },
+  { match: /^gorz[oó]w(\s+wlkp\.?|\s+wielkopolski)?$/i, municipality: "Gorzów Wielkopolski", voivodeship: "lubuskie" },
+  { match: /^ostr[oó]d(a|y|e|zie|ą|ę)$/i, municipality: "Ostróda", voivodeship: "warmińsko-mazurskie" },
 ];
 
 const VOIVODESHIP_STEMS: Array<{ stem: string; canonical: string }> = [
