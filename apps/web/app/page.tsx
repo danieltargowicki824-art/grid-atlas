@@ -1,5 +1,7 @@
 export const dynamic = "force-dynamic";
 
+const isDemo = process.env.DEMO_MODE !== "0";
+
 const CORE = [
   { code: "GRID SIGNAL", title: "Przetargi", desc: "Ogłoszenia TED, terminy, wartości i filtry.", href: "/przetargi", accent: "#38bdf8" },
   { code: "GRID MAP", title: "Mapa Polski", desc: "Punkty lokalizacji oraz koszyki BESS_OZE i HV_GRID.", href: "/mapa", accent: "#34d399" },
@@ -33,7 +35,7 @@ export default function Home() {
             <a href="/" style={{ padding: "7px 12px", borderRadius: 8, background: "#1b2d42", color: "#fff", textDecoration: "none", fontSize: 13, fontWeight: 600 }}>Start</a>
             <a href="/przetargi" style={{ padding: "7px 12px", borderRadius: 8, color: "#9fb0c3", textDecoration: "none", fontSize: 13 }}>Przetargi</a>
             <a href="/mapa" style={{ padding: "7px 12px", borderRadius: 8, color: "#9fb0c3", textDecoration: "none", fontSize: 13 }}>Mapa</a>
-            <a href="/pse" style={{ padding: "7px 12px", borderRadius: 8, color: "#9fb0c3", textDecoration: "none", fontSize: 13 }}>PSE</a>
+            {!isDemo ? <a href="/pse" style={{ padding: "7px 12px", borderRadius: 8, color: "#9fb0c3", textDecoration: "none", fontSize: 13 }}>PSE</a> : <span style={{ padding: "7px 12px", borderRadius: 8, color: "#64748b", fontSize: 13, opacity: 0.6 }} title="Wkrótce">PSE</span>}
           </nav>
         </header>
 
@@ -84,8 +86,8 @@ export default function Home() {
         </details>
 
         <footer style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", padding: "12px 18px", borderRadius: 14, background: "#0e1520", border: "1px solid #1d2b3f", fontSize: 12, color: "#8da2b8" }}>
-          <span>Rdzeń DEMO: 3 aktywne moduły</span>
-          <span>Środowisko: Railway (DEMO)</span>
+          <span>Rdzeń: / (Start), /przetargi, /mapa</span>
+          <span>Środowisko: Railway (process.env.DEMO_MODE)</span>
         </footer>
       </div>
     </main>
