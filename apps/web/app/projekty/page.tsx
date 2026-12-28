@@ -542,6 +542,24 @@ export default function ProjektyPage() {
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between" }}>
           <div>
             <h1 style={{ margin: 0, fontSize: 26 }}>Stół projektowy — origination, przyłącze i sprzedaż energii</h1>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+              <button
+                type="button"
+                disabled={filteredDeals.length === 0}
+                onClick={() => downloadEvidencePack("json")}
+                style={{ minHeight: 34, padding: "6px 12px", borderRadius: 6, border: "1px solid #d1d5db", background: filteredDeals.length === 0 ? "#f3f4f6" : "#fff", cursor: filteredDeals.length === 0 ? "not-allowed" : "pointer", opacity: filteredDeals.length === 0 ? 0.6 : 1 }}
+              >
+                Eksport dowod?w (JSON, {filteredDeals.length})
+              </button>
+              <button
+                type="button"
+                disabled={filteredDeals.length === 0}
+                onClick={() => downloadEvidencePack("csv")}
+                style={{ minHeight: 34, padding: "6px 12px", borderRadius: 6, border: "1px solid #d1d5db", background: filteredDeals.length === 0 ? "#f3f4f6" : "#fff", cursor: filteredDeals.length === 0 ? "not-allowed" : "pointer", opacity: filteredDeals.length === 0 ? 0.6 : 1 }}
+              >
+                Eksport dowod?w (CSV, {filteredDeals.length})
+              </button>
+            </div>
             <p style={{ margin: "6px 0 0", color: "#4b5563" }}>Zestawienie sygnałów gminy, gruntu (zakup/dzierżawa, próby gleby), dokumentów przyłączeniowych i opcji sprzedaży energii. Decyzje o dalszym ruchu podejmujesz samodzielnie.</p>
           </div>
           <nav style={{ display: "flex", gap: 12, fontSize: 14 }}>
