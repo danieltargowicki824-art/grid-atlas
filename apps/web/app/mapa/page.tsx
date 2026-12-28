@@ -11,7 +11,7 @@ import PlMap, { type MapPoint } from "./map";
 import { GridShell } from "../../components/GridShell";
 
 export const dynamic = "force-dynamic";
-const DEMO = process.env.DEMO_MODE === "1";
+const DEMO = process.env.DEMO_MODE !== "0";
 
 type Params = {
   woj?: string | string[];
@@ -41,7 +41,8 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Par
       .filter((n) => isActive(n, today))
       .filter((n) => matchesRegion(guessLocation(n.title, n.buyer), { voivodeship: woj, municipality: gmina }))
       .filter((n) => !bucket || scoreTenderForGridPredict(n.title, n.buyer, predictSignal).matchedBucket === bucket);
-  } catch {
+  } catch (err) {
+    console.error("[mapa] loadHistory failed:", err);
     failed = true;
   }
   const mapaHref = (nextBucket: string) => {

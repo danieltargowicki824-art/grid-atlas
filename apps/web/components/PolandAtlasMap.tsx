@@ -169,8 +169,14 @@ export default function PolandAtlasMap({
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, className: "ga-dark-tiles", opacity: 0.72 }).addTo(m);
     dotsRef.current = L.layerGroup().addTo(m);
     mapRef.current = m;
+    const container = m.getContainer();
+    const ro = new ResizeObserver(() => {
+      m.invalidateSize({ animate: false });
+    });
+    ro.observe(container);
 
     return () => {
+      ro.disconnect();
       m.remove();
       mapRef.current = null;
     };

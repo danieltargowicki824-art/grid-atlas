@@ -6,13 +6,13 @@
 .ga-nav a, .ga-nav span { font-size: 13px; padding: 6px 10px; border-radius: 6px; text-decoration: none; color: #9fb0c3; border: 1px solid transparent; }
 .ga-nav a[data-active="true"] { color: #fff; background: #19283a; border-color: #2f4b6b; }
 .ga-nav span[data-muted="true"] { opacity: 0.45; cursor: not-allowed; }
-.ga-grid3 { display: grid; grid-template-columns: 260px minmax(0, 1fr) 290px; gap: 12px; padding: 12px 18px; align-items: start; }
+.ga-grid3 { display: grid; grid-template-columns: 220px minmax(0, 1fr) 250px; gap: 12px; padding: 12px 18px; align-items: start; }
 @media (max-width: 1100px) { .ga-grid3 { grid-template-columns: 1fr; } }
 .ga-panel { background: #111824; border: 1px solid #223044; border-radius: 10px; padding: 12px; min-width: 0; }
 .ga-panel h2 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #8da2b8; }
 .ga-tiles { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important; gap: 10px !important; }
 .ga-map-wrap { width: 100%; }
-.ga-map-wrap .leaflet-container { width: 100% !important; min-height: 540px !important; border-radius: 8px; }
+.ga-map-wrap .leaflet-container { width: 100% !important; min-height: 620px !important; height: calc(100vh - 230px) !important; border-radius: 8px; }
 .ga-kpi-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0 18px 18px; }
 @media (max-width: 900px) { .ga-kpi-row { grid-template-columns: 1fr; } }
 .ga-kpi { background: #111824; border: 1px solid #223044; border-radius: 10px; padding: 12px; }
