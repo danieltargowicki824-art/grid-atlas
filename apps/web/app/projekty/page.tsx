@@ -3,7 +3,7 @@
 import { buildMapHref, detectDealSource, matchesAllSourcesQuery } from "../../lib/projekty-sources";
 import { CopyDealSummaryButton } from "../../components/CopyDealSummaryButton";
 import { DealAttentionBadge, LocationConfidenceBadge } from "../../components/DealStatusBadges";
-import { buildDealEvidenceCard } from "../../lib/evidence";
+import { buildDealEvidenceCard, serializeDealEvidenceCsv, serializeDealEvidenceJson } from "../../lib/evidence";
 import { DealEvidencePanel } from "../../components/DealEvidencePanel";
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -404,6 +404,28 @@ export default function ProjektyPage() {
       return matchesAllSourcesQuery(d, query);
     });
   }, [deals, techFilter, stageFilter, voivodeshipFilter, query, tedOnlyFilter, selectedSource]);
+
+  function downloadEvidencePack(format: "json" | "csv") {
+    const checkedAt = new Date().toISOString();
+    const cards = filteredDeals.map((deal) => buildDealEvidenceCard(deal, checkedAt));
+    const isJson = format === "json";
+    const content = isJson
+      ? serializeDealEvidenceJson(cards)
+      : serializeDealEvidenceCsv(cards);
+    const mime = isJson ? "application/json;charset=utf-8" : "text/csv;charset=utf-8";
+    const ext = isJson ? "json" : "csv";
+    const day = checkedAt.slice(0, 10);
+
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `grid-atlas-evidence-${day}.${ext}`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
 
   function updateStage(dealId: string, nextStage: DealStage) {
     setDeals((prev) =>
