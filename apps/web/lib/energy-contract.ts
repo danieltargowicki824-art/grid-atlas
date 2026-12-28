@@ -112,3 +112,18 @@ export function normalizeMetricObservation(input: RawMetricInput): MetricObserva
   assertNoZeroForMissing(observation);
   return observation;
 }
+
+export function createMissingObservation(
+  source: string,
+  observedAt: string,
+  geo: GeoScope,
+): MetricObservation {
+  return normalizeMetricObservation({
+    value: null,
+    unit: "brak",
+    source,
+    observedAt,
+    geo,
+    status: "brak_danych",
+  });
+}
