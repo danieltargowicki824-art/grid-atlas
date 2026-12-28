@@ -8,6 +8,7 @@ import { matchesRegion } from "../../lib/search";
 import { getNotices } from "../../lib/ted";
 import { latestVersions } from "../../lib/versions";
 import { deadlineLabel, isActive } from "../../lib/deadline";
+import { VOIVODESHIPS_PL } from "../../lib/voivodeships";
 
 export const dynamic = "force-dynamic";
 
@@ -74,7 +75,7 @@ export default async function Powiadomienia({ searchParams }: { searchParams: Pr
       <h1>Podgląd powiadomień</h1>
       <p className="meta">Wersja robocza. Wiadomości są tylko do podglądu — nic nie jest wysyłane. Tropy lokalizacji są szacunkowe i wymagają weryfikacji.</p>
       <form action="/powiadomienia">
-        <input type="search" name="woj" defaultValue={woj} key={`woj-${woj}`} placeholder="Województwo (np. zachodniopomorskie)" aria-label="Województwo" />
+        <select name="woj" defaultValue={woj} key={`woj-${woj}`} aria-label="Województwo"><option value="">Wszystkie województwa</option>{VOIVODESHIPS_PL.map((v) => (<option key={v} value={v}>{v}</option>))}{woj && !VOIVODESHIPS_PL.includes(woj as (typeof VOIVODESHIPS_PL)[number]) && (<option value={woj}>{woj}</option>)}</select>
         <input type="search" name="gmina" defaultValue={gmina} key={`gmina-${gmina}`} placeholder="Gmina (np. Sławno)" aria-label="Gmina" />
         <select name="bucket" defaultValue={bucket ?? ""} key={`bucket-${bucket ?? ""}`} aria-label="Koszyk GRID PREDICT">
           <option value="">Wszystkie koszyki</option>

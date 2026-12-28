@@ -9,6 +9,7 @@ import { CPV, getNotices, type Notice } from "../../lib/ted";
 import { SendToProjektyButton } from "../send-to-projekty";
 import { lastDays, loadRows, summarize } from "../../lib/pse";
 import { buildGridPredictSignal, scoreTenderForGridPredict, type GridPredictSignal } from "../../lib/grid-predict";
+import { VOIVODESHIPS_PL } from "../../lib/voivodeships";
 
 
 
@@ -221,7 +222,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
             <summary>Filtry, województwa i tryby</summary>
             <form action="/">
               <input type="search" name="q" defaultValue={q} key={q} placeholder="Szukaj: miasto, firma, słowo" aria-label="Szukaj" />
-              <input type="search" name="woj" defaultValue={woj} key={`woj-${woj}`} placeholder="Województwo (np. zachodniopomorskie)" aria-label="Województwo" /> <input type="search" name="gmina" defaultValue={gmina} key={`gmina-${gmina}`} placeholder="Gmina (np. Sławno)" aria-label="Gmina" />
+              <select name="woj" defaultValue={woj} key={`woj-${woj}`} aria-label="Województwo"><option value="">Wszystkie województwa</option>{VOIVODESHIPS_PL.map((v) => (<option key={v} value={v}>{v}</option>))}{woj && !VOIVODESHIPS_PL.includes(woj as (typeof VOIVODESHIPS_PL)[number]) && (<option value={woj}>{woj}</option>)}</select> <input type="search" name="gmina" defaultValue={gmina} key={`gmina-${gmina}`} placeholder="Gmina (np. Sławno)" aria-label="Gmina" />
               <input type="hidden" name="type" value={type} />
               <button>Szukaj</button>
             </form>
