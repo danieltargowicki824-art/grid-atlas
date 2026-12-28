@@ -1,4 +1,4 @@
-# Źródła danych: PSE (Polskie Sieci Elektroenergetyczne) — status Etapu 0
+﻿# Źródła danych: PSE (Polskie Sieci Elektroenergetyczne) — status Etapu 0
 
 ## Status roboczy i lokalny
 - Moduł i dane `pse_load` pozostają w stanie roboczym / lokalnym (`local-only`).
