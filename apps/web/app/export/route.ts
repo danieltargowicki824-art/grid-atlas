@@ -1,4 +1,4 @@
-import { classifyInvestment, isEnergy, shortTitle, types } from "../../lib/classify";
+﻿import { classifyInvestment, isEnergy, shortTitle, types } from "../../lib/classify";
 import { guessLocation } from "../../lib/location";
 import { resolveNoticeLocationAudit } from "../../lib/location-guards";
 import { toCsv } from "../../lib/csv";
@@ -121,7 +121,7 @@ export async function GET(request: Request) {
     return [
       String(n.id ?? ""),
       String(n.date ?? ""),
-      String(deadlineLabel(n.deadlines, today, n.kind, n.deadlineType).replace(/^Termin (ofert|wniosk?w):? /, "")),
+      String(deadlineLabel(n.deadlines, today, n.kind, n.deadlineType)).replace(/^Termin\s+[^:]+:\s*/i, ""),
       String(n.buyer ?? ""),
       String(shortTitle(n.title)),
       types(n.codes).join(", "),
