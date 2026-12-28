@@ -108,7 +108,7 @@ export async function GET(request: Request) {
     "?r?d?o audytu lokalizacji",
     "Zakres lokalizacji",
     "Wymaga weryfikacji lokalizacji",
-    "PSE najnowszy dzie?",
+    "PSE najnowszy dzie??",
     "lookupStatuses"];
   const rows = found.map((n) => {
     const cls = classifyInvestment(n.title, n.codes);
