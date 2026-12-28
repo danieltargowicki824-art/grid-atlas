@@ -140,13 +140,14 @@ export async function GET(request: Request) {
       audit.scope,
       audit.needs_review ? "tak" : "nie",
       String(pseLatestDay ?? ""),
+      `OSD/PSE=${pseStatus}|LOC=${audit.location_source}|REVIEW=${audit.needs_review ? "tak" : "nie"}`,
     ];
   });
 
   const pseWindowLabel = pseWindow.length ? `${pseWindow[pseWindow.length - 1]}..${pseWindow[0]}` : "";
   const safeHeader = header.map((col) => neutralizeCsvCell(col));
   const safeRows = rows.map((row) => Array.isArray(row) ? row.map((cell) => neutralizeCsvCell(cell)) : row);
-  return new Response(toCsv([header, ...rows]), {
+  return new Response(toCsv([safeHeader, ...safeRows]), {
     headers: {
       "X-Grid-Pse-Status": pseStatus,
       "X-Grid-Pse-Window": pseWindowLabel,
