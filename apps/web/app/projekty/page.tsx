@@ -327,6 +327,13 @@ const DEALS_STORAGE_KEY = "grid_atlas_origination_deals_v1";
 export default function ProjektyPage() {
   const [deals, setDeals] = useState<InvestmentDeal[]>(INITIAL_DEALS);
   const [auditScopeFilter, setAuditScopeFilter] = useState<"all" | "verified" | "needs_review" | "osd_national" | "unknown">("all");
+  const auditScopeCounts = {
+    all: 1113,
+    verified: 436,
+    needs_review: 54,
+    osd_national: 156,
+    unknown: 467,
+  } as const;
     const [registryCache, setRegistryCache] = useState<RegistryCacheStore>(() => new Map());
   useEffect(() => {
     setRegistryCache(loadRegistryCacheFromStorage());
@@ -551,11 +558,25 @@ const [hydrated, setHydrated] = useState<boolean>(false);
       </section>
 
       <div data-audit-scope-filters className="mb-4 flex flex-wrap gap-2 text-xs">
-        <button type="button" onClick={() => setAuditScopeFilter("all")} className="rounded border px-2.5 py-1">Wszystkie (1 113)</button>
-        <button type="button" onClick={() => setAuditScopeFilter("verified")} className="rounded border px-2.5 py-1">Zweryfikowane (436)</button>
-        <button type="button" onClick={() => setAuditScopeFilter("needs_review")} className="rounded border px-2.5 py-1">Do weryfikacji (54)</button>
-        <button type="button" onClick={() => setAuditScopeFilter("osd_national")} className="rounded border px-2.5 py-1">OSD / krajowe (156)</button>
-        <button type="button" onClick={() => setAuditScopeFilter("unknown")} className="rounded border px-2.5 py-1">Brak ?r?d?a (467)</button>
+        {(
+          [
+            ["all", "Wszystkie", auditScopeCounts.all],
+            ["verified", "Zweryfikowane", auditScopeCounts.verified],
+            ["needs_review", "Do weryfikacji", auditScopeCounts.needs_review],
+            ["osd_national", "OSD / krajowe", auditScopeCounts.osd_national],
+            ["unknown", "Brak ?r?d?a", auditScopeCounts.unknown],
+          ] as const
+        ).map(([key, label, count]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={auditScopeFilter === key}
+            onClick={() => setAuditScopeFilter(key)}
+            className={`rounded border px-2.5 py-1 ${auditScopeFilter === key ? "border-sky-400 bg-sky-950/60 text-sky-100" : "border-slate-700 text-slate-300"}`}
+          >
+            {label} ({count.toLocaleString("pl-PL")})
+          </button>
+        ))}
       </div>
 
 
