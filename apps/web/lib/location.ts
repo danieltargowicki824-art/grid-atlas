@@ -170,6 +170,13 @@ const KNOWN_PLACES: Array<{
   { match: /^ptaszkow[oaąue]*$/i, municipality: "Ptaszkowo", voivodeship: "wielkopolskie" },
   { match: /^kotow[oaąue]*$/i, municipality: "Kotowo", voivodeship: "wielkopolskie" },
   { match: /^łazienk[iaąów]*$/i, municipality: "Warszawa", voivodeship: "mazowieckie" },
+  { match: /^bielsk[oa]?-?bia[?l][a?e?y]?$/i, municipality: "Bielsko-Bia?a", voivodeship: "?l?skie" },
+  { match: /^wa[?l]brzych(u|a|owi|em)?$/i, municipality: "Wa?brzych", voivodeship: "dolno?l?skie" },
+  { match: /^zamo[?s][?c](ia|i|owi|em)?$/i, municipality: "Zamo??", voivodeship: "lubelskie" },
+  { match: /^suwa[?l]k(i|ach|om)?$/i, municipality: "Suwa?ki", voivodeship: "podlaskie" },
+  { match: /^konin(ie|a|owi|em)?$/i, municipality: "Konin", voivodeship: "wielkopolskie" },
+  { match: /^kalisz(u|a|owi|em)?$/i, municipality: "Kalisz", voivodeship: "wielkopolskie" },
+  { match: /^p[?l]ock(u|a|iem)?$/i, municipality: "P?ock", voivodeship: "mazowieckie" },
 ];
 
 const VOIVODESHIP_STEMS: Array<{ stem: string; canonical: string }> = [
