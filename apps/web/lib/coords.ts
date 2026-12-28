@@ -160,6 +160,7 @@ export const CITY_COORDS: Record<string, [number, number]> = {
   "Manowo": [54.1292, 16.3175],
   "Grodzisk Mazowiecki": [52.1061, 20.6306],
   "Daleszyce": [50.8039, 20.8069],
+  "Stalowa Wola": [50.5678, 22.0539],
 };
 
 export function coordsFor(municipality: string): [number, number] | undefined {

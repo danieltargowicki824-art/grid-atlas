@@ -278,7 +278,7 @@ function enrichAdmin(label: string, fullText: string, source: "tytuł" | "zamawi
 
 
 
-const NATIONAL_BUYER_RX = /(wody polskie|generalna dyrekcja dr[óo]g krajowych|gddkia|pkp polskie linie kolejowe|pkp plk|energa-operator|tauron|enea|pge)/i;
+const NATIONAL_BUYER_RX = /(wody polskie|generalna dyrekcja dr[óo]g krajowych|polskie sieci elektroenergetyczne|polskie elektrownie j[aą]drowe|pkp polskie linie kolejowe|energa-operator|\b(gddkia|pkp plk|pse|pej|tauron|enea|pge)\b)/i;
 
 export function isNationalBuyer(buyer = "", title = ""): boolean {
   return NATIONAL_BUYER_RX.test(`${buyer} ${title}`);
@@ -294,6 +294,7 @@ const BUYER_CITY_FALLBACKS: Array<{ rx: RegExp; municipality: string; voivodeshi
   { rx: /port gda[ńn]sk/i, municipality: "Gdańsk", voivodeship: "pomorskie", label: "Gdańsk" },
   { rx: /muzeum [łl]azienki kr[óo]lewskie|ministerstwo finans[óo]w|komenda g[łl][óo]wna policji/i, municipality: "Warszawa", voivodeship: "mazowieckie", label: "Warszawa" },
   { rx: /nadle[śs]nictwo daleszyce/i, municipality: "Daleszyce", voivodeship: "świętokrzyskie", label: "Daleszyce" },
+  { rx: /podkarpacki zarz[aą]d dr[óo]g wojew[óo]dzkich/i, municipality: "Rzeszów", voivodeship: "podkarpackie", label: "Rzeszów" },
 ];
 
 export function guessLocation(title: string, buyer = ""): LocationGuess {
@@ -342,6 +343,18 @@ export function guessLocation(title: string, buyer = ""): LocationGuess {
         verified: false,
       };
     }
+  }
+
+  const buyerFb = BUYER_CITY_FALLBACKS.find((fb) => fb.rx.test(combined));
+  if (buyerFb) {
+    return {
+      label: buyerFb.label,
+      municipality: buyerFb.municipality,
+      voivodeship: buyerFb.voivodeship,
+      source: "zamawiający",
+      estimated: true,
+      verified: false,
+    };
   }
 
   return {
