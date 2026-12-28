@@ -374,6 +374,7 @@ export function serializeDealEvidenceCsv(cards: DealEvidenceCard[]): string {
     "confirmedFacts",
     "modeledSignals",
     "missingEvidence",
+    "lookupStatuses",
   ]
     .map(escapeCsvCell)
     .join(";");
@@ -390,6 +391,9 @@ export function serializeDealEvidenceCsv(cards: DealEvidenceCard[]): string {
       card.confirmedFacts.join(" | "),
       card.modeledSignals.join(" | "),
       card.missingEvidence.join(" | "),
+      Object.entries(card.lookupObservations ?? {})
+        .map(([srcKey, obs]) => `${srcKey}=${obs ? obs.status : "brak_danych"}`)
+        .join(" | "),
     ]
       .map(escapeCsvCell)
       .join(";")

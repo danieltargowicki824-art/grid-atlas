@@ -222,4 +222,42 @@ assert.ok(card.lookupObservations, "lookupObservations should be present");
     assert.equal(card.lookupObservations["GUS/BDL"]?.value, null);
     assert.equal(card.lookupObservations["GUS/BDL"]?.unit, "brak");
   });
+  it("preserves lookupObservations in JSON and CSV exports", () => {
+    const nowIso = "2026-12-28T16:50:00.000Z";
+    let store = new Map<string, any>();
+    store = upsertRegistryCacheEntry(store, {
+      source: "MPZP/WZ",
+      teryt: "3203084",
+      cadastralId: "DZ-01",
+      summary: "Plan OK",
+      checkedAt: nowIso,
+      ttlMs: REGISTRY_DEFAULT_TTL_MS["MPZP/WZ"],
+    });
+    const card = buildDealEvidenceCard(
+      {
+        id: "deal-exp-1",
+        stage: "screening",
+        tech: "PV",
+        gmina: { teryt: "3203084", demandTrendScore: 60, gridPressureScore: 50 },
+        parcel: {
+          voivodeship: "zachodniopomorskie",
+          teryt: "3203084",
+          cadastralId: "DZ-01",
+          areaHa: 4.5,
+          siteChecks: [],
+        },
+      } as any,
+      nowIso,
+      store as any,
+    );
+    const parsed = JSON.parse(serializeDealEvidenceJson([card]));
+    assert.equal(parsed.items[0].lookupObservations["MPZP/WZ"].status, "wartosc_raportowana");
+    assert.equal(parsed.items[0].lookupObservations["GUS/BDL"].status, "brak_danych");
+    assert.equal(parsed.items[0].lookupObservations["GUS/BDL"].value, null);
+    assert.equal(parsed.items[0].lookupObservations["GUS/BDL"].unit, "brak");
+    const csv = serializeDealEvidenceCsv([card]);
+    assert.ok(csv.includes("lookupStatuses"));
+    assert.ok(csv.includes("MPZP/WZ=wartosc_raportowana"));
+    assert.ok(csv.includes("GUS/BDL=brak_danych"));
+  });
 });
