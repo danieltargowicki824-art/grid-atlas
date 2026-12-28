@@ -1,7 +1,11 @@
 ﻿"use client";
 
 import React from "react";
-import type { DealEvidenceCard } from "../lib/evidence";
+import {
+  serializeDealEvidenceCsv,
+  serializeDealEvidenceJson,
+  type DealEvidenceCard,
+} from "../lib/evidence";
 
 function formatCheckedAt(checkedAt: string): string {
   const parsed = new Date(checkedAt);
@@ -11,7 +15,35 @@ function formatCheckedAt(checkedAt: string): string {
   return parsed.toISOString().replace("T", " ").slice(0, 19) + " UTC";
 }
 
+function downloadFile(filename: string, content: string, mimeType: string) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
 export function DealEvidencePanel({ card }: { card: DealEvidenceCard }) {
+  const handleExportJson = () => {
+    downloadFile(
+      `evidence-${card.dealId}-${card.teryt}.json`,
+      serializeDealEvidenceJson([card]),
+      "application/json;charset=utf-8"
+    );
+  };
+
+  const handleExportCsv = () => {
+    downloadFile(
+      `evidence-${card.dealId}-${card.teryt}.csv`,
+      serializeDealEvidenceCsv([card]),
+      "text/csv;charset=utf-8"
+    );
+  };
+
   return (
     <div
       style={{
@@ -28,6 +60,7 @@ export function DealEvidencePanel({ card }: { card: DealEvidenceCard }) {
         style={{
           display: "flex",
           justifyContent: "space-between",
+          alignItems: "center",
           flexWrap: "wrap",
           gap: 8,
           marginBottom: 8,
@@ -37,9 +70,41 @@ export function DealEvidencePanel({ card }: { card: DealEvidenceCard }) {
         <span>
           Audyt dowodów — {card.municipality} (TERYT {card.teryt})
         </span>
-        <span>
-          Kompletność: {card.completenessLabel} · Sprawdzono: {formatCheckedAt(card.checkedAt)}
-        </span>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <span>
+            Kompletność: {card.completenessLabel} · Sprawdzono: {formatCheckedAt(card.checkedAt)}
+          </span>
+          <button
+            type="button"
+            onClick={handleExportJson}
+            style={{
+              padding: "3px 8px",
+              borderRadius: 6,
+              border: "1px solid #475569",
+              background: "#1e293b",
+              color: "#f8fafc",
+              fontSize: 11,
+              cursor: "pointer",
+            }}
+          >
+            JSON
+          </button>
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            style={{
+              padding: "3px 8px",
+              borderRadius: 6,
+              border: "1px solid #475569",
+              background: "#1e293b",
+              color: "#f8fafc",
+              fontSize: 11,
+              cursor: "pointer",
+            }}
+          >
+            CSV
+          </button>
+        </div>
       </div>
 
       <div

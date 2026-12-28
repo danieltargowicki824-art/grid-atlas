@@ -237,3 +237,57 @@ export function buildDealEvidenceCard(
     completenessLabel: `${confirmedFacts.length}/${totalSlots}`,
   };
 }
+
+function escapeCsvCell(value: string): string {
+  const normalized = value.replace(/\r?\n/g, " ");
+  const safe = /^[=+\-@\t\r]/.test(normalized) ? `'${normalized}` : normalized;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+export function serializeDealEvidenceJson(cards: DealEvidenceCard[]): string {
+  return JSON.stringify(
+    {
+      exportedAt: new Date().toISOString(),
+      count: cards.length,
+      items: cards,
+    },
+    null,
+    2
+  );
+}
+
+export function serializeDealEvidenceCsv(cards: DealEvidenceCard[]): string {
+  const header = [
+    "dealId",
+    "title",
+    "municipality",
+    "voivodeship",
+    "teryt",
+    "checkedAt",
+    "completenessLabel",
+    "confirmedFacts",
+    "modeledSignals",
+    "missingEvidence",
+  ]
+    .map(escapeCsvCell)
+    .join(";");
+
+  const rows = cards.map((card) =>
+    [
+      card.dealId,
+      card.title,
+      card.municipality,
+      card.voivodeship,
+      card.teryt,
+      card.checkedAt,
+      card.completenessLabel,
+      card.confirmedFacts.join(" | "),
+      card.modeledSignals.join(" | "),
+      card.missingEvidence.join(" | "),
+    ]
+      .map(escapeCsvCell)
+      .join(";")
+  );
+
+  return [header, ...rows].join("\n");
+}
