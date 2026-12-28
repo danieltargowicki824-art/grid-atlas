@@ -87,6 +87,10 @@ export function DealEvidencePanel({
                 brak:{" "}
                 {Object.values(card.lookupObservations).filter((o) => o?.status === "brak_danych").length}
               </span>
+              <span className="ml-2 text-xs text-amber-700">
+                estymacja:{" "}
+                {Object.values(card.lookupObservations).filter((o) => o?.status === "estymacja").length}
+              </span>
             ) : null} · Sprawdzono: {formatCheckedAt(card.checkedAt)}
           </span>
           <button
