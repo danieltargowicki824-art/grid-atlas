@@ -8,6 +8,9 @@ import {
 } from "../lib/evidence";
 
 function formatCheckedAt(checkedAt: string): string {
+  if (!checkedAt || !checkedAt.trim()) {
+    return "brak";
+  }
   const parsed = new Date(checkedAt);
   if (Number.isNaN(parsed.getTime())) {
     return checkedAt;

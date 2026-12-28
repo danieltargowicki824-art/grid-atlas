@@ -209,7 +209,7 @@ export function buildDealEvidenceCard(
 
   const confirmedFacts: string[] = [
     `Teczka: ${deal.stage} — technologia ${deal.tech}`,
-    `Działka: ${deal.parcel.areaHa} ha — TERYT ${deal.parcel.teryt}`,
+    `Działka: ${deal.parcel.areaHa !== undefined && deal.parcel.areaHa !== null ? `${deal.parcel.areaHa} ha` : "brak"} — TERYT ${deal.parcel.teryt || deal.gmina.teryt || "brak"}`,
     `Badania terenowe zamknięte: ${completedChecks}/${totalChecks}`,
   ];
 
@@ -218,7 +218,7 @@ export function buildDealEvidenceCard(
     `Presja sieciowa (model): ${deal.gmina.gridPressureScore}/100 — wymaga potwierdzenia OSD/PSE`,
   ];
 
-  const teryt = deal.parcel.teryt ?? deal.gmina.teryt;
+  const teryt = deal.parcel.teryt || deal.gmina.teryt || "";
   const cadastralId = deal.parcel.cadastralId;
 
   const mpzpLookup = lookupRegistryCache(registryCache, {
@@ -272,7 +272,7 @@ export function buildDealEvidenceCard(
     title: deal.title,
     municipality: deal.parcel.municipality,
     voivodeship: deal.parcel.voivodeship,
-    teryt: deal.parcel.teryt,
+    teryt: deal.parcel.teryt || deal.gmina.teryt || "",
     checkedAt,
     confirmedFacts,
     modeledSignals,

@@ -26,7 +26,7 @@ export function buildRegistryCacheKey(
   teryt: string,
   cadastralId?: string | null
 ): string {
-  const normalizedTeryt = teryt.trim();
+  const normalizedTeryt = (teryt ?? "").trim();
   const normalizedParcel = source === "GUS/BDL" ? "" : (cadastralId ?? "").trim();
   return normalizedParcel
     ? `${source}:${normalizedTeryt}:${normalizedParcel}`

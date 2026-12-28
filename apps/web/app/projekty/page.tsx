@@ -582,7 +582,7 @@ const [hydrated, setHydrated] = useState<boolean>(false);
                 onClick={() => downloadEvidencePack("json")}
                 style={{ minHeight: 34, padding: "6px 12px", borderRadius: 6, border: "1px solid #d1d5db", background: filteredDeals.length === 0 ? "#f3f4f6" : "#fff", cursor: filteredDeals.length === 0 ? "not-allowed" : "pointer", opacity: filteredDeals.length === 0 ? 0.6 : 1 }}
               >
-                Eksport dowod?w (JSON, {filteredDeals.length})
+                Eksport dowodów (JSON, {filteredDeals.length})
               </button>
               <button
                 type="button"
@@ -590,7 +590,7 @@ const [hydrated, setHydrated] = useState<boolean>(false);
                 onClick={() => downloadEvidencePack("csv")}
                 style={{ minHeight: 34, padding: "6px 12px", borderRadius: 6, border: "1px solid #d1d5db", background: filteredDeals.length === 0 ? "#f3f4f6" : "#fff", cursor: filteredDeals.length === 0 ? "not-allowed" : "pointer", opacity: filteredDeals.length === 0 ? 0.6 : 1 }}
               >
-                Eksport dowod?w (CSV, {filteredDeals.length})
+                Eksport dowodów (CSV, {filteredDeals.length})
               </button>
             </div>
             <p style={{ margin: "6px 0 0", color: "#4b5563" }}>Zestawienie sygnałów gminy, gruntu (zakup/dzierżawa, próby gleby), dokumentów przyłączeniowych i opcji sprzedaży energii. Decyzje o dalszym ruchu podejmujesz samodzielnie.</p>
