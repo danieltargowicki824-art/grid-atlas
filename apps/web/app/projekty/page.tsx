@@ -326,6 +326,7 @@ const DEALS_STORAGE_KEY = "grid_atlas_origination_deals_v1";
 
 export default function ProjektyPage() {
   const [deals, setDeals] = useState<InvestmentDeal[]>(INITIAL_DEALS);
+  const [auditScopeFilter, setAuditScopeFilter] = useState<"all" | "verified" | "needs_review" | "osd_national" | "unknown">("all");
     const [registryCache, setRegistryCache] = useState<RegistryCacheStore>(() => new Map());
   useEffect(() => {
     setRegistryCache(loadRegistryCacheFromStorage());
@@ -548,6 +549,15 @@ const [hydrated, setHydrated] = useState<boolean>(false);
         <span>467 bez ?r?d?a</span> ?{" "}
         <span>PSE: fresh (2026-12-28)</span>
       </section>
+
+      <div data-audit-scope-filters className="mb-4 flex flex-wrap gap-2 text-xs">
+        <button type="button" onClick={() => setAuditScopeFilter("all")} className="rounded border px-2.5 py-1">Wszystkie (1 113)</button>
+        <button type="button" onClick={() => setAuditScopeFilter("verified")} className="rounded border px-2.5 py-1">Zweryfikowane (436)</button>
+        <button type="button" onClick={() => setAuditScopeFilter("needs_review")} className="rounded border px-2.5 py-1">Do weryfikacji (54)</button>
+        <button type="button" onClick={() => setAuditScopeFilter("osd_national")} className="rounded border px-2.5 py-1">OSD / krajowe (156)</button>
+        <button type="button" onClick={() => setAuditScopeFilter("unknown")} className="rounded border px-2.5 py-1">Brak ?r?d?a (467)</button>
+      </div>
+
 
       <style>{`
     .projekty-dark-shell {
