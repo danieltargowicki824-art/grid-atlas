@@ -15,8 +15,7 @@ export const dynamic = "force-dynamic";
 
 function neutralizeCsvCell(value: unknown): string {
   const raw = String(value ?? "").replace(/\r?\n/g, " ");
-  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
-  return `"${safe.replace(/"/g, '""')}"`;
+  return /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
 }
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
