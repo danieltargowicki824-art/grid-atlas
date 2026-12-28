@@ -110,7 +110,7 @@ export async function GET(request: Request) {
     "Zakres lokalizacji",
     "Wymaga weryfikacji lokalizacji",
     "PSE najnowszy dzie?",
-  , "lookupStatuses"];
+    "lookupStatuses"];
   const rows = found.map((n) => {
     const cls = classifyInvestment(n.title, n.codes);
     const loc = guessLocation(n.title, n.buyer);
