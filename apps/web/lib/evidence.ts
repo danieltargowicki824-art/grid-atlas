@@ -197,6 +197,7 @@ export type DealEvidenceCard = {
   modeledSignals: string[];
   missingEvidence: string[];
   completenessLabel: string;
+  lookupObservations?: Record<string, unknown>;
 };
 
 function formatAuditStamp(iso: string): string {
