@@ -1,3 +1,6 @@
+import { writeGeoAudit } from "./geo-audit";
+import { guessLocation } from "./location";
+import { coordsFor } from "./coords";
 // Kody CPV: elektrownie, linie energetyczne, stacje elektroenergetyczne, fotowoltaika
 export const CPV = ["45251000", "45231400", "45232220", "45232221", "09331200", "09332000"];
 
@@ -145,5 +148,31 @@ export async function getNotices(options: GetNoticesOptions = {}): Promise<Notic
 
   const mapped = mapNotices(unique);
   cache = { expiresAt: now + CACHE_TTL_MS, notices: mapped };
+  try {
+    const unmapped = mapped
+      .map((n) => {
+        const loc = guessLocation(n.title ?? "", n.buyer ?? "");
+        const hasCoords = Boolean(coordsFor(loc.municipality));
+        return { n, loc, hasCoords };
+      })
+      .filter(({ loc, hasCoords }) => !hasCoords && loc.municipality !== "ogólnopolskie");
+    writeGeoAudit({
+      updatedAt: new Date(now).toISOString(),
+      totalNotices: mapped.length,
+      unmappedCount: unmapped.length,
+      samples: unmapped.slice(0, 10).map(({ n, loc }) => ({
+        id: String(n.id ?? ""),
+        buyer: String(n.buyer ?? ""),
+        title: String(n.title ?? ""),
+        municipality: loc.municipality,
+        source: loc.source,
+      })),
+    });
+    if (unmapped.length > 0) {
+      console.warn("[geo-audit] unmapped notices:", unmapped.length, unmapped.slice(0, 5).map((x) => x.n.id));
+    }
+  } catch {
+    // Audyt nie może blokować zwrócenia ogłoszeń
+  }
   return mapped;
 }

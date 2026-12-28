@@ -294,7 +294,7 @@ const BUYER_CITY_FALLBACKS: Array<{ rx: RegExp; municipality: string; voivodeshi
   { rx: /portu?\s+gda[ńn]sk/i, municipality: "Gdańsk", voivodeship: "pomorskie", label: "Gdańsk" },
   { rx: /muzeum [łl]azienki kr[óo]lewskie|ministerstwo finans[óo]w|komenda g[łl][óo]wna policji/i, municipality: "Warszawa", voivodeship: "mazowieckie", label: "Warszawa" },
   { rx: /nadle[śs]nictwo daleszyce/i, municipality: "Daleszyce", voivodeship: "świętokrzyskie", label: "Daleszyce" },
-  { rx: /wysokiem mazowieckiem|zak[łl]ad wodoci[aą]g[óo]w, kanalizacji i energetyki cieplnej/i, municipality: "Wysokie Mazowieckie", voivodeship: "podlaskie", label: "Wysokie Mazowieckie" },
+  { rx: /wysokiem mazowieckiem/i, municipality: "Wysokie Mazowieckie", voivodeship: "podlaskie", label: "Wysokie Mazowieckie" },
   { rx: /podkarpacki zarz[aą]d dr[óo]g wojew[óo]dzkich/i, municipality: "Rzeszów", voivodeship: "podkarpackie", label: "Rzeszów" },
 ];
 
