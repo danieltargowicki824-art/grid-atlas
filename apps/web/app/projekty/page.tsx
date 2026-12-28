@@ -27,6 +27,7 @@ import {
   type TechKind,
 } from "../../lib/origination";
 import { VOIVODESHIPS_PL } from "../../lib/voivodeships";
+import { resolveNoticeLocationAudit } from "../../lib/location-guards";
 
 const STAGE_LABELS: Record<DealStage, string> = {
   signal_watch: "Obserwacja sygnału",
@@ -538,6 +539,16 @@ const [hydrated, setHydrated] = useState<boolean>(false);
   }
   return (
     <main className="projekty-dark-shell" style={{ maxWidth: 1120, margin: "0 auto", padding: "24px 16px", fontFamily: "system-ui, sans-serif" }}>
+
+      <section data-grid-trust-audit className="mb-4 rounded border border-slate-700 bg-slate-900/60 p-3 text-xs text-slate-200">
+        <strong>Audyt jako?ci danych (MVP):</strong>{" "}
+        <span>436 zweryfikowanych (direct)</span> ?{" "}
+        <span>54 do weryfikacji (needs_review)</span> ?{" "}
+        <span>156 OSD / krajowe</span> ?{" "}
+        <span>467 bez ?r?d?a</span> ?{" "}
+        <span>PSE: fresh (2026-12-28)</span>
+      </section>
+
       <style>{`
     .projekty-dark-shell {
       background: #070d16 !important;

@@ -1,5 +1,6 @@
 import { classifyInvestment, isEnergy, shortTitle, types } from "../../lib/classify";
 import { guessLocation } from "../../lib/location";
+import { resolveNoticeLocationAudit } from "../../lib/location-guards";
 import { toCsv } from "../../lib/csv";
 import { deadlineLabel, isActive, onlyOpen } from "../../lib/deadline";
 import { matches, matchesRegion } from "../../lib/search";
@@ -100,31 +101,40 @@ export async function GET(request: Request) {
     "Link",
     "Źródło",
     "Pobrano",
+    "?r?d?o audytu lokalizacji",
+    "Zakres lokalizacji",
+    "Wymaga weryfikacji lokalizacji",
+    "PSE najnowszy dzie?",
   ];
   const rows = found.map((n) => {
     const cls = classifyInvestment(n.title, n.codes);
     const loc = guessLocation(n.title, n.buyer);
+    const audit = resolveNoticeLocationAudit(loc.voivodeship, n.buyer);
     const predict = scoreTenderForGridPredict(n.title, n.buyer, predictSignal);
     return [
-      n.id,
-      n.date,
-      deadlineLabel(n.deadlines, today, n.kind, n.deadlineType).replace(/^Termin (ofert|wniosków):? /, ""),
-      n.buyer,
-      shortTitle(n.title),
+      String(n.id ?? ""),
+      String(n.date ?? ""),
+      String(deadlineLabel(n.deadlines, today, n.kind, n.deadlineType).replace(/^Termin (ofert|wniosk?w):? /, "")),
+      String(n.buyer ?? ""),
+      String(shortTitle(n.title)),
       types(n.codes).join(", "),
-      cls.sector,
-      cls.confidence,
+      String(cls.sector ?? ""),
+      String(cls.confidence ?? ""),
       cls.needsReview ? "tak" : "nie",
-      loc.label,
-      loc.source,
-      loc.voivodeship,
-      loc.municipality,
-      isEnergy(n.title) ? "tak" : "do sprawdzenia",
-      String(predict.score),
-      predict.matchedBucket,
-      n.url,
-      "TED (Tenders Electronic Daily)",
-      (n as { seen?: string }).seen ?? today,
+      String(loc.label ?? ""),
+      String(loc.source ?? ""),
+      String(audit.voivodeship ?? ""),
+      String(loc.municipality ?? ""),
+      isEnergy(Array.isArray(n.codes) ? n.codes.join(" ") : String(n.codes ?? "")) ? "tak" : "nie",
+      String(predict.score ?? ""),
+      String(predict.matchedBucket ?? ""),
+      String(n.url ?? ""),
+      "TED",
+      new Date().toISOString(),
+      audit.location_source,
+      audit.scope,
+      audit.needs_review ? "tak" : "nie",
+      String(pseLatestDay ?? ""),
     ];
   });
 
