@@ -60,7 +60,7 @@ describe("lib/evidence", () => {
     assert.equal(parsed.items[0].dealId, "deal-test-01");
 
     const csv = serializeDealEvidenceCsv([card]);
-    assert.ok(csv.includes('"'=HYPERLINK'));
+    assert.ok(csv.includes('"\'=HYPERLINK'));
     assert.ok(!csv.includes("\n=HYPERLINK;"));
   });
 });
