@@ -51,6 +51,8 @@ export function loadHistory(file = FILE): (Notice & { seen: string })[] {
   if (file !== ":memory:" && !fs.existsSync(file)) return [];
   const db = new DatabaseSync(file);
   try {
+    const hasTable = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'notices'").get();
+    if (!hasTable) return [];
     return db.prepare("SELECT * FROM notices ORDER BY date DESC, id DESC").all().map((r: any) => ({
       id: r.id, date: r.date, title: r.title, buyer: r.buyer, url: r.url, procedure: r.proc ?? "", kind: r.kind ?? "", deadlineType: r.dl_type ?? "",
       value: r.value_amount != null ? { amount: Number(r.value_amount), currency: String(r.value_cur ?? "?"), basis: (r.value_basis ?? "total") as NoticeValue["basis"] } : undefined,

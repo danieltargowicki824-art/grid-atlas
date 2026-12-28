@@ -37,17 +37,26 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Par
   }
   let failed = false;
   let open: ReturnType<typeof latestVersions> = [];
+  let source: Awaited<ReturnType<typeof loadHistory>> | Awaited<ReturnType<typeof getNotices>> = [];
   try {
-      const hist = loadHistory();
-      const source = hist.length > 0 ? hist : await getNotices();
-      open = latestVersions(source)
-        .filter((n) => isActive(n, today))
-        .filter((n) => matchesRegion(guessLocation(n.title, n.buyer), { voivodeship: woj, municipality: gmina }))
-        .filter((n) => !bucket || scoreTenderForGridPredict(n.title, n.buyer, predictSignal).matchedBucket === bucket);
+    source = loadHistory();
+  } catch (err) {
+    console.error("[mapa] loadHistory failed:", err);
+  }
+  if (source.length === 0) {
+    try {
+      source = await getNotices();
     } catch (err) {
-      console.error("[mapa] loadHistory failed:", err);
+      console.error("[mapa] getNotices fallback failed:", err);
       failed = true;
     }
+  }
+  if (!failed) {
+    open = latestVersions(source)
+      .filter((n) => isActive(n, today))
+      .filter((n) => matchesRegion(guessLocation(n.title, n.buyer), { voivodeship: woj, municipality: gmina }))
+      .filter((n) => !bucket || scoreTenderForGridPredict(n.title, n.buyer, predictSignal).matchedBucket === bucket);
+  }
   const mapaHref = (nextBucket: string) => {
     const qs = new URLSearchParams();
     if (woj) qs.set("woj", woj);
