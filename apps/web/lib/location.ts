@@ -158,6 +158,20 @@ const KNOWN_PLACES: Array<{
   { match: /^jastrz[eę]b(i|iu|ie|ia|iem|e-zdr[oó]j|i-zdr[oó]j)?$/i, municipality: "Jastrzębie-Zdrój", voivodeship: "śląskie" },
   { match: /^gorz[oó]w(\s+wlkp\.?|\s+wielkopolski)?$/i, municipality: "Gorzów Wielkopolski", voivodeship: "lubuskie" },
   { match: /^ostr[oó]d(a|y|e|zie|ą|ę)$/i, municipality: "Ostróda", voivodeship: "warmińsko-mazurskie" },
+  { match: /^bobolic[eaąęuy]*$/i, municipality: "Bobolice", voivodeship: "zachodniopomorskie" },
+  { match: /^stalow[aąeęiówu]*$/i, municipality: "Stalowa Wola", voivodeship: "podkarpackie" },
+  { match: /^rud[aąeęiówu]*$/i, municipality: "Ruda Śląska", voivodeship: "śląskie" },
+  { match: /^siemianowic[eaąęich]*$/i, municipality: "Siemianowice Śląskie", voivodeship: "śląskie" },
+  { match: /^sochaczew(ie|a|u|em)?$/i, municipality: "Sochaczew", voivodeship: "mazowieckie" },
+  { match: /^tarnowsk[ieaąówych]*$/i, municipality: "Tarnowskie Góry", voivodeship: "śląskie" },
+  { match: /^jeziorsk[oaąue]*$/i, municipality: "Jeziorsko", voivodeship: "łódzkie" },
+  { match: /^zielon[aąeęóych]*$/i, municipality: "Zielona Góra", voivodeship: "lubuskie" },
+  { match: /^sok[oó]lk[aąęie]*$/i, municipality: "Sokółka", voivodeship: "podlaskie" },
+  { match: /^manow[oaąue]*$/i, municipality: "Manowo", voivodeship: "zachodniopomorskie" },
+  { match: /^grodzisk[aąeiuow]*$/i, municipality: "Grodzisk Mazowiecki", voivodeship: "mazowieckie" },
+  { match: /^ptaszkow[oaąue]*$/i, municipality: "Ptaszkowo", voivodeship: "wielkopolskie" },
+  { match: /^kotow[oaąue]*$/i, municipality: "Kotowo", voivodeship: "wielkopolskie" },
+  { match: /^łazienk[iaąów]*$/i, municipality: "Warszawa", voivodeship: "mazowieckie" },
 ];
 
 const VOIVODESHIP_STEMS: Array<{ stem: string; canonical: string }> = [
