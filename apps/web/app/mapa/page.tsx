@@ -1,4 +1,4 @@
-import { loadHistory } from "../../lib/db";
+﻿import { loadHistory } from "../../lib/db";
 import { getNotices } from "../../lib/ted";
 import { coordsFor } from "../../lib/coords";
 import { guessLocation, isNationalBuyer } from "../../lib/location";
@@ -6,7 +6,7 @@ import { matchesRegion } from "../../lib/search";
 import { latestVersions } from "../../lib/versions";
 import { deadlineLabel, isActive } from "../../lib/deadline";
 import { shortTitle } from "../../lib/classify";
-import { lastDays, loadRows, summarize } from "../../lib/pse";
+import { resolvePseWindow } from "../../lib/pse-window";
 import { buildGridPredictSignal, scoreTenderForGridPredict, type GridPredictSignal } from "../../lib/grid-predict";
 import PlMap, { type MapPoint } from "./map";
 import { GridShell } from "../../components/GridShell";
@@ -31,27 +31,11 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Par
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
   let predictSignal: GridPredictSignal = buildGridPredictSignal([]);
   let pseStatus: "ok" | "stale_window" | "empty" | "error" = "empty";
-  let pseLatestDay: string | null = null;
-  const pseWindow = lastDays(today, 7);
-  try {
-    const windowRows = loadRows(pseWindow);
-    const summaries = summarize(windowRows);
-    if (summaries.length > 0) {
-      predictSignal = buildGridPredictSignal(summaries);
-      const sortedSummaries = [...summaries].sort((a, b) => String(b.day ?? "").localeCompare(String(a.day ?? "")));
-      pseLatestDay = sortedSummaries[0]?.day ?? null;
-      pseStatus = "ok";
-    } else {
-      const recentRows = loadRows(lastDays(today, 60));
-      const recentSummaries = summarize(recentRows);
-      const sortedRecent = [...recentSummaries].sort((a, b) => String(b.day ?? "").localeCompare(String(a.day ?? "")));
-      pseLatestDay = sortedRecent[0]?.day ?? null;
-      pseStatus = pseLatestDay ? "stale_window" : "empty";
-    }
-  } catch (error) {
-    console.error(error);
-    pseStatus = "error";
-  }
+  const pseResult = resolvePseWindow(today);
+  const pseWindow = pseResult.windowDays;
+  const pseLatestDay = pseResult.latestDay;
+  const pseStatus = pseResult.status;
+  const sortedSummaries = pseResult.summaries;
   let failed = false;
   let open: ReturnType<typeof latestVersions> = [];
   let source: Awaited<ReturnType<typeof loadHistory>> | Awaited<ReturnType<typeof getNotices>> = [];
@@ -195,7 +179,7 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Par
           <p style={{ fontSize: 12, color: "#cbd5e1", marginTop: 0 }}>
             {predictSignal.rationale}
             {pseStatus === "stale_window" && (
-              <span>{" "}Brak wpisów pse_load w oknie {pseWindow[pseWindow.length - 1]}..{pseWindow[0]} (ostatni dzień w bazie: {pseLatestDay}).</span>
+              <span>{" "}Brak wpisów pse_load w oknie {pseWindow[pseWindow.length - 1]}..{pseWindow[0]} (ostatni dzień w bazie: {pseLatestDay ?? "brak"}).</span>
             )}
             {pseStatus === "empty" && (
               <span>{" "}Brak jakichkolwiek wpisów pse_load w bazie (0 rekordów).</span>
@@ -220,5 +204,7 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Par
     />
   );
 }
+
+
 
 

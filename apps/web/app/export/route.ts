@@ -8,7 +8,7 @@ import { newestDate } from "../../lib/fresh";
 import { loadHistory, saveHistory, unreadIds } from "../../lib/db";
 import { latestVersions } from "../../lib/versions";
 import { getNotices } from "../../lib/ted";
-import { lastDays, loadRows, summarize } from "../../lib/pse";
+import { resolvePseWindow } from "../../lib/pse-window";
 import { buildGridPredictSignal, scoreTenderForGridPredict, type GridPredictSignal } from "../../lib/grid-predict";
 
 export const dynamic = "force-dynamic";
@@ -28,27 +28,11 @@ export async function GET(request: Request) {
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
   let predictSignal: GridPredictSignal = buildGridPredictSignal([]);
   let pseStatus: "ok" | "stale_window" | "empty" | "error" = "empty";
-  let pseLatestDay: string | null = null;
-  const pseWindow = lastDays(today, 7);
-  try {
-    const windowRows = loadRows(pseWindow);
-    const summaries = summarize(windowRows);
-    if (summaries.length > 0) {
-      predictSignal = buildGridPredictSignal(summaries);
-      const sortedSummaries = [...summaries].sort((a, b) => String(b.day ?? "").localeCompare(String(a.day ?? "")));
-      pseLatestDay = sortedSummaries[0]?.day ?? null;
-      pseStatus = "ok";
-    } else {
-      const recentRows = loadRows(lastDays(today, 60));
-      const recentSummaries = summarize(recentRows);
-      const sortedRecent = [...recentSummaries].sort((a, b) => String(b.day ?? "").localeCompare(String(a.day ?? "")));
-      pseLatestDay = sortedRecent[0]?.day ?? null;
-      pseStatus = pseLatestDay ? "stale_window" : "empty";
-    }
-  } catch (error) {
-    console.error(error);
-    pseStatus = "error";
-  }
+  const pseResult = resolvePseWindow(today);
+  const pseWindow = pseResult.windowDays;
+  const pseLatestDay = pseResult.latestDay;
+  const pseStatus = pseResult.status;
+  const sortedSummaries = pseResult.summaries;
 
   let notices;
   try {
@@ -161,3 +145,5 @@ return new Response(toCsv([header, ...rows]), {
     },
   });
 }
+
+
