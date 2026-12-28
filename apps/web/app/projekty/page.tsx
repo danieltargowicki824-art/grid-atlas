@@ -316,7 +316,11 @@ const DEALS_STORAGE_KEY = "grid_atlas_origination_deals_v1";
 
 export default function ProjektyPage() {
   const [deals, setDeals] = useState<InvestmentDeal[]>(INITIAL_DEALS);
-  const [hydrated, setHydrated] = useState<boolean>(false);
+    const [registryCache, setRegistryCache] = useState<RegistryCacheStore>(() => new Map());
+  useEffect(() => {
+    setRegistryCache(loadRegistryCacheFromStorage());
+  }, []);
+const [hydrated, setHydrated] = useState<boolean>(false);
 
   useEffect(() => {
     try {
@@ -407,7 +411,7 @@ export default function ProjektyPage() {
 
   function downloadEvidencePack(format: "json" | "csv") {
     const checkedAt = new Date().toISOString();
-    const cards = filteredDeals.map((deal) => buildDealEvidenceCard(deal, checkedAt));
+    const cards = filteredDeals.map((deal) => buildDealEvidenceCard(deal, checkedAt, registryCache));
     const isJson = format === "json";
     const content = isJson
       ? serializeDealEvidenceJson(cards)
@@ -862,7 +866,7 @@ export default function ProjektyPage() {
                     <CopyDealSummaryButton deal={{ title: deal.title, sourceLabel: dealSource, woj: deal.gmina.voivodeship, gmina: deal.gmina.municipality, stageLabel: STAGE_LABELS[deal.stage], blockedCount: blockedPillars.length, pendingStepsCount: pendingMilestones.length + pendingSiteChecks.length, mapHref }} />
                   </div>
                 </div>
-                <DealEvidencePanel card={buildDealEvidenceCard(deal)} />
+                <DealEvidencePanel card={buildDealEvidenceCard(deal, undefined, registryCache)} />
               </article>
             );
           })

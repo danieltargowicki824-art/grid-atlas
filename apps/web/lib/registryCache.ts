@@ -108,3 +108,89 @@ export function lookupRegistryCache(
     fromCache: true,
   };
 }
+
+export const REGISTRY_DEFAULT_TTL_MS: Record<RegistrySource, number> = {
+  "OSD/PSE": 24 * 60 * 60 * 1000,
+  "MPZP/WZ": 7 * 24 * 60 * 60 * 1000,
+  "GUS/BDL": 30 * 24 * 60 * 60 * 1000,
+};
+
+export type RegistryCacheSnapshot = {
+  version: 1;
+  savedAt: string;
+  entries: RegistryCacheEntry[];
+};
+
+export function serializeRegistryCacheSnapshot(
+  store: RegistryCacheStore,
+  savedAt = new Date().toISOString()
+): RegistryCacheSnapshot {
+  return {
+    version: 1,
+    savedAt,
+    entries: Array.from(store.values()),
+  };
+}
+
+export function hydrateRegistryCacheStore(
+  raw: unknown
+): RegistryCacheStore {
+  if (!raw || typeof raw !== "object") {
+    return createRegistryCacheStore([]);
+  }
+  const candidate = raw as Partial<RegistryCacheSnapshot>;
+  if (candidate.version !== 1 || !Array.isArray(candidate.entries)) {
+    return createRegistryCacheStore([]);
+  }
+
+  const validEntries = candidate.entries.filter((entry): entry is RegistryCacheEntry => {
+    if (!entry || typeof entry !== "object") return false;
+    const validSource =
+      entry.source === "MPZP/WZ" ||
+      entry.source === "OSD/PSE" ||
+      entry.source === "GUS/BDL";
+    return (
+      validSource &&
+      typeof entry.teryt === "string" &&
+      entry.teryt.trim().length > 0 &&
+      typeof entry.summary === "string" &&
+      typeof entry.checkedAt === "string" &&
+      typeof entry.ttlMs === "number" &&
+      Number.isFinite(entry.ttlMs) &&
+      entry.ttlMs >= 0
+    );
+  });
+
+  return createRegistryCacheStore(validEntries);
+}
+
+export const REGISTRY_CACHE_STORAGE_KEY = "grid-atlas:registry-cache:v1";
+
+export function loadRegistryCacheFromStorage(): RegistryCacheStore {
+  if (typeof window === "undefined") {
+    return createRegistryCacheStore([]);
+  }
+  try {
+    const raw = window.localStorage.getItem(REGISTRY_CACHE_STORAGE_KEY);
+    if (!raw) return createRegistryCacheStore([]);
+    return hydrateRegistryCacheStore(JSON.parse(raw));
+  } catch {
+    return createRegistryCacheStore([]);
+  }
+}
+
+export function saveRegistryCacheToStorage(
+  store: RegistryCacheStore,
+  savedAt = new Date().toISOString()
+): void {
+  if (typeof window === "undefined") return;
+  try {
+    const snapshot = serializeRegistryCacheSnapshot(store, savedAt);
+    window.localStorage.setItem(
+      REGISTRY_CACHE_STORAGE_KEY,
+      JSON.stringify(snapshot)
+    );
+  } catch {
+    // Ignoruj b??dy kwoty/prywatnego trybu storage
+  }
+}
