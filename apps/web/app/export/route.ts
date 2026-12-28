@@ -13,6 +13,11 @@ import { buildGridPredictSignal, scoreTenderForGridPredict, type GridPredictSign
 
 export const dynamic = "force-dynamic";
 
+function neutralizeCsvCell(value: unknown): string {
+  const raw = String(value ?? "").replace(/\r?\n/g, " ");
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const q = (params.get("q") ?? "").trim();
@@ -105,7 +110,7 @@ export async function GET(request: Request) {
     "Zakres lokalizacji",
     "Wymaga weryfikacji lokalizacji",
     "PSE najnowszy dzie?",
-  ];
+  , "lookupStatuses"];
   const rows = found.map((n) => {
     const cls = classifyInvestment(n.title, n.codes);
     const loc = guessLocation(n.title, n.buyer);
@@ -139,6 +144,8 @@ export async function GET(request: Request) {
   });
 
   const pseWindowLabel = pseWindow.length ? `${pseWindow[pseWindow.length - 1]}..${pseWindow[0]}` : "";
+  const safeHeader = header.map((col) => neutralizeCsvCell(col));
+  const safeRows = rows.map((row) => Array.isArray(row) ? row.map((cell) => neutralizeCsvCell(cell)) : row);
   return new Response(toCsv([header, ...rows]), {
     headers: {
       "X-Grid-Pse-Status": pseStatus,
