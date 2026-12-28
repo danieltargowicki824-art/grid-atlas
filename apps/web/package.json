@@ -7,7 +7,7 @@
     "build": "next build",
     "test": "node --test",
     "test:evidence": "tsc ./lib/evidence.test.ts --outDir ./.test-dist --module commonjs --moduleResolution node --target es2022 --esModuleInterop --skipLibCheck && node -e \"require('fs').writeFileSync('./.test-dist/package.json','{\\\"type\\\":\\\"commonjs\\\"}')\" && node --test ./.test-dist/lib/evidence.test.js && node -e \"require('fs').rmSync('./.test-dist',{recursive:true,force:true})\"",
-    "test:export": "tsc ./lib/export-contract.test.ts --outDir ./.test-dist --module commonjs --moduleResolution node --target es2022 --esModuleInterop --skipLibCheck && node --test ./.test-dist/export-contract.test.js"
+    "test:export": "tsc ./lib/export-contract.test.ts --outDir ./.test-dist --module commonjs --moduleResolution node --target es2022 --esModuleInterop --skipLibCheck && node -e \"require('fs').writeFileSync('./.test-dist/package.json','{\\\"type\\\":\\\"commonjs\\\"}')\" && node --test ./.test-dist/export-contract.test.js && node -e \"require('fs').rmSync('./.test-dist',{recursive:true,force:true})\""
   },
   "dependencies": {
     "@types/leaflet": "^1.9.23",
