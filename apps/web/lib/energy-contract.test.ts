@@ -2,6 +2,7 @@
 import test from "node:test";
 import {
   assertNoZeroForMissing,
+  createMissingObservation,
   isValidTerytCode,
   normalizeMetricObservation,
   resolveHorizon,
@@ -77,6 +78,25 @@ test("normalizeMetricObservation enforces null on brak_danych and validates TERY
       observedAt: "2026",
       geo: { level: "teryt_gmina", code: "0000" },
       status: "pomiar",
+    }),
+  );
+});
+
+test("createMissingObservation builds canonical brak_danych record and rejects invalid geo", () => {
+  const obs = createMissingObservation("PSE", "2026-12-28", {
+    level: "teryt_gmina",
+    code: "3203084",
+    label: "Polanów",
+  });
+  assert.equal(obs.status, "brak_danych");
+  assert.equal(obs.value, null);
+  assert.equal(obs.unit, "brak");
+  assert.equal(obs.geo.code, "3203084");
+
+  assert.throws(() =>
+    createMissingObservation("PSE", "2026-12-28", {
+      level: "teryt_gmina",
+      code: "0000",
     }),
   );
 });
