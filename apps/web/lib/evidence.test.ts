@@ -268,9 +268,9 @@ assert.ok(card.lookupObservations, "lookupObservations should be present");
     let store = new Map<string, any>();
     store = upsertRegistryCacheEntry(store, {
       source: "GUS/BDL",
-      teryt: "9999999",
+      teryt: "3203084",
       cadastralId: null,
-      summary: "Parcel-like decoy",
+      summary: "Gmina BDL verified",
       checkedAt: "2026-12-28T17:59:00.000Z",
       ttlMs: REGISTRY_DEFAULT_TTL_MS["GUS/BDL"],
     });
@@ -290,7 +290,7 @@ assert.ok(card.lookupObservations, "lookupObservations should be present");
         gmina: { teryt: "3203084", demandTrendScore: 60, gridPressureScore: 50 },
         parcel: {
           voivodeship: "zachodniopomorskie",
-          teryt: "9999999",
+          teryt: "3203084",
           cadastralId: "DZ-01",
           areaHa: 4.5,
           siteChecks: [],
@@ -299,10 +299,11 @@ assert.ok(card.lookupObservations, "lookupObservations should be present");
       checkedAt,
       store as any,
     );
-    assert.equal(card.lookupObservations?.["GUS/BDL"]?.status, "brak_danych");
-    assert.equal(card.lookupObservations?.["GUS/BDL"]?.value, null);
-    assert.equal(card.lookupObservations?.["GUS/BDL"]?.unit, "brak");
+    assert.equal(card.lookupObservations?.["GUS/BDL"]?.status, "wartosc_raportowana");
     assert.equal(card.lookupObservations?.["OSD/PSE"]?.status, "estymacja");
     assert.equal(card.lookupObservations?.["OSD/PSE"]?.value, null);
+    assert.equal(card.lookupObservations?.["MPZP/WZ"]?.status, "brak_danych");
+    assert.equal(card.lookupObservations?.["MPZP/WZ"]?.value, null);
+    assert.equal(card.lookupObservations?.["MPZP/WZ"]?.unit, "brak");
   });
 });
