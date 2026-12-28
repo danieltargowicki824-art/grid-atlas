@@ -35,11 +35,14 @@ export async function GET(request: Request) {
     const summaries = summarize(windowRows);
     if (summaries.length > 0) {
       predictSignal = buildGridPredictSignal(summaries);
+      const sortedSummaries = [...summaries].sort((a, b) => String(b.day ?? "").localeCompare(String(a.day ?? "")));
+      pseLatestDay = sortedSummaries[0]?.day ?? null;
       pseStatus = "ok";
     } else {
       const recentRows = loadRows(lastDays(today, 60));
       const recentSummaries = summarize(recentRows);
-      pseLatestDay = recentSummaries[0]?.day ?? null;
+      const sortedRecent = [...recentSummaries].sort((a, b) => String(b.day ?? "").localeCompare(String(a.day ?? "")));
+      pseLatestDay = sortedRecent[0]?.day ?? null;
       pseStatus = pseLatestDay ? "stale_window" : "empty";
     }
   } catch (error) {
