@@ -176,3 +176,36 @@ describe("lib/evidence", () => {
     assert.equal(updated.size, 2);
   });
 });
+
+test("buildDealEvidenceCard populates lookupObservations for verified, stale, and missing entries", () => {
+  const card = buildDealEvidenceCard(
+    {
+      id: "deal-obs-1",
+      stage: "screening",
+      tech: "PV",
+      gmina: { teryt: "3203084", demandTrendScore: 60, gridPressureScore: 50 },
+      parcel: {
+        voivodeship: "zachodniopomorskie",
+        teryt: "3203084",
+        cadastralId: "DZ-01",
+        areaHa: 4.5,
+        siteChecks: [],
+      },
+    } as never,
+    "2026-12-28T17:00:00.000Z",
+    {
+      registryCache: {
+        "MPZP/WZ": { status: "verified", summary: "Plan OK", checkedAt: "2026-12-20T00:00:00.000Z" },
+        "OSD/PSE": { status: "stale", summary: "Dane starsze", checkedAt: "2026-01-01T00:00:00.000Z" },
+      },
+    } as never,
+  );
+
+  assert.equal(card.lookupObservations?.["MPZP/WZ"]?.status, "wartosc_raportowana");
+  assert.equal(card.lookupObservations?.["MPZP/WZ"]?.value, null);
+  assert.equal(card.lookupObservations?.["OSD/PSE"]?.status, "estymacja");
+  assert.equal(card.lookupObservations?.["OSD/PSE"]?.value, null);
+  assert.equal(card.lookupObservations?.["GUS/BDL"]?.status, "brak_danych");
+  assert.equal(card.lookupObservations?.["GUS/BDL"]?.value, null);
+  assert.equal(card.lookupObservations?.["GUS/BDL"]?.unit, "brak");
+});
