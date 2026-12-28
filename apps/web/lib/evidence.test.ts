@@ -259,5 +259,8 @@ assert.ok(card.lookupObservations, "lookupObservations should be present");
     assert.ok(csv.includes("lookupStatuses"));
     assert.ok(csv.includes("MPZP/WZ=wartosc_raportowana"));
     assert.ok(csv.includes("GUS/BDL=brak_danych"));
+    const injectedCard = { ...card, lookupObservations: { ...card.lookupObservations, "=CMD": { status: "brak_danych", value: null, unit: "brak" } } } as any;
+    const injectedCsv = serializeDealEvidenceCsv([injectedCard]);
+    assert.ok(!/;s*=CMD/.test(injectedCsv), "lookupStatuses must neutralize leading =");
   });
 });
