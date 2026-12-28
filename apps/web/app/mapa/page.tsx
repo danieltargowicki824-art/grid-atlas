@@ -30,10 +30,24 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Par
   const bucket = rawBucket === "BESS_OZE" || rawBucket === "HV_GRID" ? rawBucket : "";
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
   let predictSignal: GridPredictSignal = buildGridPredictSignal([]);
+  let pseStatus: "ok" | "stale_window" | "empty" | "error" = "empty";
+  let pseLatestDay: string | null = null;
+  const pseWindow = lastDays(today, 7);
   try {
-    predictSignal = buildGridPredictSignal(summarize(loadRows(lastDays(today, 7))));
+    const windowRows = loadRows(pseWindow);
+    const summaries = summarize(windowRows);
+    if (summaries.length > 0) {
+      predictSignal = buildGridPredictSignal(summaries);
+      pseStatus = "ok";
+    } else {
+      const recentRows = loadRows(lastDays(today, 60));
+      const recentSummaries = summarize(recentRows);
+      pseLatestDay = recentSummaries[0]?.day ?? null;
+      pseStatus = pseLatestDay ? "stale_window" : "empty";
+    }
   } catch (error) {
     console.error(error);
+    pseStatus = "error";
   }
   let failed = false;
   let open: ReturnType<typeof latestVersions> = [];
@@ -175,7 +189,18 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Par
           <div style={{ fontSize: 14, fontWeight: 700, color: "#58d68d", marginBottom: 4 }}>
             {predictSignal.focus} ({predictSignal.label})
           </div>
-          <p style={{ fontSize: 12, color: "#cbd5e1", marginTop: 0 }}>{predictSignal.rationale}</p>
+          <p style={{ fontSize: 12, color: "#cbd5e1", marginTop: 0 }}>
+            {predictSignal.rationale}
+            {pseStatus === "stale_window" && (
+              <span>{" "}Brak wpisów pse_load w oknie {pseWindow[pseWindow.length - 1]}..{pseWindow[0]} (ostatni dzień w bazie: {pseLatestDay}).</span>
+            )}
+            {pseStatus === "empty" && (
+              <span>{" "}Brak jakichkolwiek wpisów pse_load w bazie (0 rekordów).</span>
+            )}
+            {pseStatus === "error" && (
+              <span>{" "}Błąd odczytu tabeli pse_load.</span>
+            )}
+          </p>
           <div style={{ borderTop: "1px solid #223044", paddingTop: 10, marginTop: 10, fontSize: 12, color: "#9fb0c3" }}>
             <div>Ogólnopolskie / sieciowe: <strong>{nationalNoPlace.length}</strong></div>
             <div style={{ marginTop: 4 }}>Poza map&#261; (brak lokalizacji): <strong>{noPlace.length}</strong></div>
