@@ -87,7 +87,7 @@ export default function Home() {
 
         <footer style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", padding: "12px 18px", borderRadius: 14, background: "#0e1520", border: "1px solid #1d2b3f", fontSize: 12, color: "#8da2b8" }}>
           <span>Rdzeń: / (Start), /przetargi, /mapa</span>
-          <span>Środowisko: Railway (process.env.DEMO_MODE)</span>
+          <span>Środowisko: Railway ({isDemo ? "DEMO_MODE" : "LIVE"})</span>
         </footer>
       </div>
     </main>

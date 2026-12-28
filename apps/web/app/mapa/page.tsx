@@ -147,7 +147,12 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Par
             </span>
           </div>
           {failed && <p style={{ color: "#f87171" }}>Nie uda&#322;o si&#281; wczyta&#263; historii og&#322;osze&#324;.</p>}
-          <div className="ga-map-wrap"><PlMap points={points} /></div>
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", fontSize: 12, color: "#9fb0c3", marginBottom: 8 }}>
+  <span><strong style={{ color: "#34d399" }}>●</strong> &ge; 70 pkt</span>
+  <span><strong style={{ color: "#f59e0b" }}>●</strong> 40–69 pkt</span>
+  <span><strong style={{ color: "#67c3ff" }}>●</strong> &lt; 40 pkt</span>
+</div>
+<div className="ga-map-wrap"><PlMap points={points} /></div>
         </div>
       }
       right={

@@ -6,7 +6,7 @@
 .ga-nav a, .ga-nav span { font-size: 13px; padding: 6px 10px; border-radius: 6px; text-decoration: none; color: #9fb0c3; border: 1px solid transparent; }
 .ga-nav a[data-active="true"] { color: #fff; background: #19283a; border-color: #2f4b6b; }
 .ga-nav span[data-muted="true"] { opacity: 0.45; cursor: not-allowed; }
-.ga-grid3 { display: grid; grid-template-columns: 200px minmax(0, 1fr) 230px; gap: 12px; padding: 12px 18px; align-items: start; width: 100%; max-width: 100%; box-sizing: border-box; }
+.ga-grid3 { display: grid; grid-template-columns: 200px minmax(560px, 1fr) 230px; gap: 12px; padding: 12px 18px; align-items: start; width: 100%; max-width: 100%; box-sizing: border-box; }
 @media (max-width: 1100px) { .ga-grid3 { grid-template-columns: 1fr; } }
 .ga-panel { background: #111824; border: 1px solid #223044; border-radius: 10px; padding: 12px; min-width: 0; width: 100%; }
 .ga-panel h2 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #8da2b8; }
