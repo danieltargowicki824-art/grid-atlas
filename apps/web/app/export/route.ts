@@ -22,7 +22,27 @@ export async function GET(request: Request) {
   const bucket = rawBucket === "BESS_OZE" || rawBucket === "HV_GRID" ? rawBucket : "";
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
   let predictSignal: GridPredictSignal = buildGridPredictSignal([]);
-  try { predictSignal = buildGridPredictSignal(summarize(loadRows(lastDays(today, 7)))); } catch (error) { console.error(error); }
+  let pseStatus: "ok" | "stale_window" | "empty" | "error" = "empty";
+  let pseLatestDay: string | null = null;
+  const pseWindow = lastDays(today, 7);
+  try {
+    const windowRows = loadRows(pseWindow);
+    const summaries = summarize(windowRows);
+    if (summaries.length > 0) {
+      predictSignal = buildGridPredictSignal(summaries);
+      pseStatus = "ok";
+    } else {
+      const recentRows = loadRows(lastDays(today, 60));
+      const recentSummaries = summarize(recentRows);
+      pseLatestDay = recentSummaries[0]?.day ?? null;
+      pseStatus = pseLatestDay ? "stale_window" : "empty";
+    }
+  } catch (error) {
+    console.error(error);
+    pseStatus = "error";
+  }
+  void pseStatus;
+  void pseLatestDay;
 
   let notices;
   try {
