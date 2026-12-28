@@ -1,4 +1,5 @@
 ﻿import { loadHistory } from "../../lib/db";
+import { getNotices } from "../../lib/ted";
 import { coordsFor } from "../../lib/coords";
 import { guessLocation } from "../../lib/location";
 import { matchesRegion } from "../../lib/search";
@@ -37,14 +38,16 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Par
   let failed = false;
   let open: ReturnType<typeof latestVersions> = [];
   try {
-    open = latestVersions(loadHistory())
-      .filter((n) => isActive(n, today))
-      .filter((n) => matchesRegion(guessLocation(n.title, n.buyer), { voivodeship: woj, municipality: gmina }))
-      .filter((n) => !bucket || scoreTenderForGridPredict(n.title, n.buyer, predictSignal).matchedBucket === bucket);
-  } catch (err) {
-    console.error("[mapa] loadHistory failed:", err);
-    failed = true;
-  }
+      const hist = loadHistory();
+      const source = hist.length > 0 ? hist : await getNotices();
+      open = latestVersions(source)
+        .filter((n) => isActive(n, today))
+        .filter((n) => matchesRegion(guessLocation(n.title, n.buyer), { voivodeship: woj, municipality: gmina }))
+        .filter((n) => !bucket || scoreTenderForGridPredict(n.title, n.buyer, predictSignal).matchedBucket === bucket);
+    } catch (err) {
+      console.error("[mapa] loadHistory failed:", err);
+      failed = true;
+    }
   const mapaHref = (nextBucket: string) => {
     const qs = new URLSearchParams();
     if (woj) qs.set("woj", woj);
