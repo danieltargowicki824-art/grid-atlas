@@ -49,8 +49,13 @@ export default function PlMap({ points }: { points: MapPoint[] }) {
         marker.bindPopup(box, { maxWidth: 320 });
       }
     })();
+    const ro = typeof ResizeObserver !== "undefined" && ref.current
+      ? new ResizeObserver(() => { map?.invalidateSize({ animate: false }); })
+      : null;
+    if (ro && ref.current) ro.observe(ref.current);
     return () => {
       cancelled = true;
+      ro?.disconnect();
       map?.remove();
     };
   }, [points]);
