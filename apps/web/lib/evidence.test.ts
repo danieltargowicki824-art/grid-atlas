@@ -79,7 +79,7 @@ describe("lib/evidence", () => {
         source: "MPZP/WZ",
         teryt: "146501",
         cadastralId: "146501_1.0001.1/1",
-        summary: "MPZP przemys?owy/OZE",
+        summary: "MPZP przemysłowy/OZE",
         checkedAt: "2026-12-28T12:00:00.000Z",
         ttlMs: 24 * 60 * 60 * 1000,
       },
@@ -94,7 +94,7 @@ describe("lib/evidence", () => {
     ]);
 
     const card = buildDealEvidenceCard(makeDeal(), nowIso, store);
-    assert.ok(card.confirmedFacts.some((f) => f.includes("MPZP/WZ (cache)") && f.includes("MPZP przemys?owy/OZE")));
+    assert.ok(card.confirmedFacts.some((f) => f.includes("MPZP/WZ (cache)") && f.includes("MPZP przemysłowy/OZE")));
     assert.ok(card.missingEvidence.some((m) => m.includes("OSD/PSE") && m.includes("przeterminowany (nie zero)")));
     assert.ok(card.missingEvidence.some((m) => m.includes("GUS/BDL") && m.includes("brak w źródle (nie zero)")));
   });
@@ -145,7 +145,7 @@ describe("lib/evidence", () => {
         source: "OSD/PSE",
         teryt: "146501",
         cadastralId: "146501_1.0001.1/1",
-        summary: "Przy??cze 110 kV weryfikowane",
+        summary: "Przyłącze 110 kV weryfikowane",
         checkedAt: "2026-12-28T12:00:00.000Z",
         ttlMs: REGISTRY_DEFAULT_TTL_MS["OSD/PSE"],
       },
@@ -167,7 +167,7 @@ describe("lib/evidence", () => {
       source: "GUS/BDL",
       teryt: "146501",
       cadastralId: null,
-      summary: "Ludno?? potwierdzona",
+      summary: "Ludność potwierdzona",
       checkedAt: "2026-12-28T13:00:00.000Z",
       ttlMs: REGISTRY_DEFAULT_TTL_MS["GUS/BDL"],
     });

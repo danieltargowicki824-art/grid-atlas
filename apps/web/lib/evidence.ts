@@ -208,14 +208,14 @@ export function buildDealEvidenceCard(
   const totalChecks = deal.parcel.siteChecks.length;
 
   const confirmedFacts: string[] = [
-    `Teczka: ${deal.stage} ? technologia ${deal.tech}`,
-    `Dzia?ka: ${deal.parcel.areaHa} ha ? TERYT ${deal.parcel.teryt}`,
-    `Badania terenowe zamkni?te: ${completedChecks}/${totalChecks}`,
+    `Teczka: ${deal.stage} — technologia ${deal.tech}`,
+    `Działka: ${deal.parcel.areaHa} ha — TERYT ${deal.parcel.teryt}`,
+    `Badania terenowe zamknięte: ${completedChecks}/${totalChecks}`,
   ];
 
   const modeledSignals: string[] = [
-    `Sygna? popytu (model): ${deal.gmina.demandTrendScore}/100 ? nie jest faktem ?r?d?owym`,
-    `Presja sieciowa (model): ${deal.gmina.gridPressureScore}/100 ? wymaga potwierdzenia OSD/PSE`,
+    `Sygnał popytu (model): ${deal.gmina.demandTrendScore}/100 — nie jest faktem źródłowym`,
+    `Presja sieciowa (model): ${deal.gmina.gridPressureScore}/100 — wymaga potwierdzenia OSD/PSE`,
   ];
 
   const teryt = deal.parcel.teryt ?? deal.gmina.teryt;
@@ -261,7 +261,7 @@ export function buildDealEvidenceCard(
 
   if (completedChecks < totalChecks) {
     missingEvidence.unshift(
-      `Komplet bada? terenowych (${completedChecks}/${totalChecks} zamkni?te; odczyt: ${stamp})`
+      `Komplet badań terenowych (${completedChecks}/${totalChecks} zamknięte; odczyt: ${stamp})`
     );
   }
 

@@ -61,7 +61,7 @@ export function lookupRegistryCache(
       source: params.source,
       status: "missing_source",
       checkedAt: null,
-      summary: "brak w ?r?dle (nie zero)",
+      summary: "brak w źródle (nie zero)",
       fromCache: false,
     };
   }
@@ -79,7 +79,7 @@ export function lookupRegistryCache(
       source: params.source,
       status: "missing_source",
       checkedAt: null,
-      summary: "brak w ?r?dle (nie zero)",
+      summary: "brak w źródle (nie zero)",
       fromCache: false,
     };
   }
