@@ -3,7 +3,7 @@
 import {
   loadRegistryCacheFromStorage,
   type RegistryCacheStore,
-} from "@/lib/registryCache";
+} from "../../lib/registryCache";
 
 import { buildMapHref, detectDealSource, matchesAllSourcesQuery } from "../../lib/projekty-sources";
 import { CopyDealSummaryButton } from "../../components/CopyDealSummaryButton";
