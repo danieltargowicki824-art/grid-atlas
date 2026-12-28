@@ -113,16 +113,18 @@ describe("lib/evidence", () => {
       },
     ]);
 
+    const baseDeal = makeDeal();
     const dealWithoutParcelMatch = makeDeal({
       parcel: {
+        ...baseDeal.parcel,
         cadastralId: "146501_9.9999.9/9",
         teryt: "146501",
         areaHa: 2.5,
         siteChecks: [
           { id: "chk-1", kind: "other", label: "MPZP", status: "completed" },
           { id: "chk-2", kind: "access_grid_walk", label: "PSE", status: "in_progress" },
-        ] as InvestmentDeal["parcel"]["siteChecks"],
-      },
+        ],
+      } as InvestmentDeal["parcel"],
     });
 
     const card = buildDealEvidenceCard(dealWithoutParcelMatch, nowIso, store);
