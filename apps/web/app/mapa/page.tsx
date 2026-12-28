@@ -1,7 +1,7 @@
-﻿import { loadHistory } from "../../lib/db";
+import { loadHistory } from "../../lib/db";
 import { getNotices } from "../../lib/ted";
 import { coordsFor } from "../../lib/coords";
-import { guessLocation } from "../../lib/location";
+import { guessLocation, isNationalBuyer } from "../../lib/location";
 import { matchesRegion } from "../../lib/search";
 import { latestVersions } from "../../lib/versions";
 import { deadlineLabel, isActive } from "../../lib/deadline";
@@ -67,11 +67,13 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Par
   };
   const byCity = new Map<string, MapPoint>();
   const noPlace: typeof open = [];
+  const nationalNoPlace: typeof open = [];
   for (const n of open) {
     const city = guessLocation(n.title, n.buyer).municipality;
     const xy = coordsFor(city);
     if (!xy) {
-      noPlace.push(n);
+      if (isNationalBuyer(n.buyer, n.title)) nationalNoPlace.push(n);
+      else noPlace.push(n);
       continue;
     }
     const predict = scoreTenderForGridPredict(n.title, n.buyer, predictSignal);
@@ -175,7 +177,8 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Par
           </div>
           <p style={{ fontSize: 12, color: "#cbd5e1", marginTop: 0 }}>{predictSignal.rationale}</p>
           <div style={{ borderTop: "1px solid #223044", paddingTop: 10, marginTop: 10, fontSize: 12, color: "#9fb0c3" }}>
-            <div>Poza map&#261; (brak lokalizacji): <strong>{noPlace.length}</strong></div>
+            <div>Ogólnopolskie / sieciowe: <strong>{nationalNoPlace.length}</strong></div>
+            <div style={{ marginTop: 4 }}>Poza map&#261; (brak lokalizacji): <strong>{noPlace.length}</strong></div>
             <div style={{ marginTop: 6 }}>Aktywny koszyk: <strong>{bucket || "wszystkie"}</strong></div>
           </div>
         </div>
@@ -183,6 +186,7 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Par
       kpis={[
         { label: "Lokalizacje na mapie", value: String(points.length) },
         { label: "Aktywne ogłoszenia", value: String(open.length), accent: "#67c3ff" },
+        { label: "Ogólnopolskie", value: String(nationalNoPlace.length), accent: "#94a3b8" },
         { label: "Poza mapą", value: String(noPlace.length), accent: noPlace.length > 0 ? "#f59e0b" : "#58d68d" },
       ]}
     />

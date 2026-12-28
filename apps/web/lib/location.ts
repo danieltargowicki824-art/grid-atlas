@@ -277,6 +277,13 @@ function enrichAdmin(label: string, fullText: string, source: "tytuł" | "zamawi
 }
 
 
+
+const NATIONAL_BUYER_RX = /(wody polskie|generalna dyrekcja dr[óo]g krajowych|gddkia|pkp polskie linie kolejowe|pkp plk|energa-operator|tauron|enea|pge)/i;
+
+export function isNationalBuyer(buyer = "", title = ""): boolean {
+  return NATIONAL_BUYER_RX.test(`${buyer} ${title}`);
+}
+
 export function guessLocation(title: string, buyer = ""): LocationGuess {
   const combined = `${title} ${buyer}`;
   const fromTitle = [...title.matchAll(/\b(?:w|we|na|okolice|rejon)\s+([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+(?:\s+[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+)?)/g)]
