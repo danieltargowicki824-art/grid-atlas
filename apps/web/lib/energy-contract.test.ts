@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   assertNoZeroForMissing,
   isValidTerytCode,
+  normalizeMetricObservation,
   resolveHorizon,
   type MetricObservation,
 } from "./energy-contract.js";
@@ -43,4 +44,39 @@ test("isValidTerytCode enforces hierarchy lengths and rejects placeholders", () 
   assert.equal(isValidTerytCode("teryt_wojewodztwo", "320"), false);
   assert.equal(isValidTerytCode("teryt_gmina", "0000"), false);
   assert.equal(isValidTerytCode("obszar_dzialka", "  "), false);
+});
+
+test("normalizeMetricObservation enforces null on brak_danych and validates TERYT", () => {
+  const missing = normalizeMetricObservation({
+    value: undefined,
+    unit: "MWh",
+    source: "GUS_BDL",
+    observedAt: "2026",
+    geo: { level: "teryt_gmina", code: "3203084" },
+    status: "brak_danych",
+  });
+  assert.equal(missing.value, null);
+  assert.equal(missing.unit, "brak");
+
+  assert.throws(() =>
+    normalizeMetricObservation({
+      value: 0,
+      unit: "MWh",
+      source: "GUS_BDL",
+      observedAt: "2026",
+      geo: { level: "teryt_gmina", code: "3203084" },
+      status: "brak_danych",
+    }),
+  );
+
+  assert.throws(() =>
+    normalizeMetricObservation({
+      value: 12,
+      unit: "MW",
+      source: "PSE",
+      observedAt: "2026",
+      geo: { level: "teryt_gmina", code: "0000" },
+      status: "pomiar",
+    }),
+  );
 });

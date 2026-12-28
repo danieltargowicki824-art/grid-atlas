@@ -62,3 +62,103 @@ export interface EnergyBalanceProfile {
   // Jawne rozdzielenie: deficyt roczny energii nie oznacza dostępności przyłącza ani rentowności.
   annualEnergyBalanceNote: string;
 }
+
+export interface RawMetricInput {
+  value: number | null | undefined;
+  unit?: MetricObservation["unit"];
+  source: string;
+  observedAt: string;
+  geo: GeoScope;
+  status: MetricStatus;
+}
+
+export function normalizeMetricObservation(input: RawMetricInput): MetricObservation {
+  if (!isValidTerytCode(input.geo.level, input.geo.code)) {
+    throw new Error(`Invalid geo code for ${input.geo.level}: ${input.geo.code}`);
+  }
+
+  if (input.status === "brak_danych") {
+    if (input.value !== null && input.value !== undefined) {
+      throw new Error("Metric with status brak_danych cannot carry a numeric value.");
+    }
+    return {
+      value: null,
+      unit: "brak",
+      source: input.source.trim(),
+      observedAt: input.observedAt.trim(),
+      geo: {
+        level: input.geo.level,
+        code: input.geo.code.trim(),
+        ...(input.geo.label ? { label: input.geo.label.trim() } : {}),
+      },
+      status: "brak_danych",
+    };
+  }
+
+  const normalizedValue = input.value ?? null;
+  const observation: MetricObservation = {
+    value: normalizedValue,
+    unit: input.unit ?? "brak",
+    source: input.source.trim(),
+    observedAt: input.observedAt.trim(),
+    geo: {
+      level: input.geo.level,
+      code: input.geo.code.trim(),
+      ...(input.geo.label ? { label: input.geo.label.trim() } : {}),
+    },
+    status: input.status,
+  };
+
+  assertNoZeroForMissing(observation);
+  return observation;
+}
+
+export interface RawMetricInput {
+  value: number | null | undefined;
+  unit?: MetricObservation["unit"];
+  source: string;
+  observedAt: string;
+  geo: GeoScope;
+  status: MetricStatus;
+}
+
+export function normalizeMetricObservation(input: RawMetricInput): MetricObservation {
+  if (!isValidTerytCode(input.geo.level, input.geo.code)) {
+    throw new Error(`Invalid geo code for ${input.geo.level}: ${input.geo.code}`);
+  }
+
+  if (input.status === "brak_danych") {
+    if (input.value !== null && input.value !== undefined) {
+      throw new Error("Metric with status brak_danych cannot carry a numeric value.");
+    }
+    return {
+      value: null,
+      unit: "brak",
+      source: input.source.trim(),
+      observedAt: input.observedAt.trim(),
+      geo: {
+        level: input.geo.level,
+        code: input.geo.code.trim(),
+        ...(input.geo.label ? { label: input.geo.label.trim() } : {}),
+      },
+      status: "brak_danych",
+    };
+  }
+
+  const normalizedValue = input.value ?? null;
+  const observation: MetricObservation = {
+    value: normalizedValue,
+    unit: input.unit ?? "brak",
+    source: input.source.trim(),
+    observedAt: input.observedAt.trim(),
+    geo: {
+      level: input.geo.level,
+      code: input.geo.code.trim(),
+      ...(input.geo.label ? { label: input.geo.label.trim() } : {}),
+    },
+    status: input.status,
+  };
+
+  assertNoZeroForMissing(observation);
+  return observation;
+}
