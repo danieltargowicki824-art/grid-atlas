@@ -5,6 +5,7 @@ import {
   serializeDealEvidenceCsv,
   serializeDealEvidenceJson,
 } from "./evidence";
+import { toCsv } from "./csv";
 import type { InvestmentDeal } from "./origination";
 import {
   createRegistryCacheStore,
@@ -305,5 +306,23 @@ assert.ok(card.lookupObservations, "lookupObservations should be present");
     assert.equal(card.lookupObservations?.["MPZP/WZ"]?.status, "brak_danych");
     assert.equal(card.lookupObservations?.["MPZP/WZ"]?.value, null);
     assert.equal(card.lookupObservations?.["MPZP/WZ"]?.unit, "brak");
+  });
+
+  it("enforces 24-column semicolon CSV contract without triple quotes or zero masking", () => {
+    const header = Array.from({ length: 23 }, (_, i) => `Col${i + 1}`).concat("lookupStatuses");
+    const row = Array.from({ length: 23 }, (_, i) => (i === 22 ? "" : `val${i + 1}`)).concat(
+      "OSD/PSE=brak_danych|LOC=inferred|REVIEW=tak"
+    );
+    const csv = toCsv([header, row]);
+    assert.ok(!csv.includes('"""'), "CSV must not contain triple quotes");
+    const lines = csv.replace(/^\uFEFF/, "").trim().split(/\r?\n/);
+    assert.equal(lines.length, 2);
+    const hCols = lines[0].split(";");
+    const rCols = lines[1].split(";");
+    assert.equal(hCols.length, 24);
+    assert.equal(rCols.length, 24);
+    assert.equal(hCols[23], "lookupStatuses");
+    assert.equal(rCols[22], "");
+    assert.match(rCols[23], /^OSD\/PSE=[^|]+\|LOC=[^|]+\|REVIEW=(tak|nie)$/);
   });
 });
