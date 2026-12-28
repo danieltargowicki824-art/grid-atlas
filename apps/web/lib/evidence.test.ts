@@ -263,4 +263,46 @@ assert.ok(card.lookupObservations, "lookupObservations should be present");
     const injectedCsv = serializeDealEvidenceCsv([injectedCard]);
     assert.ok(!/;s*=CMD/.test(injectedCsv), "lookupStatuses must neutralize leading =");
   });
+  it("keeps GUS/BDL scoped to gmina teryt while OSD/PSE falls back to estimation after TTL", () => {
+    const checkedAt = "2026-12-28T18:00:00.000Z";
+    let store = new Map<string, any>();
+    store = upsertRegistryCacheEntry(store, {
+      source: "GUS/BDL",
+      teryt: "9999999",
+      cadastralId: null,
+      summary: "Parcel-like decoy",
+      checkedAt: "2026-12-28T17:59:00.000Z",
+      ttlMs: REGISTRY_DEFAULT_TTL_MS["GUS/BDL"],
+    });
+    store = upsertRegistryCacheEntry(store, {
+      source: "OSD/PSE",
+      teryt: "3203084",
+      cadastralId: "DZ-01",
+      summary: "Expired grid check",
+      checkedAt: "2020-01-01T00:00:00.000Z",
+      ttlMs: 1000,
+    });
+    const card = buildDealEvidenceCard(
+      {
+        id: "deal-scope-1",
+        stage: "screening",
+        tech: "PV",
+        gmina: { teryt: "3203084", demandTrendScore: 60, gridPressureScore: 50 },
+        parcel: {
+          voivodeship: "zachodniopomorskie",
+          teryt: "9999999",
+          cadastralId: "DZ-01",
+          areaHa: 4.5,
+          siteChecks: [],
+        },
+      } as any,
+      checkedAt,
+      store as any,
+    );
+    assert.equal(card.lookupObservations?.["GUS/BDL"]?.status, "brak_danych");
+    assert.equal(card.lookupObservations?.["GUS/BDL"]?.value, null);
+    assert.equal(card.lookupObservations?.["GUS/BDL"]?.unit, "brak");
+    assert.equal(card.lookupObservations?.["OSD/PSE"]?.status, "estymacja");
+    assert.equal(card.lookupObservations?.["OSD/PSE"]?.value, null);
+  });
 });
