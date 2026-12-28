@@ -45,3 +45,195 @@ export const DEFAULT_EVIDENCE: EvidenceItem[] = [
     summary: "Wstępny scoring lokalizacji — przed inwestycją zweryfikuj warunki przyłączenia u OSD."
   }
 ];
+
+import type { Notice, NoticeValue } from "./ted";
+import { coordsFor } from "./coords";
+import { guessLocation } from "./location";
+
+export type ConfidenceLevel = "verified" | "national" | "needs_audit";
+
+export type ProjectEvidenceCard = {
+  id: string;
+  url: string;
+  date: string;
+  checkedAt: string;
+  title: string;
+  buyer: string;
+  codes: string[];
+  procedure?: string;
+  kind?: string;
+  horizon: "now" | "future" | "unclear";
+  horizonReason: string;
+  value:
+    | {
+        status: "confirmed";
+        amount: number;
+        currency: string;
+        basis: NoticeValue["basis"];
+      }
+    | { status: "missing" };
+  location: {
+    municipality: string;
+    source: string;
+    confidence: ConfidenceLevel;
+  };
+  confirmedSources: string[];
+  missingEvidence: string[];
+  completenessLabel: string;
+};
+
+const ALL_EVIDENCE_SLOTS = [
+  "Ogłoszenie / zamawiający",
+  "Wartość z podstawą (proc/lot/total)",
+  "Lokalizacja potwierdzona",
+  "Status umowy / etap postępowania",
+  "Kontekst rynku i ograniczeń (GUS/MPZP/PSE)",
+] as const;
+
+export function buildEvidenceCard(
+  notice: Pick<
+    Notice,
+    "id" | "url" | "date" | "title" | "buyer" | "codes" | "procedure" | "kind" | "value"
+  >,
+  checkedAt = new Date().toISOString()
+): ProjectEvidenceCard {
+  const title = (notice.title ?? "").trim() || "Brak tytułu w źródle";
+  const buyer = (notice.buyer ?? "").trim() || "Brak zamawiającego w źródle";
+  const codes = Array.isArray(notice.codes) ? notice.codes.filter(Boolean) : [];
+  const loc = guessLocation(title, buyer);
+
+  const confidence: ConfidenceLevel =
+    loc.municipality === "ogólnopolskie"
+      ? "national"
+      : coordsFor(loc.municipality)
+        ? "verified"
+        : "needs_audit";
+
+  const isGridOrPlant = codes.some((c) => c.startsWith("4525") || c.startsWith("4523"));
+
+  let horizon: ProjectEvidenceCard["horizon"] = "now";
+  let horizonReason = "Standardowe zamówienie/projekt bez kodu korytarza sieciowego";
+
+  if (confidence === "needs_audit") {
+    horizon = "unclear";
+    horizonReason = "Brak potwierdzonych współrzędnych — wymaga ręcznego audytu";
+  } else if (isGridOrPlant) {
+    horizon = "future";
+    horizonReason = "Kody 4523*/4525* — sygnał infrastruktury/korytarza, nie gotowy popyt lokalny";
+  }
+
+  const confirmedSources: string[] = ["Ogłoszenie / zamawiający"];
+  const missingEvidence: string[] = [
+    "Status umowy / etap postępowania",
+    "Kontekst rynku i ograniczeń (GUS/MPZP/PSE)",
+  ];
+
+  const value: ProjectEvidenceCard["value"] =
+    notice.value && typeof notice.value.amount === "number"
+      ? { status: "confirmed", ...notice.value }
+      : { status: "missing" };
+
+  if (value.status === "confirmed") {
+    confirmedSources.push("Wartość z podstawą (proc/lot/total)");
+  } else {
+    missingEvidence.unshift("Wartość z podstawą (proc/lot/total)");
+  }
+
+  if (confidence === "verified") {
+    confirmedSources.push("Lokalizacja potwierdzona");
+  } else {
+    missingEvidence.push(
+      confidence === "national"
+        ? "Lokalizacja ogólnopolska (brak gminy)"
+        : "Lokalizacja wymaga audytu"
+    );
+  }
+
+  return {
+    id: notice.id,
+    url: notice.url,
+    date: notice.date,
+    checkedAt,
+    title,
+    buyer,
+    codes,
+    procedure: notice.procedure,
+    kind: notice.kind,
+    horizon,
+    horizonReason,
+    value,
+    location: {
+      municipality: loc.municipality,
+      source: loc.source,
+      confidence,
+    },
+    confirmedSources,
+    missingEvidence,
+    completenessLabel: `${confirmedSources.length}/${ALL_EVIDENCE_SLOTS.length}`,
+  };
+}
+
+import type { InvestmentDeal } from "./origination";
+
+export type DealEvidenceCard = {
+  dealId: string;
+  title: string;
+  municipality: string;
+  voivodeship: string;
+  teryt: string;
+  checkedAt: string;
+  confirmedFacts: string[];
+  modeledSignals: string[];
+  missingEvidence: string[];
+  completenessLabel: string;
+};
+
+export function buildDealEvidenceCard(
+  deal: InvestmentDeal,
+  checkedAt = new Date().toISOString()
+): DealEvidenceCard {
+  const confirmedFacts: string[] = [
+    `Gmina: ${deal.gmina.municipality} (${deal.gmina.voivodeship})`,
+    `TERYT: ${deal.gmina.teryt}`,
+    `Działka: ${deal.parcel.cadastralId} (${deal.parcel.areaHa} ha)`,
+  ];
+
+  if (typeof deal.parcel.leaseRatePlnHaYear === "number") {
+    confirmedFacts.push(`Stawka dzierżawy: ${deal.parcel.leaseRatePlnHaYear} PLN/ha/rok`);
+  }
+
+  const completedChecks = deal.parcel.siteChecks.filter((c) => c.status === "completed").length;
+  if (completedChecks > 0) {
+    confirmedFacts.push(`Wykonane badania terenowe: ${completedChecks}/${deal.parcel.siteChecks.length}`);
+  }
+
+  const modeledSignals: string[] = [
+    `Model popytu (demandTrendScore): ${deal.gmina.demandTrendScore} (aktualizacja ${deal.gmina.updatedAt})`,
+    `Model sieci (gridPressureScore): ${deal.gmina.gridPressureScore} (aktualizacja ${deal.gmina.updatedAt})`,
+  ];
+
+  const missingEvidence: string[] = [
+    "MPZP / decyzja WZ (potwierdzenie prawne)",
+    "Warunki przyłączenia OSD/PSE (potwierdzona moc MW)",
+    "Demografia i rynek pracy (GUS/BDL)",
+  ];
+
+  if (completedChecks < deal.parcel.siteChecks.length) {
+    missingEvidence.unshift("Komplet badań terenowych (część w toku/planie)");
+  }
+
+  const totalSlots = confirmedFacts.length + missingEvidence.length;
+
+  return {
+    dealId: deal.id,
+    title: deal.title,
+    municipality: deal.gmina.municipality,
+    voivodeship: deal.gmina.voivodeship,
+    teryt: deal.gmina.teryt,
+    checkedAt,
+    confirmedFacts,
+    modeledSignals,
+    missingEvidence,
+    completenessLabel: `${confirmedFacts.length}/${totalSlots}`,
+  };
+}

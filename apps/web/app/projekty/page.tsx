@@ -1,8 +1,10 @@
-"use client";
+﻿"use client";
 
 import { buildMapHref, detectDealSource, matchesAllSourcesQuery } from "../../lib/projekty-sources";
 import { CopyDealSummaryButton } from "../../components/CopyDealSummaryButton";
 import { DealAttentionBadge, LocationConfidenceBadge } from "../../components/DealStatusBadges";
+import { buildDealEvidenceCard } from "../../lib/evidence";
+import { DealEvidencePanel } from "../../components/DealEvidencePanel";
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -820,6 +822,7 @@ export default function ProjektyPage() {
                     <CopyDealSummaryButton deal={{ title: deal.title, sourceLabel: dealSource, woj: deal.gmina.voivodeship, gmina: deal.gmina.municipality, stageLabel: STAGE_LABELS[deal.stage], blockedCount: blockedPillars.length, pendingStepsCount: pendingMilestones.length + pendingSiteChecks.length, mapHref }} />
                   </div>
                 </div>
+                <DealEvidencePanel card={buildDealEvidenceCard(deal)} />
               </article>
             );
           })
@@ -828,3 +831,4 @@ export default function ProjektyPage() {
     </main>
   );
 }
+
