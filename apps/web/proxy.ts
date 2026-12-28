@@ -16,7 +16,7 @@ export function proxy(request: NextRequest) {
     });
   }
   if (d === "blocked") {
-    return new NextResponse("Ta strona jest wyłączona w wersji demo.", { status: 404 });
+    return new NextResponse("Ta strona jest wyłączona w wersji demo.", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   }
   return new NextResponse("Tryb demo źle skonfigurowany (hasło min. 8 znaków).", { status: 503 });
 }
