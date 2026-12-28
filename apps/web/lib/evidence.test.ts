@@ -28,9 +28,9 @@ function makeDeal(overrides: Partial<InvestmentDeal> = {}): InvestmentDeal {
       teryt: "146501",
       areaHa: 2.5,
       siteChecks: [
-        { id: "chk-1", label: "MPZP", status: "completed" },
-        { id: "chk-2", label: "PSE", status: "pending" },
-      ],
+          { id: "chk-1", kind: "other", label: "MPZP", status: "completed" },
+          { id: "chk-2", kind: "access_grid_walk", label: "PSE", status: "in_progress" },
+        ] as InvestmentDeal["parcel"]["siteChecks"],
     },
     milestones: [],
     ...overrides,
@@ -119,9 +119,9 @@ describe("lib/evidence", () => {
         teryt: "146501",
         areaHa: 2.5,
         siteChecks: [
-          { id: "chk-1", label: "MPZP", status: "completed" },
-          { id: "chk-2", label: "PSE", status: "pending" },
-        ],
+          { id: "chk-1", kind: "other", label: "MPZP", status: "completed" },
+          { id: "chk-2", kind: "access_grid_walk", label: "PSE", status: "in_progress" },
+        ] as InvestmentDeal["parcel"]["siteChecks"],
       },
     });
 
