@@ -199,7 +199,7 @@ export function buildDealEvidenceCard(
   checkedAt = new Date().toISOString()
 ): DealEvidenceCard {
   const stamp = formatAuditStamp(checkedAt);
-  const completedChecks = deal.parcel.siteChecks.filter((c) => c.status === "done").length;
+  const completedChecks = deal.parcel.siteChecks.filter((c) => c.status === "completed").length;
   const totalChecks = deal.parcel.siteChecks.length;
 
   const confirmedFacts: string[] = [
@@ -209,8 +209,8 @@ export function buildDealEvidenceCard(
   ];
 
   const modeledSignals: string[] = [
-    `Sygna? popytu (model): ${deal.demandTrendScore}/100 ? nie jest faktem ?r?d?owym`,
-    `Presja sieciowa (model): ${deal.gridPressureScore}/100 ? wymaga potwierdzenia OSD/PSE`,
+    `Sygna? popytu (model): ${deal.gmina.demandTrendScore}/100 ? nie jest faktem ?r?d?owym`,
+    `Presja sieciowa (model): ${deal.gmina.gridPressureScore}/100 ? wymaga potwierdzenia OSD/PSE`,
   ];
 
   const missingEvidence: string[] = [
