@@ -1,4 +1,10 @@
 ﻿import type { EvidenceItem } from "../types/evidence";
+import {
+  createMissingObservation,
+  isValidTerytCode,
+  normalizeMetricObservation,
+  type MetricObservation,
+} from "./energy-contract";
 
 export const VOIV_EVIDENCE: Record<string, EvidenceItem[]> = {
   mazowieckie: [
@@ -79,6 +85,7 @@ export type ProjectEvidenceCard = {
   };
   confirmedSources: string[];
   missingEvidence: string[];
+  lookupObservations?: Record<string, MetricObservation | null>;
   completenessLabel: string;
 };
 
@@ -198,6 +205,57 @@ function formatAuditStamp(iso: string): string {
   return parsed.toISOString().replace("T", " ").slice(0, 16) + " UTC";
 }
 
+function resolveEvidenceGeo(teryt: string, cadastralId?: string) {
+  const trimmedTeryt = teryt.trim();
+  if (isValidTerytCode("teryt_gmina", trimmedTeryt)) {
+    return { level: "teryt_gmina" as const, code: trimmedTeryt };
+  }
+  if (isValidTerytCode("teryt_powiat", trimmedTeryt)) {
+    return { level: "teryt_powiat" as const, code: trimmedTeryt };
+  }
+  if (isValidTerytCode("teryt_wojewodztwo", trimmedTeryt)) {
+    return { level: "teryt_wojewodztwo" as const, code: trimmedTeryt };
+  }
+  const fallbackCode = (cadastralId ?? "").trim();
+  if (isValidTerytCode("obszar_dzialka", fallbackCode)) {
+    return { level: "obszar_dzialka" as const, code: fallbackCode };
+  }
+  return null;
+}
+
+function buildLookupObservation(
+  source: "MPZP/WZ" | "OSD/PSE" | "GUS/BDL",
+  lookup: { status: string; checkedAt?: string },
+  stamp: string,
+  teryt: string,
+  cadastralId?: string,
+): MetricObservation | null {
+  const geo = resolveEvidenceGeo(teryt, cadastralId);
+  if (!geo) return null;
+  const observedAt = lookup.checkedAt ?? stamp;
+  if (lookup.status === "verified") {
+    return normalizeMetricObservation({
+      value: null,
+      unit: "brak",
+      source,
+      observedAt,
+      geo,
+      status: "wartosc_raportowana",
+    });
+  }
+  if (lookup.status === "stale") {
+    return normalizeMetricObservation({
+      value: null,
+      unit: "brak",
+      source,
+      observedAt,
+      geo,
+      status: "estymacja",
+    });
+  }
+  return createMissingObservation(source, observedAt, geo);
+}
+
 export function buildDealEvidenceCard(
   deal: InvestmentDeal,
   checkedAt = new Date().toISOString(),
@@ -240,6 +298,7 @@ export function buildDealEvidenceCard(
   });
 
   const missingEvidence: string[] = [];
+  const lookupObservations: Record<string, MetricObservation | null> = {};
 
   if (mpzpLookup.status === "verified") {
     confirmedFacts.push(`MPZP/WZ (cache): ${mpzpLookup.summary} [odczyt: ${formatAuditStamp(mpzpLookup.checkedAt ?? checkedAt)}]`);
