@@ -291,9 +291,10 @@ const BUYER_CITY_FALLBACKS: Array<{ rx: RegExp; municipality: string; voivodeshi
   { rx: /powiat lubelski/i, municipality: "Lublin", voivodeship: "lubelskie", label: "Lublin" },
   { rx: /powiat sandomierski/i, municipality: "Sandomierz", voivodeship: "świętokrzyskie", label: "Sandomierz" },
   { rx: /powiat sok[óo]lsk/i, municipality: "Sokółka", voivodeship: "podlaskie", label: "Sokółka" },
-  { rx: /port gda[ńn]sk/i, municipality: "Gdańsk", voivodeship: "pomorskie", label: "Gdańsk" },
+  { rx: /portu?\s+gda[ńn]sk/i, municipality: "Gdańsk", voivodeship: "pomorskie", label: "Gdańsk" },
   { rx: /muzeum [łl]azienki kr[óo]lewskie|ministerstwo finans[óo]w|komenda g[łl][óo]wna policji/i, municipality: "Warszawa", voivodeship: "mazowieckie", label: "Warszawa" },
   { rx: /nadle[śs]nictwo daleszyce/i, municipality: "Daleszyce", voivodeship: "świętokrzyskie", label: "Daleszyce" },
+  { rx: /wysokiem mazowieckiem|zak[łl]ad wodoci[aą]g[óo]w, kanalizacji i energetyki cieplnej/i, municipality: "Wysokie Mazowieckie", voivodeship: "podlaskie", label: "Wysokie Mazowieckie" },
   { rx: /podkarpacki zarz[aą]d dr[óo]g wojew[óo]dzkich/i, municipality: "Rzeszów", voivodeship: "podkarpackie", label: "Rzeszów" },
 ];
 
@@ -305,7 +306,9 @@ export function guessLocation(title: string, buyer = ""): LocationGuess {
   if (fromTitle) {
     const label = fromTitle;
     const admin = enrichAdmin(label, combined, "tytuł");
-    return { label, ...admin, source: "tytuł", estimated: true, verified: false };
+    if (admin.municipality && admin.municipality !== "nieokreślona") {
+      return { label, ...admin, source: "tytuł", estimated: true, verified: false };
+    }
   }
 
   const fromBuyer = buyer.match(/\b(?:Urząd\s+(?:Miasta|Gminy|Marszałkowski)\s+(?:w\s+|we\s+)?|Gmina\s+|Miasto\s+)([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+(?:\s+[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+)?)/i);
@@ -345,17 +348,6 @@ export function guessLocation(title: string, buyer = ""): LocationGuess {
     }
   }
 
-  const buyerFb = BUYER_CITY_FALLBACKS.find((fb) => fb.rx.test(combined));
-  if (buyerFb) {
-    return {
-      label: buyerFb.label,
-      municipality: buyerFb.municipality,
-      voivodeship: buyerFb.voivodeship,
-      source: "zamawiający",
-      estimated: true,
-      verified: false,
-    };
-  }
 
   return {
     label: "nieokreślona",
