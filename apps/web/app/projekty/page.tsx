@@ -425,9 +425,10 @@ const [hydrated, setHydrated] = useState<boolean>(false);
     return base.filter((d) => {
       if (selectedSource !== "ALL" && detectDealSource(d) !== selectedSource) return false;
       if (tedOnlyFilter && detectDealSource(d) !== "TED") return false;
+      if (auditScopeFilter !== "all" && resolveNoticeLocationAudit(d).scope !== auditScopeFilter) return false;
       return matchesAllSourcesQuery(d, query);
     });
-  }, [deals, techFilter, stageFilter, voivodeshipFilter, query, tedOnlyFilter, selectedSource]);
+  }, [deals, techFilter, stageFilter, voivodeshipFilter, query, tedOnlyFilter, selectedSource, auditScopeFilter]);
 
   
   function handleRefreshRegistry(
