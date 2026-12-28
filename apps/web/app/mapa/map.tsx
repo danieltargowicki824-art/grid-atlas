@@ -54,5 +54,5 @@ export default function PlMap({ points }: { points: MapPoint[] }) {
       map?.remove();
     };
   }, [points]);
-  return <div ref={ref} style={{ height: 480, width: "100%", borderRadius: 8 }} role="img" aria-label="Mapa Polski z punktami przetargów" />;
+  return <div ref={ref} style={{ minHeight: 620, height: "calc(100vh - 230px)", width: "100%", borderRadius: 8 }} role="img" aria-label="Mapa Polski z punktami przetargów" />;
 }
