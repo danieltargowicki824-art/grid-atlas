@@ -436,12 +436,12 @@ const [hydrated, setHydrated] = useState<boolean>(false);
     source: "MPZP/WZ" | "OSD/PSE" | "GUS/BDL",
     summary: string
   ) {
-    const teryt = deal.parcel?.teryt ?? deal.gmina.teryt;
-    if (!teryt) return;
+    const teryt = source === "GUS/BDL" ? deal.gmina.teryt : (deal.parcel?.teryt ?? deal.gmina.teryt);
+    if (!teryt || !String(teryt).trim()) return;
     const checkedAt = new Date().toISOString();
     const nextCache = upsertRegistryCacheEntry(registryCache, {
       source,
-      teryt,
+      teryt: String(teryt).trim(),
       cadastralId: source === "GUS/BDL" ? null : (deal.parcel?.cadastralId ?? null),
       summary,
       checkedAt,
