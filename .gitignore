@@ -17,3 +17,5 @@ Thumbs.db
 data/
 backups/
 apps/web/tsconfig.tsbuildinfo
+
+apps/web/.geo-audit.json
