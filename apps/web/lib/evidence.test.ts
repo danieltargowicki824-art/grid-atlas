@@ -21,10 +21,13 @@ function makeDeal(overrides: Partial<InvestmentDeal> = {}): InvestmentDeal {
       demandTrendScore: 82,
       gridPressureScore: 64,
     },
-    siteChecks: [
-      { id: "chk-1", label: "MPZP", status: "completed" },
-      { id: "chk-2", label: "PSE", status: "pending" },
-    ],
+    parcel: {
+      cadastralId: "146501_1.0001.1/1",
+      siteChecks: [
+        { id: "chk-1", label: "MPZP", status: "completed" },
+        { id: "chk-2", label: "PSE", status: "pending" },
+      ],
+    },
     milestones: [],
     ...overrides,
   } as InvestmentDeal;
