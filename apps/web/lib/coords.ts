@@ -155,6 +155,11 @@ export const CITY_COORDS: Record<string, [number, number]> = {
   Krągola: [52.2756, 18.2042],
   Lubieszów: [51.8492, 15.0589],
   Złotów: [53.3619, 17.0419],
+  "Bobolice": [53.9561, 16.5972],
+  "Czerwonak": [52.4956, 16.9939],
+  "Manowo": [54.1292, 16.3175],
+  "Grodzisk Mazowiecki": [52.1061, 20.6306],
+  "Daleszyce": [50.8039, 20.8069],
 };
 
 export function coordsFor(municipality: string): [number, number] | undefined {

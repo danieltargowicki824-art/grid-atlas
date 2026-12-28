@@ -284,6 +284,18 @@ export function isNationalBuyer(buyer = "", title = ""): boolean {
   return NATIONAL_BUYER_RX.test(`${buyer} ${title}`);
 }
 
+
+const BUYER_CITY_FALLBACKS: Array<{ rx: RegExp; municipality: string; voivodeship: string; label: string }> = [
+  { rx: /gorz[óo]w wielkopolski/i, municipality: "Gorzów Wielkopolski", voivodeship: "lubuskie", label: "Gorzów Wielkopolski" },
+  { rx: /stalowowolsk/i, municipality: "Stalowa Wola", voivodeship: "podkarpackie", label: "Stalowa Wola" },
+  { rx: /powiat lubelski/i, municipality: "Lublin", voivodeship: "lubelskie", label: "Lublin" },
+  { rx: /powiat sandomierski/i, municipality: "Sandomierz", voivodeship: "świętokrzyskie", label: "Sandomierz" },
+  { rx: /powiat sok[óo]lsk/i, municipality: "Sokółka", voivodeship: "podlaskie", label: "Sokółka" },
+  { rx: /port gda[ńn]sk/i, municipality: "Gdańsk", voivodeship: "pomorskie", label: "Gdańsk" },
+  { rx: /muzeum [łl]azienki kr[óo]lewskie|ministerstwo finans[óo]w|komenda g[łl][óo]wna policji/i, municipality: "Warszawa", voivodeship: "mazowieckie", label: "Warszawa" },
+  { rx: /nadle[śs]nictwo daleszyce/i, municipality: "Daleszyce", voivodeship: "świętokrzyskie", label: "Daleszyce" },
+];
+
 export function guessLocation(title: string, buyer = ""): LocationGuess {
   const combined = `${title} ${buyer}`;
   const fromTitle = [...title.matchAll(/\b(?:w|we|na|okolice|rejon)\s+([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+(?:\s+[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+)?)/g)]
@@ -312,6 +324,19 @@ export function guessLocation(title: string, buyer = ""): LocationGuess {
         label: cleaned,
         municipality: known.municipality,
         voivodeship: known.voivodeship,
+        source: "zamawiający",
+        estimated: true,
+        verified: false,
+      };
+    }
+  }
+
+  for (const fb of BUYER_CITY_FALLBACKS) {
+    if (fb.rx.test(combined)) {
+      return {
+        label: fb.label,
+        municipality: fb.municipality,
+        voivodeship: fb.voivodeship,
         source: "zamawiający",
         estimated: true,
         verified: false,
