@@ -1,4 +1,4 @@
-.ga-shell { min-height: 100vh; background: #0b1017; color: #e6edf3; font-family: system-ui, -apple-system, sans-serif; }
+.ga-shell { width: 100%; max-width: none; min-height: 100vh; }
 .ga-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: #111824; border-bottom: 1px solid #223044; }
 .ga-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.04em; }
 .ga-badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: #16324f; color: #67c3ff; border: 1px solid #295c8a; }
@@ -6,9 +6,9 @@
 .ga-nav a, .ga-nav span { font-size: 13px; padding: 6px 10px; border-radius: 6px; text-decoration: none; color: #9fb0c3; border: 1px solid transparent; }
 .ga-nav a[data-active="true"] { color: #fff; background: #19283a; border-color: #2f4b6b; }
 .ga-nav span[data-muted="true"] { opacity: 0.45; cursor: not-allowed; }
-.ga-grid3 { display: grid; grid-template-columns: 220px minmax(0, 1fr) 250px; gap: 12px; padding: 12px 18px; align-items: start; }
+.ga-grid3 { display: grid; grid-template-columns: 200px minmax(0, 1fr) 230px; gap: 12px; padding: 12px 18px; align-items: start; }
 @media (max-width: 1100px) { .ga-grid3 { grid-template-columns: 1fr; } }
-.ga-panel { background: #111824; border: 1px solid #223044; border-radius: 10px; padding: 12px; min-width: 0; }
+.ga-panel { background: #111824; border: 1px solid #223044; border-radius: 10px; padding: 12px; min-width: 0; width: 100%; }
 .ga-panel h2 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #8da2b8; }
 .ga-tiles { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important; gap: 10px !important; }
 .ga-map-wrap { width: 100%; }
@@ -18,3 +18,5 @@
 .ga-kpi { background: #111824; border: 1px solid #223044; border-radius: 10px; padding: 12px; }
 .ga-kpi-val { font-size: 24px; font-weight: 700; color: #58d68d; }
 .ga-kpi-lbl { font-size: 12px; color: #8da2b8; margin-top: 4px; }
+
+.ga-map-wrap, .ga-map-wrap > div { width: 100% !important; max-width: none !important; }
