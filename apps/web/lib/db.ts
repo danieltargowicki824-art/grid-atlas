@@ -1,8 +1,7 @@
-import path from "node:path";
 // Historia przetargów w pliku SQLite (wbudowane w Node, nic nie trzeba instalować)
 import { DatabaseSync } from "node:sqlite";
-import fs, { mkdirSync } from "node:fs";
-import { dirname, join } from "node:path";
+import fs from "node:fs";
+import path, { join } from "node:path";
 import type { Notice, NoticeValue } from "./ted";
 
 const FILE = process.env.GRID_ATLAS_DB || join(process.cwd(), "..", "..", "data", "grid-atlas.db");
@@ -30,8 +29,7 @@ function ensureSchema(db: any) {
 }
 
 export function saveHistory(notices: Notice[], now: string, file = FILE): { total: number; since: string } {
-  if (file !== ":memory:") mkdirSync(dirname(file), { recursive: true });
-  fs.mkdirSync(path.dirname(file), { recursive: true });
+  if (file !== ":memory:") fs.mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
   ensureSchema(db);
   try {
