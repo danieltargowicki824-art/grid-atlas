@@ -2,6 +2,9 @@
 
 import {
   loadRegistryCacheFromStorage,
+  REGISTRY_DEFAULT_TTL_MS,
+  saveRegistryCacheToStorage,
+  upsertRegistryCacheEntry,
   type RegistryCacheStore,
 } from "../../lib/registryCache";
 
@@ -413,6 +416,27 @@ const [hydrated, setHydrated] = useState<boolean>(false);
       return matchesAllSourcesQuery(d, query);
     });
   }, [deals, techFilter, stageFilter, voivodeshipFilter, query, tedOnlyFilter, selectedSource]);
+
+  
+  function handleRefreshRegistry(
+    deal: (typeof deals)[number],
+    source: "MPZP/WZ" | "OSD/PSE" | "GUS/BDL",
+    summary: string
+  ) {
+    const teryt = deal.parcel?.teryt ?? deal.gmina.teryt;
+    if (!teryt) return;
+    const checkedAt = new Date().toISOString();
+    const nextCache = upsertRegistryCacheEntry(registryCache, {
+      source,
+      teryt,
+      cadastralId: source === "GUS/BDL" ? null : (deal.parcel?.cadastralId ?? null),
+      summary,
+      checkedAt,
+      ttlMs: REGISTRY_DEFAULT_TTL_MS[source],
+    });
+    setRegistryCache(nextCache);
+    saveRegistryCacheToStorage(nextCache, checkedAt);
+  }
 
   function downloadEvidencePack(format: "json" | "csv") {
     const checkedAt = new Date().toISOString();
@@ -871,7 +895,10 @@ const [hydrated, setHydrated] = useState<boolean>(false);
                     <CopyDealSummaryButton deal={{ title: deal.title, sourceLabel: dealSource, woj: deal.gmina.voivodeship, gmina: deal.gmina.municipality, stageLabel: STAGE_LABELS[deal.stage], blockedCount: blockedPillars.length, pendingStepsCount: pendingMilestones.length + pendingSiteChecks.length, mapHref }} />
                   </div>
                 </div>
-                <DealEvidencePanel card={buildDealEvidenceCard(deal, undefined, registryCache)} />
+                <DealEvidencePanel
+                  card={buildDealEvidenceCard(deal, undefined, registryCache)}
+                  onRefreshRegistry={(source, summary) => handleRefreshRegistry(deal, source, summary)}
+                />
               </article>
             );
           })

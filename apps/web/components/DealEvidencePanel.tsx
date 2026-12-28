@@ -27,7 +27,13 @@ function downloadFile(filename: string, content: string, mimeType: string) {
   URL.revokeObjectURL(url);
 }
 
-export function DealEvidencePanel({ card }: { card: DealEvidenceCard }) {
+export function DealEvidencePanel({
+  card,
+  onRefreshRegistry,
+}: {
+  card: DealEvidenceCard;
+  onRefreshRegistry?: (source: "MPZP/WZ" | "OSD/PSE" | "GUS/BDL", summary: string) => void;
+}) {
   const handleExportJson = () => {
     downloadFile(
       `evidence-${card.dealId}-${card.teryt}.json`,
