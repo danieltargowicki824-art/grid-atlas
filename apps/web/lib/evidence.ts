@@ -188,38 +188,41 @@ export type DealEvidenceCard = {
   completenessLabel: string;
 };
 
+function formatAuditStamp(iso: string): string {
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return iso;
+  return parsed.toISOString().replace("T", " ").slice(0, 16) + " UTC";
+}
+
 export function buildDealEvidenceCard(
   deal: InvestmentDeal,
   checkedAt = new Date().toISOString()
 ): DealEvidenceCard {
+  const stamp = formatAuditStamp(checkedAt);
+  const completedChecks = deal.parcel.siteChecks.filter((c) => c.status === "done").length;
+  const totalChecks = deal.parcel.siteChecks.length;
+
   const confirmedFacts: string[] = [
-    `Gmina: ${deal.gmina.municipality} (${deal.gmina.voivodeship})`,
-    `TERYT: ${deal.gmina.teryt}`,
-    `Działka: ${deal.parcel.cadastralId} (${deal.parcel.areaHa} ha)`,
+    `Teczka: ${deal.stage} ? technologia ${deal.tech}`,
+    `Dzia?ka: ${deal.parcel.areaHa} ha ? TERYT ${deal.parcel.teryt}`,
+    `Badania terenowe zamkni?te: ${completedChecks}/${totalChecks}`,
   ];
 
-  if (typeof deal.parcel.leaseRatePlnHaYear === "number") {
-    confirmedFacts.push(`Stawka dzierżawy: ${deal.parcel.leaseRatePlnHaYear} PLN/ha/rok`);
-  }
-
-  const completedChecks = deal.parcel.siteChecks.filter((c) => c.status === "completed").length;
-  if (completedChecks > 0) {
-    confirmedFacts.push(`Wykonane badania terenowe: ${completedChecks}/${deal.parcel.siteChecks.length}`);
-  }
-
   const modeledSignals: string[] = [
-    `Model popytu (demandTrendScore): ${deal.gmina.demandTrendScore} (aktualizacja ${deal.gmina.updatedAt})`,
-    `Model sieci (gridPressureScore): ${deal.gmina.gridPressureScore} (aktualizacja ${deal.gmina.updatedAt})`,
+    `Sygna? popytu (model): ${deal.demandTrendScore}/100 ? nie jest faktem ?r?d?owym`,
+    `Presja sieciowa (model): ${deal.gridPressureScore}/100 ? wymaga potwierdzenia OSD/PSE`,
   ];
 
   const missingEvidence: string[] = [
-    "MPZP / decyzja WZ (potwierdzenie prawne)",
-    "Warunki przyłączenia OSD/PSE (potwierdzona moc MW)",
-    "Demografia i rynek pracy (GUS/BDL)",
+    `MPZP / decyzja WZ [status: brak w ?r?dle (nie zero); odczyt: ${stamp}]`,
+    `Warunki przy??czenia OSD/PSE [status: brak w ?r?dle (nie zero); odczyt: ${stamp}]`,
+    `Demografia i rynek pracy GUS/BDL [status: brak w ?r?dle (nie zero); odczyt: ${stamp}]`,
   ];
 
-  if (completedChecks < deal.parcel.siteChecks.length) {
-    missingEvidence.unshift("Komplet badań terenowych (część w toku/planie)");
+  if (completedChecks < totalChecks) {
+    missingEvidence.unshift(
+      `Komplet bada? terenowych (${completedChecks}/${totalChecks} zamkni?te; odczyt: ${stamp})`
+    );
   }
 
   const totalSlots = confirmedFacts.length + missingEvidence.length;
@@ -227,9 +230,9 @@ export function buildDealEvidenceCard(
   return {
     dealId: deal.id,
     title: deal.title,
-    municipality: deal.gmina.municipality,
-    voivodeship: deal.gmina.voivodeship,
-    teryt: deal.gmina.teryt,
+    municipality: deal.parcel.municipality,
+    voivodeship: deal.parcel.voivodeship,
+    teryt: deal.parcel.teryt,
     checkedAt,
     confirmedFacts,
     modeledSignals,
