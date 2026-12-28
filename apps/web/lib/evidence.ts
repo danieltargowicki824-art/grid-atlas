@@ -174,6 +174,10 @@ export function buildEvidenceCard(
 }
 
 import type { InvestmentDeal } from "./origination";
+import {
+  lookupRegistryCache,
+  type RegistryCacheStore,
+} from "./registryCache";
 
 export type DealEvidenceCard = {
   dealId: string;
@@ -196,7 +200,8 @@ function formatAuditStamp(iso: string): string {
 
 export function buildDealEvidenceCard(
   deal: InvestmentDeal,
-  checkedAt = new Date().toISOString()
+  checkedAt = new Date().toISOString(),
+  registryCache?: RegistryCacheStore
 ): DealEvidenceCard {
   const stamp = formatAuditStamp(checkedAt);
   const completedChecks = deal.parcel.siteChecks.filter((c) => c.status === "completed").length;
@@ -213,11 +218,46 @@ export function buildDealEvidenceCard(
     `Presja sieciowa (model): ${deal.gmina.gridPressureScore}/100 ? wymaga potwierdzenia OSD/PSE`,
   ];
 
-  const missingEvidence: string[] = [
-    `MPZP / decyzja WZ [status: brak w ?r?dle (nie zero); odczyt: ${stamp}]`,
-    `Warunki przy??czenia OSD/PSE [status: brak w ?r?dle (nie zero); odczyt: ${stamp}]`,
-    `Demografia i rynek pracy GUS/BDL [status: brak w ?r?dle (nie zero); odczyt: ${stamp}]`,
-  ];
+  const teryt = deal.parcel.teryt ?? deal.gmina.teryt;
+  const cadastralId = deal.parcel.cadastralId;
+
+  const mpzpLookup = lookupRegistryCache(registryCache, {
+    source: "MPZP/WZ",
+    teryt,
+    cadastralId,
+    nowIso: checkedAt,
+  });
+  const pseLookup = lookupRegistryCache(registryCache, {
+    source: "OSD/PSE",
+    teryt,
+    cadastralId,
+    nowIso: checkedAt,
+  });
+  const gusLookup = lookupRegistryCache(registryCache, {
+    source: "GUS/BDL",
+    teryt,
+    nowIso: checkedAt,
+  });
+
+  const missingEvidence: string[] = [];
+
+  if (mpzpLookup.status === "verified") {
+    confirmedFacts.push(`MPZP/WZ (cache): ${mpzpLookup.summary} [odczyt: ${formatAuditStamp(mpzpLookup.checkedAt ?? checkedAt)}]`);
+  } else {
+    missingEvidence.push(`MPZP/WZ [status: ${mpzpLookup.status === "stale" ? "przeterminowany (nie zero)" : "brak w ?r?dle (nie zero)"}; ${mpzpLookup.summary}; odczyt: ${stamp}]`);
+  }
+
+  if (pseLookup.status === "verified") {
+    confirmedFacts.push(`OSD/PSE (cache): ${pseLookup.summary} [odczyt: ${formatAuditStamp(pseLookup.checkedAt ?? checkedAt)}]`);
+  } else {
+    missingEvidence.push(`OSD/PSE [status: ${pseLookup.status === "stale" ? "przeterminowany (nie zero)" : "brak w ?r?dle (nie zero)"}; ${pseLookup.summary}; odczyt: ${stamp}]`);
+  }
+
+  if (gusLookup.status === "verified") {
+    confirmedFacts.push(`GUS/BDL (cache): ${gusLookup.summary} [odczyt: ${formatAuditStamp(gusLookup.checkedAt ?? checkedAt)}]`);
+  } else {
+    missingEvidence.push(`GUS/BDL [status: ${gusLookup.status === "stale" ? "przeterminowany (nie zero)" : "brak w ?r?dle (nie zero)"}; ${gusLookup.summary}; odczyt: ${stamp}]`);
+  }
 
   if (completedChecks < totalChecks) {
     missingEvidence.unshift(

@@ -6,6 +6,7 @@ import {
   serializeDealEvidenceJson,
 } from "./evidence";
 import type { InvestmentDeal } from "./origination";
+import { createRegistryCacheStore } from "./registryCache";
 
 function makeDeal(overrides: Partial<InvestmentDeal> = {}): InvestmentDeal {
   return {
@@ -63,5 +64,32 @@ describe("lib/evidence", () => {
     const csv = serializeDealEvidenceCsv([card]);
     assert.ok(csv.includes('"\'=HYPERLINK'));
     assert.ok(!csv.includes("\n=HYPERLINK;"));
+  });
+
+  it("uses registryCache for verified vs stale vs missing_source without zero fallback", () => {
+    const nowIso = "2026-12-28T14:04:00.000Z";
+    const store = createRegistryCacheStore([
+      {
+        source: "MPZP/WZ",
+        teryt: "146501",
+        cadastralId: "146501_1.0001.1/1",
+        summary: "MPZP przemys?owy/OZE",
+        checkedAt: "2026-12-28T12:00:00.000Z",
+        ttlMs: 24 * 60 * 60 * 1000,
+      },
+      {
+        source: "OSD/PSE",
+        teryt: "146501",
+        cadastralId: "146501_1.0001.1/1",
+        summary: "Rezerwa 15 MW",
+        checkedAt: "2026-12-20T12:00:00.000Z",
+        ttlMs: 24 * 60 * 60 * 1000,
+      },
+    ]);
+
+    const card = buildDealEvidenceCard(makeDeal(), nowIso, store);
+    assert.ok(card.confirmedFacts.some((f) => f.includes("MPZP/WZ (cache)") && f.includes("MPZP przemys?owy/OZE")));
+    assert.ok(card.missingEvidence.some((m) => m.includes("OSD/PSE") && m.includes("przeterminowany (nie zero)")));
+    assert.ok(card.missingEvidence.some((m) => m.includes("GUS/BDL") && m.includes("brak w ?r?dle (nie zero)")));
   });
 });
