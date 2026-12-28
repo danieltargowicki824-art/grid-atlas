@@ -337,6 +337,7 @@ export function buildDealEvidenceCard(
     modeledSignals,
     missingEvidence,
     completenessLabel: `${confirmedFacts.length}/${totalSlots}`,
+    lookupObservations,
   };
 }
 

@@ -177,13 +177,14 @@ describe("lib/evidence", () => {
   });
 
   it("populates lookupObservations for verified, stale, and missing entries", () => {
+    const nowIso = new Date().toISOString();
     let store = new Map<string, any>();
     store = upsertRegistryCacheEntry(store, {
       source: "MPZP/WZ",
       teryt: "3203084",
       cadastralId: "DZ-01",
       summary: "Plan OK",
-      checkedAt: "2026-12-28T16:50:00.000Z",
+      checkedAt: nowIso,
       ttlMs: REGISTRY_DEFAULT_TTL_MS["MPZP/WZ"],
     });
     store = upsertRegistryCacheEntry(store, {
@@ -191,7 +192,7 @@ describe("lib/evidence", () => {
       teryt: "3203084",
       cadastralId: "DZ-01",
       summary: "Dane starsze",
-      checkedAt: "2025-01-01T00:00:00.000Z",
+      checkedAt: "2024-01-01T00:00:00.000Z",
       ttlMs: REGISTRY_DEFAULT_TTL_MS["OSD/PSE"],
     });
 
@@ -209,16 +210,18 @@ describe("lib/evidence", () => {
           siteChecks: [],
         },
       } as any,
-      "2026-12-28T17:00:00.000Z",
+      nowIso,
       store as any,
     ) as any;
 
-    assert.equal(card.lookupObservations?.["MPZP/WZ"]?.status, "wartosc_raportowana");
-    assert.equal(card.lookupObservations?.["MPZP/WZ"]?.value, null);
-    assert.equal(card.lookupObservations?.["OSD/PSE"]?.status, "estymacja");
-    assert.equal(card.lookupObservations?.["OSD/PSE"]?.value, null);
-    assert.equal(card.lookupObservations?.["GUS/BDL"]?.status, "brak_danych");
-    assert.equal(card.lookupObservations?.["GUS/BDL"]?.value, null);
-    assert.equal(card.lookupObservations?.["GUS/BDL"]?.unit, "brak");
+    console.log("DEBUG_LOOKUP_OBS:", JSON.stringify(card.lookupObservations));
+    assert.ok(card.lookupObservations, "lookupObservations should be present");
+    assert.equal(card.lookupObservations["MPZP/WZ"]?.status, "wartosc_raportowana");
+    assert.equal(card.lookupObservations["MPZP/WZ"]?.value, null);
+    assert.equal(card.lookupObservations["OSD/PSE"]?.status, "estymacja");
+    assert.equal(card.lookupObservations["OSD/PSE"]?.value, null);
+    assert.equal(card.lookupObservations["GUS/BDL"]?.status, "brak_danych");
+    assert.equal(card.lookupObservations["GUS/BDL"]?.value, null);
+    assert.equal(card.lookupObservations["GUS/BDL"]?.unit, "brak");
   });
 });
