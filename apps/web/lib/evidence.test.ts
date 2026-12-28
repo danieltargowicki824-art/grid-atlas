@@ -92,4 +92,42 @@ describe("lib/evidence", () => {
     assert.ok(card.missingEvidence.some((m) => m.includes("OSD/PSE") && m.includes("przeterminowany (nie zero)")));
     assert.ok(card.missingEvidence.some((m) => m.includes("GUS/BDL") && m.includes("brak w ?r?dle (nie zero)")));
   });
+
+  it("falls back to gmina teryt for GUS/BDL and parcel-less MPZP/WZ lookups", () => {
+    const nowIso = "2026-12-28T14:04:00.000Z";
+    const store = createRegistryCacheStore([
+      {
+        source: "GUS/BDL",
+        teryt: "146501",
+        summary: "Bezrobocie 2.1%, dynamika zatrudnienia dodatnia",
+        checkedAt: "2026-12-28T10:00:00.000Z",
+        ttlMs: 7 * 24 * 60 * 60 * 1000,
+      },
+      {
+        source: "MPZP/WZ",
+        teryt: "146501",
+        cadastralId: null,
+        summary: "Studium / MPZP na poziomie gminy",
+        checkedAt: "2026-12-28T13:00:00.000Z",
+        ttlMs: 24 * 60 * 60 * 1000,
+      },
+    ]);
+
+    const dealWithoutParcelMatch = makeDeal({
+      parcel: {
+        cadastralId: "146501_9.9999.9/9",
+        teryt: "146501",
+        areaHa: 2.5,
+        siteChecks: [
+          { id: "chk-1", label: "MPZP", status: "completed" },
+          { id: "chk-2", label: "PSE", status: "pending" },
+        ],
+      },
+    });
+
+    const card = buildDealEvidenceCard(dealWithoutParcelMatch, nowIso, store);
+    assert.ok(card.confirmedFacts.some((f) => f.includes("GUS/BDL (cache)") && f.includes("2.1%")));
+    assert.ok(card.confirmedFacts.some((f) => f.includes("MPZP/WZ (cache)") && f.includes("gminy")));
+    assert.ok(card.missingEvidence.some((m) => m.includes("OSD/PSE") && m.includes("brak w ?r?dle (nie zero)")));
+  });
 });
