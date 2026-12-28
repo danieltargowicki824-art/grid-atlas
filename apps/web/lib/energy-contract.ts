@@ -1,0 +1,64 @@
+﻿export type MetricStatus =
+  | "pomiar"
+  | "wartosc_raportowana"
+  | "estymacja"
+  | "prognoza"
+  | "brak_danych";
+
+export type GeoLevel = "teryt_gmina" | "teryt_powiat" | "teryt_wojewodztwo" | "obszar_dzialka";
+
+export interface GeoScope {
+  level: GeoLevel;
+  code: string;
+  label?: string;
+}
+
+export interface MetricObservation {
+  value: number | null;
+  unit: "MW" | "MWh" | "GWh" | "PLN_MWh" | "pct" | "brak";
+  source: string;
+  observedAt: string; // ISO date or period
+  geo: GeoScope;
+  status: MetricStatus;
+}
+
+export interface HorizonWindow {
+  anchorYear: number;
+  forecastStartYear: number;
+  forecastEndYear: number;
+}
+
+export function resolveHorizon(now: Date = new Date()): HorizonWindow {
+  const anchorYear = now.getUTCFullYear();
+  return {
+    anchorYear,
+    forecastStartYear: anchorYear + 1,
+    forecastEndYear: anchorYear + 5,
+  };
+}
+
+export function assertNoZeroForMissing(obs: MetricObservation): void {
+  if (obs.status === "brak_danych" && obs.value !== null) {
+    throw new Error("Metric with status brak_danych must have null value, never 0 or number.");
+  }
+}
+export function isValidTerytCode(level: GeoLevel, code: string): boolean {
+  const normalized = code.trim();
+  if (level === "teryt_wojewodztwo") return /^\d{2}$/.test(normalized);
+  if (level === "teryt_powiat") return /^\d{4}$/.test(normalized);
+  if (level === "teryt_gmina") return /^\d{7}$/.test(normalized);
+  return normalized.length >= 3;
+}
+
+export type AssetTechnology = "pv" | "wind_onshore" | "bess" | "hybrid";
+
+export interface EnergyBalanceProfile {
+  technology: AssetTechnology;
+  connectionCapacityMw: MetricObservation;
+  peakPowerMw: MetricObservation;
+  grossGenerationMwh: MetricObservation;
+  gridImportMwh: MetricObservation;
+  selfConsumptionMwh: MetricObservation;
+  // Jawne rozdzielenie: deficyt roczny energii nie oznacza dostępności przyłącza ani rentowności.
+  annualEnergyBalanceNote: string;
+}
