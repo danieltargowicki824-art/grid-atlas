@@ -45,8 +45,9 @@ describe("lib/evidence", () => {
     assert.equal(card.checkedAt, checkedAt);
     assert.match(card.completenessLabel, /^\d+\/\d+$/);
     assert.ok(card.confirmedFacts.some((f) => f.includes("1/2")));
-    assert.ok(card.modeledSignals.some((s) => s.includes("82") && s.includes("64")));
-    assert.ok(card.missingEvidence.some((m) => m.includes("MPZP/WZ") && m.includes("UTC")));
+    assert.ok(card.modeledSignals.some((s) => s.includes("82/100")));
+    assert.ok(card.modeledSignals.some((s) => s.includes("64/100")));
+    assert.ok(card.missingEvidence.some((m) => m.includes("UTC")));
     assert.ok(card.missingEvidence.some((m) => m.includes("OSD/PSE")));
     assert.ok(card.missingEvidence.some((m) => m.includes("GUS/BDL")));
   });

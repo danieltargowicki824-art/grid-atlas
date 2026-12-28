@@ -241,8 +241,8 @@ export function buildDealEvidenceCard(
   };
 }
 
-function escapeCsvCell(value: string): string {
-  const normalized = value.replace(/\r?\n/g, " ");
+function escapeCsvCell(value: string | null | undefined): string {
+  const normalized = String(value ?? "").replace(/\r?\n/g, " ");
   const safe = /^[=+\-@\t\r]/.test(normalized) ? `'${normalized}` : normalized;
   return `"${safe.replace(/"/g, '""')}"`;
 }
