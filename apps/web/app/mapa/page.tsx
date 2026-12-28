@@ -30,7 +30,6 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Par
   const bucket = rawBucket === "BESS_OZE" || rawBucket === "HV_GRID" ? rawBucket : "";
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
   let predictSignal: GridPredictSignal = buildGridPredictSignal([]);
-  let pseStatus: "ok" | "stale_window" | "empty" | "error" = "empty";
   const pseResult = resolvePseWindow(today);
   const pseWindow = pseResult.windowDays;
   const pseLatestDay = pseResult.latestDay;
@@ -204,6 +203,7 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Par
     />
   );
 }
+
 
 
 

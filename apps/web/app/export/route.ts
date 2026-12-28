@@ -27,7 +27,6 @@ export async function GET(request: Request) {
   const bucket = rawBucket === "BESS_OZE" || rawBucket === "HV_GRID" ? rawBucket : "";
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
   let predictSignal: GridPredictSignal = buildGridPredictSignal([]);
-  let pseStatus: "ok" | "stale_window" | "empty" | "error" = "empty";
   const pseResult = resolvePseWindow(today);
   const pseWindow = pseResult.windowDays;
   const pseLatestDay = pseResult.latestDay;
@@ -145,5 +144,6 @@ return new Response(toCsv([header, ...rows]), {
     },
   });
 }
+
 
 
