@@ -1,5 +1,10 @@
 ﻿"use client";
 
+import {
+  loadRegistryCacheFromStorage,
+  type RegistryCacheStore,
+} from "@/lib/registryCache";
+
 import { buildMapHref, detectDealSource, matchesAllSourcesQuery } from "../../lib/projekty-sources";
 import { CopyDealSummaryButton } from "../../components/CopyDealSummaryButton";
 import { DealAttentionBadge, LocationConfidenceBadge } from "../../components/DealStatusBadges";
