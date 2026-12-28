@@ -6,7 +6,13 @@ import {
   serializeDealEvidenceJson,
 } from "./evidence";
 import type { InvestmentDeal } from "./origination";
-import { createRegistryCacheStore } from "./registryCache";
+import {
+  createRegistryCacheStore,
+  hydrateRegistryCacheStore,
+  REGISTRY_DEFAULT_TTL_MS,
+  serializeRegistryCacheSnapshot,
+  upsertRegistryCacheEntry,
+} from "./registryCache";
 
 function makeDeal(overrides: Partial<InvestmentDeal> = {}): InvestmentDeal {
   return {
@@ -131,5 +137,42 @@ describe("lib/evidence", () => {
     assert.ok(card.confirmedFacts.some((f) => f.includes("GUS/BDL (cache)") && f.includes("2.1%")));
     assert.ok(card.confirmedFacts.some((f) => f.includes("MPZP/WZ (cache)") && f.includes("gminy")));
     assert.ok(card.missingEvidence.some((m) => m.includes("OSD/PSE") && m.includes("brak w ?r?dle (nie zero)")));
+  });
+
+  it("serializes, hydrates, filters invalid snapshot entries, and upserts immutably", () => {
+    const initial = createRegistryCacheStore([
+      {
+        source: "OSD/PSE",
+        teryt: "146501",
+        cadastralId: "146501_1.0001.1/1",
+        summary: "Przy??cze 110 kV weryfikowane",
+        checkedAt: "2026-12-28T12:00:00.000Z",
+        ttlMs: REGISTRY_DEFAULT_TTL_MS["OSD/PSE"],
+      },
+    ]);
+
+    const snapshot = serializeRegistryCacheSnapshot(initial, "2026-12-28T12:05:00.000Z");
+    const corrupted = {
+      ...snapshot,
+      entries: [
+        ...snapshot.entries,
+        { source: "INVALID", teryt: "", summary: "bad", checkedAt: "x", ttlMs: -1 },
+      ],
+    };
+
+    const hydrated = hydrateRegistryCacheStore(corrupted);
+    assert.equal(hydrated.size, 1);
+
+    const updated = upsertRegistryCacheEntry(hydrated, {
+      source: "GUS/BDL",
+      teryt: "146501",
+      cadastralId: null,
+      summary: "Ludno?? potwierdzona",
+      checkedAt: "2026-12-28T13:00:00.000Z",
+      ttlMs: REGISTRY_DEFAULT_TTL_MS["GUS/BDL"],
+    });
+
+    assert.equal(hydrated.size, 1);
+    assert.equal(updated.size, 2);
   });
 });
