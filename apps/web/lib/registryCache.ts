@@ -194,3 +194,15 @@ export function saveRegistryCacheToStorage(
     // Ignoruj b??dy kwoty/prywatnego trybu storage
   }
 }
+
+export function upsertRegistryCacheEntry(
+  store: RegistryCacheStore,
+  entry: RegistryCacheEntry
+): RegistryCacheStore {
+  const next: RegistryCacheStore = new Map(store);
+  next.set(
+    buildRegistryCacheKey(entry.source, entry.teryt, entry.cadastralId),
+    entry
+  );
+  return next;
+}
