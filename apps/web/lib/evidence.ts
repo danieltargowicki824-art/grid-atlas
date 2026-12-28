@@ -244,19 +244,19 @@ export function buildDealEvidenceCard(
   if (mpzpLookup.status === "verified") {
     confirmedFacts.push(`MPZP/WZ (cache): ${mpzpLookup.summary} [odczyt: ${formatAuditStamp(mpzpLookup.checkedAt ?? checkedAt)}]`);
   } else {
-    missingEvidence.push(`MPZP/WZ [status: ${mpzpLookup.status === "stale" ? "przeterminowany (nie zero)" : "brak w ?r?dle (nie zero)"}; ${mpzpLookup.summary}; odczyt: ${stamp}]`);
+    missingEvidence.push(`MPZP/WZ [status: ${mpzpLookup.status === "stale" ? "przeterminowany (nie zero)" : "brak w źródle (nie zero)"}; ${mpzpLookup.summary}; odczyt: ${stamp}]`);
   }
 
   if (pseLookup.status === "verified") {
     confirmedFacts.push(`OSD/PSE (cache): ${pseLookup.summary} [odczyt: ${formatAuditStamp(pseLookup.checkedAt ?? checkedAt)}]`);
   } else {
-    missingEvidence.push(`OSD/PSE [status: ${pseLookup.status === "stale" ? "przeterminowany (nie zero)" : "brak w ?r?dle (nie zero)"}; ${pseLookup.summary}; odczyt: ${stamp}]`);
+    missingEvidence.push(`OSD/PSE [status: ${pseLookup.status === "stale" ? "przeterminowany (nie zero)" : "brak w źródle (nie zero)"}; ${pseLookup.summary}; odczyt: ${stamp}]`);
   }
 
   if (gusLookup.status === "verified") {
     confirmedFacts.push(`GUS/BDL (cache): ${gusLookup.summary} [odczyt: ${formatAuditStamp(gusLookup.checkedAt ?? checkedAt)}]`);
   } else {
-    missingEvidence.push(`GUS/BDL [status: ${gusLookup.status === "stale" ? "przeterminowany (nie zero)" : "brak w ?r?dle (nie zero)"}; ${gusLookup.summary}; odczyt: ${stamp}]`);
+    missingEvidence.push(`GUS/BDL [status: ${gusLookup.status === "stale" ? "przeterminowany (nie zero)" : "brak w źródle (nie zero)"}; ${gusLookup.summary}; odczyt: ${stamp}]`);
   }
 
   if (completedChecks < totalChecks) {

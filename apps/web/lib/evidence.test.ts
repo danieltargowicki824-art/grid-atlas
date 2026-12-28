@@ -96,7 +96,7 @@ describe("lib/evidence", () => {
     const card = buildDealEvidenceCard(makeDeal(), nowIso, store);
     assert.ok(card.confirmedFacts.some((f) => f.includes("MPZP/WZ (cache)") && f.includes("MPZP przemys?owy/OZE")));
     assert.ok(card.missingEvidence.some((m) => m.includes("OSD/PSE") && m.includes("przeterminowany (nie zero)")));
-    assert.ok(card.missingEvidence.some((m) => m.includes("GUS/BDL") && m.includes("brak w ?r?dle (nie zero)")));
+    assert.ok(card.missingEvidence.some((m) => m.includes("GUS/BDL") && m.includes("brak w źródle (nie zero)")));
   });
 
   it("falls back to gmina teryt for GUS/BDL and parcel-less MPZP/WZ lookups", () => {
@@ -136,7 +136,7 @@ describe("lib/evidence", () => {
     const card = buildDealEvidenceCard(dealWithoutParcelMatch, nowIso, store);
     assert.ok(card.confirmedFacts.some((f) => f.includes("GUS/BDL (cache)") && f.includes("2.1%")));
     assert.ok(card.confirmedFacts.some((f) => f.includes("MPZP/WZ (cache)") && f.includes("gminy")));
-    assert.ok(card.missingEvidence.some((m) => m.includes("OSD/PSE") && m.includes("brak w ?r?dle (nie zero)")));
+    assert.ok(card.missingEvidence.some((m) => m.includes("OSD/PSE") && m.includes("brak w źródle (nie zero)")));
   });
 
   it("serializes, hydrates, filters invalid snapshot entries, and upserts immutably", () => {
