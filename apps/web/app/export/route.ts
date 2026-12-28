@@ -144,9 +144,10 @@ export async function GET(request: Request) {
   });
 
   const pseWindowLabel = pseWindow.length ? `${pseWindow[pseWindow.length - 1]}..${pseWindow[0]}` : "";
-  const safeHeader = header.map((col) => neutralizeCsvCell(col));
-  const safeRows = rows.map((row) => Array.isArray(row) ? row.map((cell) => neutralizeCsvCell(cell)) : row);
-  return new Response(toCsv([safeHeader, ...safeRows]), {
+  if (rows.some((r) => r.length !== header.length)) {
+  throw new Error(`CSV column mismatch: header=${header.length}`);
+}
+return new Response(toCsv([header, ...rows]), {
     headers: {
       "X-Grid-Pse-Status": pseStatus,
       "X-Grid-Pse-Window": pseWindowLabel,
