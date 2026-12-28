@@ -213,9 +213,7 @@ describe("lib/evidence", () => {
       nowIso,
       store as any,
     ) as any;
-
-    console.log("DEBUG_LOOKUP_OBS:", JSON.stringify(card.lookupObservations));
-    assert.ok(card.lookupObservations, "lookupObservations should be present");
+assert.ok(card.lookupObservations, "lookupObservations should be present");
     assert.equal(card.lookupObservations["MPZP/WZ"]?.status, "wartosc_raportowana");
     assert.equal(card.lookupObservations["MPZP/WZ"]?.value, null);
     assert.equal(card.lookupObservations["OSD/PSE"]?.status, "estymacja");

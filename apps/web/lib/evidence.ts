@@ -286,20 +286,23 @@ export function buildDealEvidenceCard(
     cadastralId,
     nowIso: checkedAt,
   });
+  const lookupObservations: Record<string, MetricObservation | null> = {};
+  lookupObservations["MPZP/WZ"] = buildLookupObservation("MPZP/WZ", mpzpLookup, stamp, teryt, cadastralId);
   const pseLookup = lookupRegistryCache(registryCache, {
     source: "OSD/PSE",
     teryt,
     cadastralId,
     nowIso: checkedAt,
   });
+  lookupObservations["OSD/PSE"] = buildLookupObservation("OSD/PSE", pseLookup, stamp, teryt, cadastralId);
   const gusLookup = lookupRegistryCache(registryCache, {
     source: "GUS/BDL",
     teryt,
     nowIso: checkedAt,
   });
 
+  lookupObservations["GUS/BDL"] = buildLookupObservation("GUS/BDL", gusLookup, stamp, teryt);
   const missingEvidence: string[] = [];
-  const lookupObservations: Record<string, MetricObservation | null> = {};
 
   if (mpzpLookup.status === "verified") {
     confirmedFacts.push(`MPZP/WZ (cache): ${mpzpLookup.summary} [odczyt: ${formatAuditStamp(mpzpLookup.checkedAt ?? checkedAt)}]`);
